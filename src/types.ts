@@ -118,3 +118,9 @@ export interface RegionOverlayPayload {
   snapshot: ScreenSnapshot;
   mode?: string | null;
 }
+
+export interface PlatformInfo {
+  os: string;
+  display_server: string;
+  is_wayland: boolean;
+}

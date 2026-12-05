@@ -20,6 +20,7 @@ import type {
   HistoryItem,
   InstallProgressEvent,
   ModelPreset,
+  PlatformInfo,
   RegionOverlayPayload,
   RuntimeInstallInfo,
   SnipResultPayload,
@@ -79,6 +80,7 @@ export function App() {
   });
   const [runtimeInfo, setRuntimeInfo] = useState<RuntimeInstallInfo | null>(null);
   const [hardware, setHardware] = useState<HardwareProfile | null>(null);
+  const [platformInfo, setPlatformInfo] = useState<PlatformInfo | null>(null);
   const [presets, setPresets] = useState<ModelPreset[]>([]);
   const [installing, setInstalling] = useState(false);
   const [installProgress, setInstallProgress] =
@@ -93,10 +95,15 @@ export function App() {
   const hudTimer = useRef<number | null>(null);
   const editSaveTimer = useRef<number | null>(null);
   const settingsRef = useRef<AppSettings>(DEFAULT_SETTINGS);
+  const isWaylandRef = useRef<boolean>(false);
 
   useEffect(() => {
     settingsRef.current = settings;
   }, [settings]);
+
+  useEffect(() => {
+    isWaylandRef.current = platformInfo?.is_wayland ?? false;
+  }, [platformInfo]);
 
   const showHud = useCallback((text: string, isError = false) => {
     setHud({ text, isError });
@@ -105,15 +112,23 @@ export function App() {
   }, []);
 
   const refreshState = useCallback(async () => {
-    const [loadedSettings, loadedHistory, engStatus, rtInfo, hw, modelList] =
-      await Promise.all([
-        invoke<AppSettings>("get_settings"),
-        invoke<HistoryItem[]>("get_history"),
-        invoke<EngineStatus>("get_engine_status"),
-        invoke<RuntimeInstallInfo>("get_runtime_info"),
-        invoke<HardwareProfile>("get_hardware_profile"),
-        invoke<ModelPreset[]>("get_model_presets"),
-      ]);
+    const [
+      loadedSettings,
+      loadedHistory,
+      engStatus,
+      rtInfo,
+      hw,
+      modelList,
+      platInfo,
+    ] = await Promise.all([
+      invoke<AppSettings>("get_settings"),
+      invoke<HistoryItem[]>("get_history"),
+      invoke<EngineStatus>("get_engine_status"),
+      invoke<RuntimeInstallInfo>("get_runtime_info"),
+      invoke<HardwareProfile>("get_hardware_profile"),
+      invoke<ModelPreset[]>("get_model_presets"),
+      invoke<PlatformInfo>("get_platform_info"),
+    ]);
     setSettings(loadedSettings);
     setMode(loadedSettings.default_mode);
     setHistory(loadedHistory);
@@ -121,6 +136,7 @@ export function App() {
     setRuntimeInfo(rtInfo);
     setHardware(hw);
     setPresets(modelList);
+    setPlatformInfo(platInfo);
   }, []);
 
   useEffect(() => {
@@ -167,9 +183,10 @@ export function App() {
       if (auto_copied) {
         showHud(`Copied · ${item.elapsed_ms}ms`);
       }
-      // If floating HUD toast is disabled, still play the chime directly from main window
+      // If floating HUD toast is disabled (or on Wayland where desktop notifications replace HUD),
+      // play the chime directly from the main window.
       const cur = settingsRef.current;
-      if (!cur.show_hud_toast && cur.play_sound) {
+      if ((!cur.show_hud_toast || isWaylandRef.current) && cur.play_sound) {
         playOcrSuccessChime();
       }
       void invoke<EngineStatus>("get_engine_status").then(setStatus);
@@ -609,6 +626,7 @@ export function App() {
           runtimeInfo={runtimeInfo}
           hardware={hardware}
           presets={presets}
+          isWayland={platformInfo?.is_wayland ?? false}
           installing={installing}
           installProgress={installProgress}
           onClose={() => setSettingsOpen(false)}
