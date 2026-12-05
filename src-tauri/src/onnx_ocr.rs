@@ -305,9 +305,9 @@ fn run_sync_onnx(
     let engine = guard.as_mut().expect("ONNX engine initialized");
     let input_name = engine
         .session
-        .inputs()
+        .inputs
         .first()
-        .map(|i| i.name().to_string())
+        .map(|i| i.name.clone())
         .ok_or_else(|| "PP-FormulaNet ONNX model has no inputs".to_string())?;
 
     let outputs = engine

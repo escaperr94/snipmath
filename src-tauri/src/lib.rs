@@ -614,6 +614,7 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let tray_bytes = include_bytes!("../icons/tray-icon.png");
     let icon = tauri::image::Image::from_bytes(tray_bytes)?;
 
+    #[allow(unused_mut)]
     let mut builder = TrayIconBuilder::with_id("main")
         .icon(icon)
         .tooltip("SnipMath — Local Math OCR")
