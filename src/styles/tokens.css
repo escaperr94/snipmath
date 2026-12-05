@@ -1,0 +1,96 @@
+/* SnipMath — DroppyKit Strokeless Opacity Ladder */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #111113;
+  --sidebar: #161618;
+  --sheet: #1a1a1d;
+  --hud-black: #000000;
+
+  /* Strokeless flat-wash opacity ladder */
+  --wash-subtle: rgba(255, 255, 255, 0.045);
+  --wash: rgba(255, 255, 255, 0.08);
+  --wash-hover: rgba(255, 255, 255, 0.15);
+  --wash-active: rgba(255, 255, 255, 0.2);
+
+  --hairline: rgba(255, 255, 255, 0.06);
+
+  /* Foreground hierarchy */
+  --ink-1: rgba(255, 255, 255, 0.92);
+  --ink-2: rgba(255, 255, 255, 0.55);
+  --ink-3: rgba(255, 255, 255, 0.32);
+
+  /* High-contrast pill primary */
+  --pill-bg: #f5f5f7;
+  --pill-ink: #111113;
+
+  --green: #30d158;
+  --amber: #ffd60a;
+  --red: #ff453a;
+
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --canvas: #f5f5f7;
+  --sidebar: #ececed;
+  --sheet: #ffffff;
+  --hud-black: #111113;
+
+  --wash-subtle: rgba(0, 0, 0, 0.035);
+  --wash: rgba(0, 0, 0, 0.065);
+  --wash-hover: rgba(0, 0, 0, 0.115);
+  --wash-active: rgba(0, 0, 0, 0.16);
+
+  --hairline: rgba(0, 0, 0, 0.07);
+
+  --ink-1: rgba(0, 0, 0, 0.88);
+  --ink-2: rgba(0, 0, 0, 0.52);
+  --ink-3: rgba(0, 0, 0, 0.3);
+
+  --pill-bg: #111113;
+  --pill-ink: #f5f5f7;
+
+  --green: #28cd41;
+  --amber: #f5a623;
+  --red: #ff3b30;
+
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--canvas);
+  color: var(--ink-1);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
