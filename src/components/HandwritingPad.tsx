@@ -5,7 +5,6 @@ import {
   Eraser,
   PenTool,
   Search,
-  Sparkles,
   Trash2,
   Undo2,
   X,
@@ -27,10 +26,8 @@ interface InkStroke {
 }
 
 interface HandwritingPadProps {
-  busy: boolean;
-  onRecognize: (dataUrl: string) => void;
   onInsertLatex: (snippet: string) => void;
-  onClose: () => void;
+  onClose?: () => void;
 }
 
 function drawSmoothStroke(
@@ -79,14 +76,11 @@ function renderSymbolHtml(sym: SymbolSpec): string {
 }
 
 export function HandwritingPad({
-  busy,
-  onRecognize,
   onInsertLatex,
   onClose,
 }: HandwritingPadProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [padMode, setPadMode] = useState<"formula" | "symbol">("formula");
   const [strokes, setStrokes] = useState<InkStroke[]>([]);
   const strokesRef = useRef<InkStroke[]>([]);
   const activeStrokeRef = useRef<InkStroke | null>(null);
@@ -99,12 +93,11 @@ export function HandwritingPad({
   }, [strokes]);
 
   const symbolCandidates = useMemo(() => {
-    if (padMode !== "symbol") return [];
     if (symQuery.trim()) {
-      return searchSymbols(symQuery, 12);
+      return searchSymbols(symQuery, 16);
     }
     return matchSymbolStrokes(strokes, 8);
-  }, [padMode, strokes, symQuery]);
+  }, [strokes, symQuery]);
 
   const redraw = useCallback((list: InkStroke[], draft: InkStroke | null) => {
     const canvas = canvasRef.current;
@@ -145,7 +138,7 @@ export function HandwritingPad({
 
   useEffect(() => {
     redraw(strokes, activeStrokeRef.current);
-  }, [strokes, padMode, redraw]);
+  }, [strokes, redraw]);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -157,54 +150,6 @@ export function HandwritingPad({
     return () => obs.disconnect();
   }, [redraw]);
 
-  const handleRecognize = useCallback(() => {
-    const list = strokesRef.current;
-    if (list.length === 0 || busy) return;
-
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-    for (const s of list) {
-      for (const p of s.points) {
-        if (p.x < minX) minX = p.x;
-        if (p.y < minY) minY = p.y;
-        if (p.x > maxX) maxX = p.x;
-        if (p.y > maxY) maxY = p.y;
-      }
-    }
-    if (!Number.isFinite(minX)) return;
-
-    const pad = 28;
-    const contentW = Math.max(maxX - minX + pad * 2, 160);
-    const contentH = Math.max(maxY - minY + pad * 2, 96);
-    const scale = 2;
-
-    const offscreen = document.createElement("canvas");
-    offscreen.width = Math.ceil(contentW * scale);
-    offscreen.height = Math.ceil(contentH * scale);
-    const ctx = offscreen.getContext("2d");
-    if (!ctx) return;
-
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, offscreen.width, offscreen.height);
-
-    ctx.save();
-    ctx.scale(scale, scale);
-    ctx.translate(
-      -(minX - pad) + (contentW - (maxX - minX + pad * 2)) * 0.5,
-      -(minY - pad) + (contentH - (maxY - minY + pad * 2)) * 0.5
-    );
-    ctx.strokeStyle = "#000000";
-    ctx.fillStyle = "#000000";
-    for (const s of list) {
-      drawSmoothStroke(ctx, s, 3.0);
-    }
-    ctx.restore();
-
-    onRecognize(offscreen.toDataURL("image/png"));
-  }, [busy, onRecognize]);
-
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const activeTag = (document.activeElement as HTMLElement)?.tagName;
@@ -213,21 +158,11 @@ export function HandwritingPad({
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
         setStrokes((prev) => prev.slice(0, -1));
-        return;
-      }
-      if (
-        padMode === "formula" &&
-        e.key === "Enter" &&
-        !e.shiftKey &&
-        strokesRef.current.length > 0
-      ) {
-        e.preventDefault();
-        handleRecognize();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleRecognize, padMode]);
+  }, []);
 
   const eraseAt = (x: number, y: number) => {
     const radiusSq = 14 * 14;
@@ -260,24 +195,8 @@ export function HandwritingPad({
   return (
     <div className="handwriting-pad">
       <div className="handwriting-toolbar">
-        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <button
-            type="button"
-            className={`preset-chip ${padMode === "formula" ? "active" : ""}`}
-            onClick={() => setPadMode("formula")}
-            title="Draw full formula and run PP-FormulaNet-S OCR"
-          >
-            Formula OCR
-          </button>
-          <button
-            type="button"
-            className={`preset-chip ${padMode === "symbol" ? "active" : ""}`}
-            onClick={() => setPadMode("symbol")}
-            title="Detexify-style multi-candidate LaTeX symbol lookup"
-          >
-            Symbol (Detexify)
-          </button>
-          <span style={{ width: 1, height: 14, background: "var(--hairline)", margin: "0 2px" }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <span className="cas-badge">Detexify</span>
           <button
             type="button"
             className={`wash-pill ${tool === "pen" ? "active" : ""}`}
@@ -286,6 +205,7 @@ export function HandwritingPad({
             title="Pen"
           >
             <PenTool size={11} />
+            <span>Pen</span>
           </button>
           <button
             type="button"
@@ -302,7 +222,7 @@ export function HandwritingPad({
             style={{ width: 24, height: 24 }}
             disabled={strokes.length === 0}
             onClick={() => setStrokes((prev) => prev.slice(0, -1))}
-            title="Undo stroke"
+            title="Undo stroke (⌘Z)"
           >
             <Undo2 size={11} />
           </button>
@@ -318,7 +238,7 @@ export function HandwritingPad({
           </button>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        {onClose && (
           <button
             type="button"
             className="wash-pill"
@@ -326,30 +246,16 @@ export function HandwritingPad({
             onClick={onClose}
           >
             <X size={11} />
-            <span>Close</span>
+            <span>Back to OCR</span>
           </button>
-          {padMode === "formula" && (
-            <button
-              type="button"
-              className="snip-pill"
-              style={{ height: 24, padding: "0 11px", fontSize: 11 }}
-              disabled={strokes.length === 0 || busy}
-              onClick={handleRecognize}
-            >
-              <Sparkles size={11} />
-              <span>{busy ? "Scanning…" : "Recognize"}</span>
-            </button>
-          )}
-        </div>
+        )}
       </div>
 
-      <div className={padMode === "symbol" ? "detexify-split" : "handwriting-body"}>
+      <div className="detexify-split">
         <div ref={wrapRef} className="handwriting-canvas-wrap">
           {strokes.length === 0 && (
             <div className="handwriting-placeholder">
-              {padMode === "symbol"
-                ? "Sketch a single symbol (e.g. ∫, ∇, α, ⊆) to rank LaTeX matches"
-                : "Draw any formula, fraction, or integral · Press Enter to scan"}
+              Sketch any LaTeX symbol (∫, ∇, α, ⊆, ∀) to get ranked matches
             </div>
           )}
           <canvas
@@ -391,47 +297,45 @@ export function HandwritingPad({
           />
         </div>
 
-        {padMode === "symbol" && (
-          <aside className="detexify-sidebar">
-            <div className="detexify-search-row">
-              <Search size={11} />
-              <input
-                type="text"
-                className="detexify-search"
-                placeholder="Filter symbols…"
-                value={symQuery}
-                onChange={(e) => setSymQuery(e.target.value)}
-              />
-            </div>
+        <aside className="detexify-sidebar">
+          <div className="detexify-search-row">
+            <Search size={11} />
+            <input
+              type="text"
+              className="detexify-search"
+              placeholder="Filter symbols…"
+              value={symQuery}
+              onChange={(e) => setSymQuery(e.target.value)}
+            />
+          </div>
 
-            <div className="detexify-list">
-              {symbolCandidates.map((sym) => {
-                const isPicked = pickedSymbol === sym.latex;
-                return (
-                  <button
-                    key={sym.latex}
-                    type="button"
-                    className={`detexify-card ${isPicked ? "picked" : ""}`}
-                    onClick={() => handlePickSymbol(sym)}
-                    title={`Insert & copy ${sym.latex}`}
-                  >
-                    <span
-                      className="detexify-glyph"
-                      dangerouslySetInnerHTML={{ __html: renderSymbolHtml(sym) }}
-                    />
-                    <span className="detexify-cmd">
-                      {isPicked ? <Check size={10} /> : null}
-                      <span>{sym.latex}</span>
-                    </span>
-                  </button>
-                );
-              })}
-              {symbolCandidates.length === 0 && (
-                <div className="detexify-empty">No matching symbol</div>
-              )}
-            </div>
-          </aside>
-        )}
+          <div className="detexify-list">
+            {symbolCandidates.map((sym) => {
+              const isPicked = pickedSymbol === sym.latex;
+              return (
+                <button
+                  key={sym.latex}
+                  type="button"
+                  className={`detexify-card ${isPicked ? "picked" : ""}`}
+                  onClick={() => handlePickSymbol(sym)}
+                  title={`Insert & copy ${sym.latex}`}
+                >
+                  <span
+                    className="detexify-glyph"
+                    dangerouslySetInnerHTML={{ __html: renderSymbolHtml(sym) }}
+                  />
+                  <span className="detexify-cmd">
+                    {isPicked ? <Check size={10} /> : null}
+                    <span>{sym.latex}</span>
+                  </span>
+                </button>
+              );
+            })}
+            {symbolCandidates.length === 0 && (
+              <div className="detexify-empty">No matching symbol</div>
+            )}
+          </div>
+        </aside>
       </div>
     </div>
   );

@@ -3,8 +3,10 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { AlertCircle, Check } from "lucide-react";
+import { CasResultPanel } from "./components/CasResultPanel";
 import { CommandPalette } from "./components/CommandPalette";
-import { HeaderBar } from "./components/HeaderBar";
+import { HandwritingPad } from "./components/HandwritingPad";
+import { HeaderBar, type WorkspaceTab } from "./components/HeaderBar";
 import { MathWorkspace } from "./components/MathWorkspace";
 import { OnboardingView } from "./components/OnboardingView";
 import { RegionCropper } from "./components/RegionCropper";
@@ -90,8 +92,9 @@ export function App() {
     useState<InstallProgressEvent | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [drawMode, setDrawMode] = useState(false);
-  const [casOpen, setCasOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>("ocr");
+  const [lastEditorTab, setLastEditorTab] = useState<"ocr" | "cas">("ocr");
+  const [casLatex, setCasLatex] = useState("");
   const [cropperPayload, setCropperPayload] =
     useState<RegionOverlayPayload | null>(null);
   const [justScanned, setJustScanned] = useState(false);
@@ -184,6 +187,8 @@ export function App() {
       setImageB64(image_b64);
       setElapsedMs(item.elapsed_ms);
       setSelectedId(item.id);
+      setActiveTab("ocr");
+      setLastEditorTab("ocr");
       setHistory((prev) => [item, ...prev.filter((p) => p.id !== item.id)]);
       setJustScanned(true);
       if (scanTimer.current) window.clearTimeout(scanTimer.current);
@@ -248,7 +253,8 @@ export function App() {
           imageB64: dataUrl,
           mode,
         });
-        setDrawMode(false);
+        setActiveTab("ocr");
+        setLastEditorTab("ocr");
       } catch (err) {
         showHud(String(err), true);
       } finally {
@@ -273,13 +279,26 @@ export function App() {
     setImageB64(item.thumbnail_b64 ?? null);
   }, []);
 
+  const switchTab = useCallback(
+    (next: WorkspaceTab) => {
+      if (next === "cas" && !casLatex.trim() && latex.trim()) {
+        setCasLatex(latex);
+      }
+      if (next !== "detexify") {
+        setLastEditorTab(next);
+      }
+      setActiveTab(next);
+    },
+    [casLatex, latex]
+  );
+
   const handleNewNote = useCallback(() => {
     setSelectedId(null);
     setLatex("");
     setImageB64(null);
     setElapsedMs(null);
-    setCasOpen(false);
-    setDrawMode(false);
+    setActiveTab("ocr");
+    setLastEditorTab("ocr");
   }, []);
 
   const currentIndex = selectedId
@@ -407,18 +426,12 @@ export function App() {
       const mod = e.metaKey || e.ctrlKey;
       if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "d") {
         e.preventDefault();
-        setDrawMode((v) => !v);
+        switchTab(activeTab === "detexify" ? lastEditorTab : "detexify");
         return;
       }
-      if (
-        mod &&
-        !e.shiftKey &&
-        !e.altKey &&
-        e.key.toLowerCase() === "e" &&
-        latex.trim()
-      ) {
+      if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "e") {
         e.preventDefault();
-        setCasOpen((v) => !v);
+        switchTab(activeTab === "cas" ? "ocr" : "cas");
         return;
       }
       if (mod && ["1", "2", "3", "4"].includes(e.key) && latex.trim()) {
@@ -437,10 +450,8 @@ export function App() {
       if (e.key === "Escape") {
         if (paletteOpen) {
           setPaletteOpen(false);
-        } else if (drawMode) {
-          setDrawMode(false);
-        } else if (casOpen) {
-          setCasOpen(false);
+        } else if (activeTab !== "ocr") {
+          setActiveTab("ocr");
         } else if (!cropperPayload) {
           void invoke("hide_window");
         }
@@ -454,19 +465,20 @@ export function App() {
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [
-    casOpen,
+    activeTab,
     cropperPayload,
-    drawMode,
     handleCopyFormat,
     handleNewNote,
     handleOcrDataUrl,
     handleStepNote,
     handleToggleAlwaysOnTop,
+    lastEditorTab,
     latex,
     paletteOpen,
     settings.default_copy_format,
     settings.in_app_shortcuts,
     settingsOpen,
+    switchTab,
   ]);
 
   const handleSnip = async () => {
@@ -610,10 +622,10 @@ export function App() {
         shortcut={settings.shortcut}
         theme={settings.theme}
         alwaysOnTop={settings.always_on_top}
-        drawMode={drawMode}
+        activeTab={activeTab}
         onModeChange={setMode}
+        onTabChange={switchTab}
         onToggleAlwaysOnTop={() => void handleToggleAlwaysOnTop()}
-        onToggleDrawMode={() => setDrawMode((v) => !v)}
         onOpenPalette={() => setPaletteOpen(true)}
         onSnip={() => void handleSnip()}
         onToggleTheme={handleToggleTheme}
@@ -642,6 +654,24 @@ export function App() {
             setSettingsOpen(true);
           }}
         />
+      ) : activeTab === "detexify" ? (
+        <HandwritingPad
+          onInsertLatex={(sym) => {
+            if (lastEditorTab === "cas") {
+              setCasLatex((prev) => (prev.trim() ? `${prev.trim()} ${sym}` : sym));
+            } else {
+              handleLatexEdit(latex.trim() ? `${latex.trim()} ${sym}` : sym);
+            }
+            void handleCopyFormat("bare", sym);
+          }}
+          onClose={() => switchTab(lastEditorTab)}
+        />
+      ) : activeTab === "cas" ? (
+        <CasResultPanel
+          latex={casLatex}
+          onChangeLatex={setCasLatex}
+          onCopy={(tex) => void handleCopyFormat("bare", tex)}
+        />
       ) : (
         <MathWorkspace
           mode={mode}
@@ -661,11 +691,11 @@ export function App() {
           installProgress={installProgress}
           noteIndex={currentIndex}
           totalNotes={history.length}
-          drawMode={drawMode}
-          casOpen={casOpen}
-          onToggleDrawMode={() => setDrawMode((v) => !v)}
-          onToggleCas={() => setCasOpen((v) => !v)}
-          onCopyRawLatex={(tex) => void handleCopyFormat("bare", tex)}
+          onOpenDetexify={() => switchTab("detexify")}
+          onSendToCas={() => {
+            setCasLatex(latex);
+            switchTab("cas");
+          }}
           onStepNote={handleStepNote}
           onNewNote={handleNewNote}
           onLatexChange={handleLatexEdit}
@@ -694,9 +724,8 @@ export function App() {
           onToggleTableMode={() =>
             setMode((m) => (m === "table" ? "markdown" : "table"))
           }
-          onDraw={() => setDrawMode(true)}
-          onEvaluate={() => setCasOpen(true)}
-          canEvaluate={Boolean(latex.trim())}
+          onOpenDetexify={() => switchTab("detexify")}
+          onOpenCas={() => switchTab("cas")}
           onClose={() => setPaletteOpen(false)}
           onSelect={handleSelectHistory}
           onTogglePin={(id) =>

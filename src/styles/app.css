@@ -1612,3 +1612,95 @@ html.hud-mode #root {
   font-size: 11px;
   color: var(--ink-3);
 }
+
+/* Header 3-Tab Switcher (OCR / Detexify / CAS) */
+.header-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--wash-subtle);
+  -webkit-app-region: no-drag;
+}
+
+.header-tab {
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.header-tab:hover:not(.active) {
+  color: var(--ink-1);
+}
+
+.header-tab.active {
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+}
+
+/* Full Dedicated CAS Workspace Tab */
+.cas-workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+  overflow-y: auto;
+}
+
+.cas-templates {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--sheet);
+}
+
+.cas-input-stage {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.cas-input-preview {
+  min-height: 68px;
+  max-height: 118px;
+  overflow: auto;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-1);
+}
+
+.cas-textarea {
+  width: 100%;
+  min-height: 54px;
+  resize: none;
+  border: none;
+  border-top: 1px solid var(--hairline);
+  background: var(--sheet);
+  color: var(--ink-1);
+  padding: 8px 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  outline: none;
+}
+
+.cas-output-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 14px 14px;
+}

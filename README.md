@@ -12,8 +12,8 @@ Snip any formula, table, or Markdown block on screen and copy clean **LaTeX**, *
   <a href="https://escaperr94.github.io/snipmath/">
     <img src="https://img.shields.io/badge/Launch_Page-get_SnipMath-000000?style=for-the-badge&logo=safari&logoColor=white" alt="Launch Page" />
   </a>
-  <a href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.5">
-    <img src="https://img.shields.io/badge/Release-v1.0.5-30d158?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0.5" />
+  <a href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.6">
+    <img src="https://img.shields.io/badge/Release-v1.0.6-30d158?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0.6" />
   </a>
   <img src="https://img.shields.io/badge/OS-macOS_%7C_Windows_%7C_Linux-222226?style=for-the-badge" alt="macOS Windows Linux" />
   <a href="LICENSE">
@@ -35,17 +35,17 @@ Snip any formula, table, or Markdown block on screen and copy clean **LaTeX**, *
 
 ## Download
 
-Get the installer for your platform on the [**SnipMath Launch Page**](https://escaperr94.github.io/snipmath/) or download directly from [`v1.0.5`](https://github.com/escaperr94/snipmath/releases/tag/v1.0.5):
+Get the installer for your platform on the [**SnipMath Launch Page**](https://escaperr94.github.io/snipmath/) or download directly from [`v1.0.6`](https://github.com/escaperr94/snipmath/releases/tag/v1.0.6):
 
 | Platform | Architecture | Direct Installer | Size |
 | --- | --- | --- | --- |
-| **macOS** | Apple Silicon (`aarch64`) | [`SnipMath_1.0.5_aarch64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.5/SnipMath_1.0.5_aarch64.dmg) | 17.9 MB |
-| **macOS** | Intel (`x86_64`) | [`SnipMath_1.0.5_x64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.5/SnipMath_1.0.5_x64.dmg) | 19.3 MB |
-| **Windows** | `x64` (NSIS) | [`SnipMath_1.0.5_x64-setup.exe`](https://github.com/escaperr94/snipmath/releases/download/v1.0.5/SnipMath_1.0.5_x64-setup.exe) | 10.5 MB |
-| **Windows** | `x64` (MSI) | [`SnipMath_1.0.5_x64_en-US.msi`](https://github.com/escaperr94/snipmath/releases/download/v1.0.5/SnipMath_1.0.5_x64_en-US.msi) | 23.2 MB |
-| **Linux** | `x86_64` (Portable) | [`SnipMath_1.0.5_amd64.AppImage`](https://github.com/escaperr94/snipmath/releases/download/v1.0.5/SnipMath_1.0.5_amd64.AppImage) | 92.8 MB |
-| **Linux** | Debian / Ubuntu | [`SnipMath_1.0.5_amd64.deb`](https://github.com/escaperr94/snipmath/releases/download/v1.0.5/SnipMath_1.0.5_amd64.deb) | 19.9 MB |
-| **Linux** | Fedora / RHEL | [`SnipMath-1.0.5-1.x86_64.rpm`](https://github.com/escaperr94/snipmath/releases/download/v1.0.5/SnipMath-1.0.5-1.x86_64.rpm) | 19.9 MB |
+| **macOS** | Apple Silicon (`aarch64`) | [`SnipMath_1.0.6_aarch64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.6/SnipMath_1.0.6_aarch64.dmg) | 17.9 MB |
+| **macOS** | Intel (`x86_64`) | [`SnipMath_1.0.6_x64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.6/SnipMath_1.0.6_x64.dmg) | 19.3 MB |
+| **Windows** | `x64` (NSIS) | [`SnipMath_1.0.6_x64-setup.exe`](https://github.com/escaperr94/snipmath/releases/download/v1.0.6/SnipMath_1.0.6_x64-setup.exe) | 10.5 MB |
+| **Windows** | `x64` (MSI) | [`SnipMath_1.0.6_x64_en-US.msi`](https://github.com/escaperr94/snipmath/releases/download/v1.0.6/SnipMath_1.0.6_x64_en-US.msi) | 23.2 MB |
+| **Linux** | `x86_64` (Portable) | [`SnipMath_1.0.6_amd64.AppImage`](https://github.com/escaperr94/snipmath/releases/download/v1.0.6/SnipMath_1.0.6_amd64.AppImage) | 92.8 MB |
+| **Linux** | Debian / Ubuntu | [`SnipMath_1.0.6_amd64.deb`](https://github.com/escaperr94/snipmath/releases/download/v1.0.6/SnipMath_1.0.6_amd64.deb) | 19.9 MB |
+| **Linux** | Fedora / RHEL | [`SnipMath-1.0.6-1.x86_64.rpm`](https://github.com/escaperr94/snipmath/releases/download/v1.0.6/SnipMath-1.0.6-1.x86_64.rpm) | 19.9 MB |
 
 ---
 
@@ -59,8 +59,9 @@ Need extra models later? Click **Add Model** in Settings to plug in and swap cus
 
 ## Features
 
-* **Math Companion CAS & 2D Plot (`Cmd/Ctrl + E`)**: Non-blocking offline workspace companion (`Simplify`, `Expand`, `Factor`, `Eval`, `Solve`, `d/dx`, and interactive `Plot`) with one-click `Replace`, `Append =`, or `Copy` for step-by-step math.
-* **Detexify-Style Symbol Picker & Formula Pad (`Cmd/Ctrl + D`)**: Switch between **Symbol (Detexify)** mode (instant Top-8 ranked LaTeX candidates plus keyword filter) and **Formula OCR** mode (sketch full equations with mouse, trackpad, or stylus into **PP-FormulaNet-S**).
+* **3-Tab Workspace (`OCR` | `Detexify` | `CAS`)**: Dedicated core tabs in the header for screen OCR, handwriting symbol lookup, and interactive symbolic math.
+* **Dedicated CAS Tab (`Cmd/Ctrl + E`)**: Quick templates (`∫`, `d/dx`, `lim`, `det`, `Solve`, `Plot`), `Simplify`, `Expand`, `Factor`, `Eval`, `Solve`, `d/dx`, `∫ dx`, and interactive 2D plots 100% offline.
+* **Detexify Symbol Tab (`Cmd/Ctrl + D`)**: Sketch any symbol on a dot-grid canvas to get Top-8 ranked LaTeX candidates plus keyword filter; click once to insert and copy.
 * **Universal Dark & Colored Background Preprocessing**: Automatically normalizes white, dark-mode, chalkboard, sepia, and colored background snips plus handwriting contrast into crisp ink before ONNX inference.
 * **Bare LaTeX First**: Strips `$` and `$$` delimiters automatically so you control wrapping with one-click bottom pills (`Bare`, `$…$`, `$$…$$`, `align*`, `Typst`, and `SVG`).
 * **Floating HUD & Audio Chime**: Works uniformly across **macOS, Windows, and Linux**. Even when the main window stays hidden (`silent snip-to-copy`), a top-center `#000` floating HUD pill and soft harmonic chime confirm every scan.
@@ -78,8 +79,8 @@ Need extra models later? Click **Add Model** in Settings to plug in and swap cus
 | **Global** | Snip screen region | `Cmd+Opt+Shift+E` (macOS) / `Ctrl+Alt+M` (Win & Linux) |
 | **Global** | Snip LaTeX formula only | Unassigned *(configurable in Settings)* |
 | **Global** | Toggle floating window | Unassigned *(configurable in Settings)* |
-| **In-App** | Instant Evaluate / Simplify / 2D Plot (CAS) | `Cmd/Ctrl + E` |
-| **In-App** | Toggle Handwriting Scratchpad | `Cmd/Ctrl + D` |
+| **In-App** | Open CAS tab (Compute & 2D Plot) | `Cmd/Ctrl + E` |
+| **In-App** | Open Detexify symbol lookup tab | `Cmd/Ctrl + D` |
 | **In-App** | Command palette & history search | `Cmd/Ctrl + K` |
 | **In-App** | Copy formatted output & hide window | `Cmd/Ctrl + Enter` |
 | **In-App** | New scratchpad | `Cmd/Ctrl + N` |

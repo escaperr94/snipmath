@@ -13,8 +13,6 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { CasResultPanel } from "./CasResultPanel";
-import { HandwritingPad } from "./HandwritingPad";
 import {
   COPY_FORMAT_OPTIONS,
   formatOutput,
@@ -42,11 +40,8 @@ interface MathWorkspaceProps {
   installProgress: InstallProgressEvent | null;
   noteIndex: number;
   totalNotes: number;
-  drawMode: boolean;
-  casOpen: boolean;
-  onToggleDrawMode: () => void;
-  onToggleCas: () => void;
-  onCopyRawLatex: (tex: string) => void;
+  onOpenDetexify: () => void;
+  onSendToCas: () => void;
   onStepNote: (delta: -1 | 1) => void;
   onNewNote: () => void;
   onLatexChange: (val: string) => void;
@@ -79,11 +74,8 @@ export function MathWorkspace({
   installProgress,
   noteIndex,
   totalNotes,
-  drawMode,
-  casOpen,
-  onToggleDrawMode,
-  onToggleCas,
-  onCopyRawLatex,
+  onOpenDetexify,
+  onSendToCas,
   onStepNote,
   onNewNote,
   onLatexChange,
@@ -166,18 +158,7 @@ export function MathWorkspace({
       onDragLeave={() => setDragOver(false)}
       onDrop={handleDrop}
     >
-      {drawMode ? (
-        <HandwritingPad
-          busy={busy}
-          onRecognize={onDropImageDataUrl}
-          onInsertLatex={(sym) => {
-            const next = latex.trim() ? `${latex.trim()} ${sym}` : sym;
-            onLatexChange(next);
-            onCopyRawLatex(sym);
-          }}
-          onClose={onToggleDrawMode}
-        />
-      ) : !latex && !imageB64 ? (
+      {!latex && !imageB64 ? (
         <div
           className="empty-canvas"
           data-tauri-drag-region
@@ -197,12 +178,11 @@ export function MathWorkspace({
           <button
             type="button"
             className="wash-pill"
-            onClick={onToggleDrawMode}
-            disabled={busy || needsSetup}
-            title={`Handwriting scratchpad (${drawKbdLabel})`}
+            onClick={onOpenDetexify}
+            title={`Symbol lookup (${drawKbdLabel})`}
           >
             <PenTool size={11} />
-            <span>Draw formula ({drawKbdLabel})</span>
+            <span>Symbol lookup ({drawKbdLabel})</span>
           </button>
 
           {needsSetup && (
@@ -241,10 +221,10 @@ export function MathWorkspace({
           >
             <div className="stage-floating-tools">
               <button
-                className={`wash-disc ${casOpen ? "active-pin" : ""}`}
-                onClick={onToggleCas}
-                title={`Evaluate / Simplify / Plot (${evalKbdLabel})`}
-                aria-label="Evaluate or plot formula"
+                className="wash-disc"
+                onClick={onSendToCas}
+                title={`Compute & Plot in CAS (${evalKbdLabel})`}
+                aria-label="Open in CAS"
               >
                 <Calculator size={12} />
               </button>
@@ -309,19 +289,6 @@ export function MathWorkspace({
               <div className="katex-error-note">{preview.error}</div>
             )}
           </section>
-
-          {casOpen && latex.trim() && (
-            <CasResultPanel
-              latex={latex}
-              onCopy={onCopyRawLatex}
-              onReplace={(res) => onLatexChange(res)}
-              onAppendResult={(res) => {
-                const base = latex.trim();
-                onLatexChange(base ? `${base} = ${res}` : res);
-              }}
-              onClose={onToggleCas}
-            />
-          )}
 
           <section className="editor-pane">
             <textarea

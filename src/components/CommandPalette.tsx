@@ -9,9 +9,8 @@ interface CommandPaletteProps {
   availableModels?: { id: string; name: string }[];
   onSwitchModel?: (id: string) => void;
   onToggleTableMode: () => void;
-  onDraw?: () => void;
-  onEvaluate?: () => void;
-  canEvaluate?: boolean;
+  onOpenDetexify?: () => void;
+  onOpenCas?: () => void;
   onClose: () => void;
   onSelect: (item: HistoryItem) => void;
   onTogglePin: (id: string) => void;
@@ -28,9 +27,8 @@ export function CommandPalette({
   availableModels,
   onSwitchModel,
   onToggleTableMode,
-  onDraw,
-  onEvaluate,
-  canEvaluate = false,
+  onOpenDetexify,
+  onOpenCas,
   onClose,
   onSelect,
   onTogglePin,
@@ -115,30 +113,30 @@ export function CommandPalette({
             <Table2 size={11} />
             <span>{mode === "table" ? "Table On" : "Table"}</span>
           </button>
-          {onDraw && (
+          {onOpenDetexify && (
             <button
               className="wash-pill"
               style={{ height: 22, padding: "0 8px", fontSize: 11 }}
               onClick={() => {
                 onClose();
-                onDraw();
+                onOpenDetexify();
               }}
-              title="Open Handwriting Scratchpad"
+              title="Open Detexify Symbol Lookup"
             >
-              Draw
+              Detexify
             </button>
           )}
-          {onEvaluate && canEvaluate && (
+          {onOpenCas && (
             <button
               className="wash-pill"
               style={{ height: 22, padding: "0 8px", fontSize: 11 }}
               onClick={() => {
                 onClose();
-                onEvaluate();
+                onOpenCas();
               }}
-              title="Evaluate / Simplify / 2D Plot"
+              title="Open CAS Math Companion & Plot"
             >
-              Eval
+              CAS
             </button>
           )}
           <button

@@ -14,7 +14,8 @@ export type CasAction =
   | "factor"
   | "evaluate"
   | "solve"
-  | "derivative";
+  | "derivative"
+  | "integrate";
 
 export interface CasActionResult {
   cleanedLatex: string;
@@ -271,6 +272,12 @@ export function runCasAction(
         resultExpr = ce.box(["D", target, v]).evaluate().simplify();
         break;
       }
+      case "integrate": {
+        const vars = target.freeVariables;
+        const v = vars.length >= 1 ? vars[0] : "x";
+        resultExpr = ce.box(["Integrate", target, v]).evaluate().simplify();
+        break;
+      }
     }
 
     const resultLatex =
@@ -282,7 +289,9 @@ export function runCasAction(
 
     const plotInfo = resolvePlotTarget(
       ce,
-      action === "derivative" && resultExpr ? resultExpr : expr
+      (action === "derivative" || action === "integrate") && resultExpr
+        ? resultExpr
+        : expr
     );
 
     return {

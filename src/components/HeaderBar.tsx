@@ -4,7 +4,6 @@ import {
   Command,
   Minus,
   Moon,
-  PenTool,
   Pin,
   Settings,
   Sun,
@@ -13,18 +12,20 @@ import {
 import { formatShortcutForDisplay, isMacOs } from "../lib/shortcuts";
 import type { EngineStatus } from "../types";
 
+export type WorkspaceTab = "ocr" | "detexify" | "cas";
+
 interface HeaderBarProps {
   mode: "markdown" | "formula" | "table";
+  activeTab: WorkspaceTab;
   activeModelName?: string;
   status: EngineStatus;
   busy: boolean;
   shortcut: string;
   theme: "system" | "light" | "dark";
   alwaysOnTop: boolean;
-  drawMode?: boolean;
   onModeChange: (mode: "markdown" | "formula" | "table") => void;
+  onTabChange: (tab: WorkspaceTab) => void;
   onToggleAlwaysOnTop: () => void;
-  onToggleDrawMode?: () => void;
   onOpenPalette: () => void;
   onSnip: () => void;
   onToggleTheme: () => void;
@@ -40,16 +41,16 @@ function handleDragRegionMouseDown(e: React.MouseEvent) {
 
 export function HeaderBar({
   mode,
+  activeTab,
   activeModelName,
   status,
   busy,
   shortcut,
   theme,
   alwaysOnTop,
-  drawMode = false,
   onModeChange,
+  onTabChange,
   onToggleAlwaysOnTop,
-  onToggleDrawMode,
   onOpenPalette,
   onSnip,
   onToggleTheme,
@@ -69,15 +70,6 @@ export function HeaderBar({
       onMouseDown={handleDragRegionMouseDown}
     >
       <div className="header-left" data-tauri-drag-region>
-        {mode === "table" && (
-          <button
-            className="mode-chip"
-            onClick={() => onModeChange("markdown")}
-            title="Table mode active — click to switch back to standard math/markdown"
-          >
-            Table
-          </button>
-        )}
         {activeModelName && (
           <span
             className="header-model-hint"
@@ -85,8 +77,47 @@ export function HeaderBar({
             title={`${activeModelName} · ${status.backend}`}
           >
             <span className={`dot ${dotClass}`} />
-            <span>{activeModelName}</span>
           </span>
+        )}
+        <div className="header-tabs" role="tablist" aria-label="Workspace mode">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "ocr"}
+            className={`header-tab ${activeTab === "ocr" ? "active" : ""}`}
+            onClick={() => onTabChange("ocr")}
+          >
+            OCR
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "detexify"}
+            className={`header-tab ${activeTab === "detexify" ? "active" : ""}`}
+            onClick={() => onTabChange("detexify")}
+            title={`Symbol Lookup (${mac ? "⌘D" : "Ctrl+D"})`}
+          >
+            Detexify
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "cas"}
+            className={`header-tab ${activeTab === "cas" ? "active" : ""}`}
+            onClick={() => onTabChange("cas")}
+            title={`CAS Companion (${mac ? "⌘E" : "Ctrl+E"})`}
+          >
+            CAS
+          </button>
+        </div>
+        {activeTab === "ocr" && mode === "table" && (
+          <button
+            className="mode-chip"
+            onClick={() => onModeChange("markdown")}
+            title="Table mode active — click to switch back to standard math/markdown"
+          >
+            Table
+          </button>
         )}
       </div>
 
@@ -99,17 +130,6 @@ export function HeaderBar({
         >
           <Pin size={12} />
         </button>
-
-        {onToggleDrawMode && (
-          <button
-            className={`wash-disc ${drawMode ? "active-pin" : ""}`}
-            onClick={onToggleDrawMode}
-            title={`Draw formula (${mac ? "⌘D" : "Ctrl+D"})`}
-            aria-label="Draw formula"
-          >
-            <PenTool size={12} />
-          </button>
-        )}
 
         <button
           className="wash-disc"

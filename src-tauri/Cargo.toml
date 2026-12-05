@@ -1,6 +1,6 @@
 [package]
 name = "snipmath"
-version = "1.0.5"
+version = "1.0.6"
 description = "Mathpix on steroids: fast local cross-platform OCR to LaTeX, Markdown & Typst"
 authors = ["escaperr94"]
 edition = "2021"
