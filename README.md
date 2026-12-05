@@ -40,12 +40,12 @@ Get the installer for your platform on the [**SnipMath Launch Page**](https://es
 | Platform | Architecture | Direct Installer | Size |
 | --- | --- | --- | --- |
 | **macOS** | Apple Silicon (`aarch64`) | [`SnipMath_1.0.2_aarch64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_aarch64.dmg) | 16.5 MB |
-| **macOS** | Intel (`x86_64`) | [`SnipMath_1.0.2_x64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_x64.dmg) | 17.8 MB |
+| **macOS** | Intel (`x86_64`) | [`SnipMath_1.0.2_x64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_x64.dmg) | 17.9 MB |
 | **Windows** | `x64` (NSIS) | [`SnipMath_1.0.2_x64-setup.exe`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_x64-setup.exe) | 9.1 MB |
-| **Windows** | `x64` (MSI) | [`SnipMath_1.0.2_x64_en-US.msi`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_x64_en-US.msi) | 21.7 MB |
-| **Linux** | `x86_64` (Portable) | [`SnipMath_1.0.2_amd64.AppImage`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_amd64.AppImage) | 91.0 MB |
-| **Linux** | Debian / Ubuntu | [`SnipMath_1.0.2_amd64.deb`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_amd64.deb) | 18.0 MB |
-| **Linux** | Fedora / RHEL | [`SnipMath-1.0.2-1.x86_64.rpm`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath-1.0.2-1.x86_64.rpm) | 18.0 MB |
+| **Windows** | `x64` (MSI) | [`SnipMath_1.0.2_x64_en-US.msi`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_x64_en-US.msi) | 21.8 MB |
+| **Linux** | `x86_64` (Portable) | [`SnipMath_1.0.2_amd64.AppImage`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_amd64.AppImage) | 91.4 MB |
+| **Linux** | Debian / Ubuntu | [`SnipMath_1.0.2_amd64.deb`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_amd64.deb) | 18.5 MB |
+| **Linux** | Fedora / RHEL | [`SnipMath-1.0.2-1.x86_64.rpm`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath-1.0.2-1.x86_64.rpm) | 18.5 MB |
 
 ---
 
