@@ -22,6 +22,7 @@ export interface AppSettings {
   close_to_tray: boolean;
   show_hud_toast: boolean;
   play_sound: boolean;
+  onboarding_completed: boolean;
   window_opacity: number;
   gpu_layers: number;
   idle_unload_secs: number;

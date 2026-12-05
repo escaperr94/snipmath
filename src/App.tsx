@@ -6,10 +6,11 @@ import { AlertCircle, Check } from "lucide-react";
 import { CommandPalette } from "./components/CommandPalette";
 import { HeaderBar } from "./components/HeaderBar";
 import { MathWorkspace } from "./components/MathWorkspace";
+import { OnboardingView } from "./components/OnboardingView";
 import { RegionCropper } from "./components/RegionCropper";
 import { SettingsModal } from "./components/SettingsModal";
 import { formatOutput } from "./lib/formats";
-import { matchesShortcut } from "./lib/shortcuts";
+import { isMacOs, matchesShortcut } from "./lib/shortcuts";
 import { playCopyTick, playOcrSuccessChime } from "./lib/sound";
 import type {
   AppSettings,
@@ -39,12 +40,13 @@ const DEFAULT_SETTINGS: AppSettings = {
   close_to_tray: true,
   show_hud_toast: true,
   play_sound: true,
+  onboarding_completed: false,
   window_opacity: 1.0,
   gpu_layers: 99,
   idle_unload_secs: 180,
   max_image_side: 960,
   port: 47835,
-  shortcut: "CommandOrControl+Alt+Shift+E",
+  shortcut: isMacOs() ? "CommandOrControl+Alt+Shift+E" : "CommandOrControl+Alt+M",
   shortcut_formula: "",
   shortcut_toggle_window: "",
   in_app_shortcuts: {
@@ -428,6 +430,7 @@ export function App() {
   };
 
   const handleInstallRuntime = async (modelId?: string) => {
+    const targetModel = modelId ?? settings.model_id;
     setInstalling(true);
     setInstallProgress({
       step: "Downloading",
@@ -436,10 +439,20 @@ export function App() {
     });
     try {
       const info = await invoke<RuntimeInstallInfo>("install_glm_runtime", {
-        modelId: modelId ?? settings.model_id,
+        modelId: targetModel,
       });
       setRuntimeInfo(info);
       setStatus(await invoke<EngineStatus>("get_engine_status"));
+      if (!settings.onboarding_completed || settings.model_id !== targetModel) {
+        const updated = await invoke<AppSettings>("update_settings", {
+          settings: {
+            ...settings,
+            model_id: targetModel,
+            onboarding_completed: true,
+          },
+        });
+        setSettings(updated);
+      }
       showHud("Model ready");
     } catch (err) {
       showHud(String(err), true);
@@ -509,34 +522,58 @@ export function App() {
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
-      <MathWorkspace
-        mode={mode}
-        shortcut={settings.shortcut}
-        activePreset={activePreset}
-        latex={latex}
-        imageB64={imageB64}
-        elapsedMs={elapsedMs}
-        busy={busy}
-        justScanned={justScanned}
-        runtimeInfo={
-          settings.use_custom_endpoint && runtimeInfo
-            ? { ...runtimeInfo, installed: true }
-            : runtimeInfo
-        }
-        installing={installing}
-        installProgress={installProgress}
-        noteIndex={currentIndex}
-        totalNotes={history.length}
-        onStepNote={handleStepNote}
-        onNewNote={handleNewNote}
-        onLatexChange={handleLatexEdit}
-        onCopyFormat={(f, txt) => void handleCopyFormat(f, txt)}
-        onCopySvg={(svg) => void handleCopySvg(svg)}
-        onRescan={handleRescan}
-        onSnip={() => void handleSnip()}
-        onInstallRuntime={() => void handleInstallRuntime()}
-        onDropImageDataUrl={(url) => void handleOcrDataUrl(url)}
-      />
+      {runtimeInfo &&
+      !runtimeInfo.installed &&
+      !settings.onboarding_completed &&
+      !settings.use_custom_endpoint ? (
+        <OnboardingView
+          settings={settings}
+          hardware={hardware}
+          presets={presets}
+          installing={installing}
+          installProgress={installProgress}
+          onUpdateSettings={(next) => void handleSaveSettings(next)}
+          onInstall={(id) => void handleInstallRuntime(id)}
+          onCancelInstall={() => void invoke("cancel_install")}
+          onUseExternalApi={() => {
+            void handleSaveSettings({
+              ...settings,
+              onboarding_completed: true,
+              use_custom_endpoint: true,
+            });
+            setSettingsOpen(true);
+          }}
+        />
+      ) : (
+        <MathWorkspace
+          mode={mode}
+          shortcut={settings.shortcut}
+          activePreset={activePreset}
+          latex={latex}
+          imageB64={imageB64}
+          elapsedMs={elapsedMs}
+          busy={busy}
+          justScanned={justScanned}
+          runtimeInfo={
+            settings.use_custom_endpoint && runtimeInfo
+              ? { ...runtimeInfo, installed: true }
+              : runtimeInfo
+          }
+          installing={installing}
+          installProgress={installProgress}
+          noteIndex={currentIndex}
+          totalNotes={history.length}
+          onStepNote={handleStepNote}
+          onNewNote={handleNewNote}
+          onLatexChange={handleLatexEdit}
+          onCopyFormat={(f, txt) => void handleCopyFormat(f, txt)}
+          onCopySvg={(svg) => void handleCopySvg(svg)}
+          onRescan={handleRescan}
+          onSnip={() => void handleSnip()}
+          onInstallRuntime={() => void handleInstallRuntime()}
+          onDropImageDataUrl={(url) => void handleOcrDataUrl(url)}
+        />
+      )}
 
       {paletteOpen && (
         <CommandPalette

@@ -12,8 +12,8 @@ Snip any formula, table, or Markdown block on screen and copy clean **LaTeX**, *
   <a href="https://escaperr94.github.io/snipmath/">
     <img src="https://img.shields.io/badge/Launch_Page-get_SnipMath-000000?style=for-the-badge&logo=safari&logoColor=white" alt="Launch Page" />
   </a>
-  <a href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.0">
-    <img src="https://img.shields.io/badge/Release-v1.0.0-30d158?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0.0" />
+  <a href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.1">
+    <img src="https://img.shields.io/badge/Release-v1.0.1-30d158?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0.1" />
   </a>
   <img src="https://img.shields.io/badge/OS-macOS_%7C_Windows_%7C_Linux-222226?style=for-the-badge" alt="macOS Windows Linux" />
   <a href="LICENSE">
@@ -35,17 +35,17 @@ Snip any formula, table, or Markdown block on screen and copy clean **LaTeX**, *
 
 ## Download
 
-Get the installer for your platform on the [**SnipMath Launch Page**](https://escaperr94.github.io/snipmath/) or download directly from [`v1.0.0`](https://github.com/escaperr94/snipmath/releases/tag/v1.0.0):
+Get the installer for your platform on the [**SnipMath Launch Page**](https://escaperr94.github.io/snipmath/) or download directly from [`v1.0.1`](https://github.com/escaperr94/snipmath/releases/tag/v1.0.1):
 
 | Platform | Architecture | Direct Installer | Size |
 | --- | --- | --- | --- |
-| **macOS** | Apple Silicon (`aarch64`) | [`SnipMath_1.0.0_aarch64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_aarch64.dmg) | 16.5 MB |
-| **macOS** | Intel (`x86_64`) | [`SnipMath_1.0.0_x64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_x64.dmg) | 17.8 MB |
-| **Windows** | `x64` (NSIS) | [`SnipMath_1.0.0_x64-setup.exe`](https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_x64-setup.exe) | 9.1 MB |
-| **Windows** | `x64` (MSI) | [`SnipMath_1.0.0_x64_en-US.msi`](https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_x64_en-US.msi) | 21.7 MB |
-| **Linux** | `x86_64` (Portable) | [`SnipMath_1.0.0_amd64.AppImage`](https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_amd64.AppImage) | 91.0 MB |
-| **Linux** | Debian / Ubuntu | [`SnipMath_1.0.0_amd64.deb`](https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_amd64.deb) | 18.0 MB |
-| **Linux** | Fedora / RHEL | [`SnipMath-1.0.0-1.x86_64.rpm`](https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath-1.0.0-1.x86_64.rpm) | 18.0 MB |
+| **macOS** | Apple Silicon (`aarch64`) | [`SnipMath_1.0.1_aarch64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.1/SnipMath_1.0.1_aarch64.dmg) | 16.5 MB |
+| **macOS** | Intel (`x86_64`) | [`SnipMath_1.0.1_x64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.1/SnipMath_1.0.1_x64.dmg) | 17.8 MB |
+| **Windows** | `x64` (NSIS) | [`SnipMath_1.0.1_x64-setup.exe`](https://github.com/escaperr94/snipmath/releases/download/v1.0.1/SnipMath_1.0.1_x64-setup.exe) | 9.1 MB |
+| **Windows** | `x64` (MSI) | [`SnipMath_1.0.1_x64_en-US.msi`](https://github.com/escaperr94/snipmath/releases/download/v1.0.1/SnipMath_1.0.1_x64_en-US.msi) | 21.7 MB |
+| **Linux** | `x86_64` (Portable) | [`SnipMath_1.0.1_amd64.AppImage`](https://github.com/escaperr94/snipmath/releases/download/v1.0.1/SnipMath_1.0.1_amd64.AppImage) | 91.0 MB |
+| **Linux** | Debian / Ubuntu | [`SnipMath_1.0.1_amd64.deb`](https://github.com/escaperr94/snipmath/releases/download/v1.0.1/SnipMath_1.0.1_amd64.deb) | 18.0 MB |
+| **Linux** | Fedora / RHEL | [`SnipMath-1.0.1-1.x86_64.rpm`](https://github.com/escaperr94/snipmath/releases/download/v1.0.1/SnipMath-1.0.1-1.x86_64.rpm) | 18.0 MB |
 
 ---
 
@@ -68,7 +68,7 @@ Prefer an external server? Toggle **Custom Endpoint** in Settings to connect **O
 * **Bare LaTeX First**: Strips `$` and `$$` delimiters automatically so you control wrapping with one-click bottom pills (`Bare`, `$…$`, `$$…$$`, `align*`, `Typst`, and `SVG`).
 * **Floating HUD & Audio Chime**: Works uniformly across **macOS, Windows, and Linux**. Even when the main window stays hidden (`silent snip-to-copy`), a top-center `#000` floating HUD pill and soft harmonic chime confirm every scan.
 * **Compact Floating Scratchpad**: Always-on-top draggable window with live KaTeX preview, zoom controls, inline editor, Re-scan button, source thumbnail preview, and history stepping.
-* **Interactive Shortcut Recorder**: Click any shortcut pill in Settings and press keys to remap all 3 global hotkeys (*Snip screen*, *Snip LaTeX only*, *Toggle window*) and all in-app shortcuts.
+* **Guided First-Run Onboarding & Interactive Shortcut Recorder**: On first launch, choose your recommended model, pick a 1-click OS hotkey (`Ctrl+Alt+M`, `Alt+Shift+S`, `Alt+Q` on Windows/Linux or `Cmd+Opt+Shift+E` on macOS), and toggle silent HUD mode immediately.
 * **Smart Clipboard & Drag-and-Drop**: Paste screenshots with `Cmd/Ctrl + V` or drag image files directly onto the canvas.
 * **Idle Memory Unload**: Unloads `llama-server` weights after inactivity so RAM stays free.
 
@@ -78,7 +78,7 @@ Prefer an external server? Toggle **Custom Endpoint** in Settings to connect **O
 
 | Context | Action | Default Shortcut |
 | --- | --- | --- |
-| **Global** | Snip screen region | `Cmd/Ctrl + Alt + Shift + E` |
+| **Global** | Snip screen region | `Cmd+Opt+Shift+E` (macOS) / `Ctrl+Alt+M` (Win & Linux) |
 | **Global** | Snip LaTeX formula only | Unassigned *(configurable in Settings)* |
 | **Global** | Toggle floating window | Unassigned *(configurable in Settings)* |
 | **In-App** | Command palette & history search | `Cmd/Ctrl + K` |

@@ -1,5 +1,6 @@
 import { Check, Download, RotateCcw, X } from "lucide-react";
 import { COPY_FORMAT_OPTIONS } from "../lib/formats";
+import { isMacOs } from "../lib/shortcuts";
 import { ShortcutRecorder } from "./ShortcutRecorder";
 import type {
   AppSettings,
@@ -71,7 +72,9 @@ export function SettingsModal({
   const resetAllShortcuts = () => {
     onSave({
       ...settings,
-      shortcut: "CommandOrControl+Alt+Shift+E",
+      shortcut: isMacOs()
+        ? "CommandOrControl+Alt+Shift+E"
+        : "CommandOrControl+Alt+M",
       shortcut_formula: "",
       shortcut_toggle_window: "",
       in_app_shortcuts: { ...DEFAULT_IN_APP },

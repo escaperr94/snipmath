@@ -1,6 +1,6 @@
 {
   "name": "snipmath",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Mathpix on steroids: fast, local, cross-platform OCR to LaTeX, Markdown & Typst powered by GLM-OCR and llama.cpp",
   "type": "module",

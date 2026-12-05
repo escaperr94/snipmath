@@ -1195,3 +1195,88 @@ html.hud-mode #root {
   text-overflow: ellipsis;
   max-width: 250px;
 }
+
+/* First-Run Onboarding View */
+.onboarding-shell {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--canvas);
+}
+
+.onboarding-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.onboarding-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-1);
+}
+
+.onboarding-hw {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+
+.onboarding-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.onboarding-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+  padding-left: 4px;
+}
+
+.preset-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.preset-chip {
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: none;
+  background: var(--wash);
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 10px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.preset-chip:hover {
+  background: var(--wash-hover);
+  color: var(--ink-1);
+}
+
+.preset-chip.active {
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+}
+
+.onboarding-footer {
+  margin-top: auto;
+  padding-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}

@@ -44,6 +44,7 @@ pub struct AppSettings {
     pub close_to_tray: bool,
     pub show_hud_toast: bool,
     pub play_sound: bool,
+    pub onboarding_completed: bool,
     pub window_opacity: f64,
     pub gpu_layers: i32,
     pub idle_unload_secs: u64,
@@ -58,6 +59,11 @@ pub struct AppSettings {
 
 impl Default for AppSettings {
     fn default() -> Self {
+        #[cfg(target_os = "macos")]
+        let default_shortcut = "CommandOrControl+Alt+Shift+E".to_string();
+        #[cfg(not(target_os = "macos"))]
+        let default_shortcut = "CommandOrControl+Alt+M".to_string();
+
         Self {
             default_mode: "markdown".to_string(),
             default_copy_format: "bare".to_string(),
@@ -73,12 +79,13 @@ impl Default for AppSettings {
             close_to_tray: true,
             show_hud_toast: true,
             play_sound: true,
+            onboarding_completed: false,
             window_opacity: 1.0,
             gpu_layers: 99,
             idle_unload_secs: 180,
             max_image_side: 960,
             port: 47835,
-            shortcut: "CommandOrControl+Alt+Shift+E".to_string(),
+            shortcut: default_shortcut,
             shortcut_formula: String::new(),
             shortcut_toggle_window: String::new(),
             in_app_shortcuts: InAppShortcuts::default(),
