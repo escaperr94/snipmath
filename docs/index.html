@@ -668,6 +668,115 @@
       color: var(--ink-2);
     }
 
+    /* Section: How to Use Walkthrough Video */
+    .howto-grid {
+      display: grid;
+      grid-template-columns: 8fr 4fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .video-panel {
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .video-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      background: #000000;
+      display: block;
+      object-fit: cover;
+    }
+
+    .chapter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chapter-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease);
+    }
+
+    .chapter-btn:hover {
+      background: var(--surface-3);
+      color: var(--ink-1);
+    }
+
+    .chapter-btn.active {
+      border-color: var(--hairline-strong);
+      background: var(--surface-3);
+      color: var(--ink-1);
+    }
+
+    .chapter-ts {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent-soft);
+    }
+
+    .steps-panel {
+      border-radius: 14px;
+      padding: 24px;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .step-item:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .step-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent-soft);
+      padding-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-1);
+      margin-bottom: 4px;
+    }
+
+    .step-desc {
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
     /* Section 2: Live LaTeX-to-Typst & SVG Workbench */
     .sandbox-grid {
       display: grid;
@@ -1137,6 +1246,7 @@
       .crop-rect,
       .flow-svg { display: none !important; }
       .sandbox-grid,
+      .howto-grid,
       .split-grid,
       .row-7-5,
       .dl-columns,
@@ -1156,6 +1266,7 @@
       </a>
 
       <nav class="nav-links">
+        <a href="#how-to-use">How to use</a>
         <a href="#playground">Playground</a>
         <a href="#models">Models</a>
         <a href="#workflow">Shortcuts</a>
@@ -1276,6 +1387,74 @@
                 <button class="fmt-btn" data-fmt="align" type="button">align*</button>
                 <button class="fmt-btn" data-fmt="typst" type="button">Typst</button>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1.5: How to Use Launch Walkthrough Video -->
+    <section class="band" id="how-to-use">
+      <div class="band-header">
+        <h2>How to use SnipMath</h2>
+        <p>Twenty-two seconds from screen capture to clean LaTeX or Typst in your clipboard</p>
+      </div>
+
+      <div class="howto-grid">
+        <div class="video-panel">
+          <video
+            id="launch-video"
+            class="video-frame"
+            controls
+            playsinline
+            preload="metadata"
+            poster="video-poster.jpg"
+          >
+            <source src="SnipMath-Launch.mp4" type="video/mp4" />
+          </video>
+
+          <div class="chapter-bar" id="chapter-bar">
+            <button class="chapter-btn active" data-time="3.4" type="button">
+              <span class="chapter-ts tabular">0:03</span>
+              <span>Drag to snip</span>
+            </button>
+            <button class="chapter-btn" data-time="5.7" type="button">
+              <span class="chapter-ts tabular">0:06</span>
+              <span>HUD and chime</span>
+            </button>
+            <button class="chapter-btn" data-time="9.1" type="button">
+              <span class="chapter-ts tabular">0:09</span>
+              <span>Bare to Typst</span>
+            </button>
+            <button class="chapter-btn" data-time="13.5" type="button">
+              <span class="chapter-ts tabular">0:14</span>
+              <span>Local engines</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="steps-panel">
+          <div class="step-item">
+            <span class="step-num tabular">01</span>
+            <div>
+              <div class="step-title">Trigger capture anywhere</div>
+              <div class="step-desc">Press <kbd class="keycap">⌘ ⌥ ⇧ E</kbd> on macOS or <kbd class="keycap">Ctrl Alt M</kbd> on Windows and Linux to freeze the screen</div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <span class="step-num tabular">02</span>
+            <div>
+              <div class="step-title">Drag over math or tables</div>
+              <div class="step-desc">Release to scan locally on Metal, CUDA, Vulkan, or ONNX CPU with automatic delimiter stripping</div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <span class="step-num tabular">03</span>
+            <div>
+              <div class="step-title">Paste bare or wrapped</div>
+              <div class="step-desc">HUD pill confirms auto-copy, or switch to inline, block, align*, Typst, or SVG with one click</div>
             </div>
           </div>
         </div>
@@ -2029,6 +2208,31 @@
       playTick();
       setTimeout(() => { e.target.textContent = "Copy"; }, 1000);
     });
+
+    /* Launch Video Chapter Controls */
+    (function setupVideoChapters() {
+      const video = document.getElementById("launch-video");
+      const bar = document.getElementById("chapter-bar");
+      if (!video || !bar) return;
+
+      bar.addEventListener("click", (e) => {
+        const btn = e.target.closest(".chapter-btn");
+        if (!btn) return;
+        const ts = Number(btn.dataset.time);
+        video.currentTime = ts;
+        void video.play().catch(() => {});
+        document.querySelectorAll(".chapter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+
+      video.addEventListener("timeupdate", () => {
+        const btns = Array.from(document.querySelectorAll(".chapter-btn"));
+        let activeBtn = btns[0];
+        for (const b of btns) {
+          if (video.currentTime >= Number(b.dataset.time) - 0.15) activeBtn = b;
+        }
+        btns.forEach((b) => b.classList.toggle("active", b === activeBtn));
+      });
+    })();
 
     /* Auto-detect OS CTA + Initialize Renderers */
     (function init() {
