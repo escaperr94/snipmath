@@ -29,10 +29,39 @@ impl Default for InAppShortcuts {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
+pub struct CustomModelEntry {
+    pub id: String,
+    pub name: String,
+    pub kind: String, // "api" | "gguf"
+    pub endpoint_url: String,
+    pub api_model_name: String,
+    pub api_key: String,
+    pub model_path: String,
+    pub mmproj_path: String,
+}
+
+impl Default for CustomModelEntry {
+    fn default() -> Self {
+        Self {
+            id: String::new(),
+            name: String::new(),
+            kind: "api".to_string(),
+            endpoint_url: String::new(),
+            api_model_name: String::new(),
+            api_key: String::new(),
+            model_path: String::new(),
+            mmproj_path: String::new(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
 pub struct AppSettings {
     pub default_mode: String,        // "markdown" | "formula" | "table"
     pub default_copy_format: String, // "bare" | "inline" | "block" | "align" | "markdown" | "typst"
-    pub model_id: String,            // "glm-ocr-q8" | "glm-ocr-q4" | "pp-formulanet-s"
+    pub model_id: String,            // "glm-ocr-q8" | "glm-ocr-q4" | "pp-formulanet-s" | custom id
+    pub custom_models: Vec<CustomModelEntry>,
     pub use_custom_endpoint: bool,
     pub custom_endpoint_url: String,
     pub custom_model_name: String,
@@ -68,6 +97,7 @@ impl Default for AppSettings {
             default_mode: "markdown".to_string(),
             default_copy_format: "bare".to_string(),
             model_id: "pp-formulanet-s".to_string(),
+            custom_models: Vec::new(),
             use_custom_endpoint: false,
             custom_endpoint_url: "http://127.0.0.1:11434/v1/chat/completions".to_string(),
             custom_model_name: "glm-ocr".to_string(),
@@ -145,7 +175,11 @@ pub fn load_settings(app: &AppHandle) -> AppSettings {
             let mut settings: AppSettings = serde_json::from_str(&raw).unwrap_or_default();
             let valid = crate::hardware::all_model_presets()
                 .iter()
-                .any(|p| p.id == settings.model_id);
+                .any(|p| p.id == settings.model_id)
+                || settings
+                    .custom_models
+                    .iter()
+                    .any(|c| c.id == settings.model_id);
             if !valid {
                 settings.model_id = if settings.model_id == "glm-ocr-f16" {
                     "glm-ocr-q8".to_string()

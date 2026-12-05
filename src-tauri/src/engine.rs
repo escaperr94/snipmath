@@ -57,13 +57,33 @@ impl EngineManager {
     pub async fn status(&self, app: &AppHandle) -> EngineStatus {
         let settings = load_settings(app);
         let rt = crate::installer::runtime_info(app);
-        let preset = model_preset(&settings.model_id);
+        if let Some(custom) = settings
+            .custom_models
+            .iter()
+            .find(|c| c.id == settings.model_id)
+        {
+            if custom.kind == "api" {
+                return EngineStatus {
+                    running: true,
+                    installed: true,
+                    active_model_id: settings.model_id,
+                    port: settings.port,
+                    backend: format!("Custom API ({})", custom.api_model_name),
+                    idle_seconds_remaining: None,
+                };
+            }
+        }
+        let is_onnx = !settings
+            .custom_models
+            .iter()
+            .any(|c| c.id == settings.model_id)
+            && model_preset(&settings.model_id).engine == "onnx";
         let mut guard = self.inner.lock().await;
 
         let mut running = false;
         let mut remaining = None;
 
-        if preset.engine == "onnx" {
+        if is_onnx {
             running = rt.installed;
         } else if let Some(ref mut srv) = *guard {
             match srv.child.try_wait() {
@@ -85,7 +105,7 @@ impl EngineManager {
             installed: rt.installed,
             active_model_id: settings.model_id,
             port: settings.port,
-            backend: if preset.engine == "onnx" {
+            backend: if is_onnx {
                 "ONNX CPU (≤ 1s)".to_string()
             } else {
                 detect_backend_label()
@@ -203,17 +223,50 @@ impl EngineManager {
 
     pub async fn ensure_running(&self, app: &AppHandle) -> Result<u16, String> {
         let settings = load_settings(app);
-        let preset = model_preset(&settings.model_id);
-        if preset.engine == "onnx" {
-            self.stop(app).await;
-            return Ok(0);
-        }
+        let bin = bin_dir(app)?;
+        crate::installer::repair_bin_symlinks(&bin);
+        let log_path = crate::config::app_data_dir(app)?.join("llama-server.log");
+        let models = models_dir(app)?;
+        let server_exe = bin.join(llama_server_filename());
+
+        let (target_id, display_name, model_path, mmproj_path, uses_raw_template) =
+            if let Some(custom) = settings
+                .custom_models
+                .iter()
+                .find(|c| c.id == settings.model_id)
+            {
+                if custom.kind == "api" {
+                    self.stop(app).await;
+                    return Ok(0);
+                }
+                (
+                    custom.id.clone(),
+                    custom.name.clone(),
+                    std::path::PathBuf::from(&custom.model_path),
+                    std::path::PathBuf::from(&custom.mmproj_path),
+                    false,
+                )
+            } else {
+                let preset = model_preset(&settings.model_id);
+                if preset.engine == "onnx" {
+                    self.stop(app).await;
+                    return Ok(0);
+                }
+                (
+                    preset.id.clone(),
+                    preset.name.clone(),
+                    models.join(&preset.model_file),
+                    models.join(&preset.aux_file),
+                    preset.uses_raw_template,
+                )
+            };
+
         let mut need_restart = false;
         {
             let mut guard = self.inner.lock().await;
             if let Some(ref mut srv) = *guard {
                 if let Ok(None) = srv.child.try_wait() {
-                    if srv.model_id == preset.id && srv.gpu_layers == settings.gpu_layers {
+                    if srv.model_id == target_id && srv.gpu_layers == settings.gpu_layers {
                         srv.last_used = Instant::now();
                         return Ok(srv.port);
                     }
@@ -228,16 +281,8 @@ impl EngineManager {
             self.stop(app).await;
         }
 
-        let bin = bin_dir(app)?;
-        crate::installer::repair_bin_symlinks(&bin);
-        let log_path = crate::config::app_data_dir(app)?.join("llama-server.log");
-        let models = models_dir(app)?;
-        let server_exe = bin.join(llama_server_filename());
-        let model_path = models.join(&preset.model_file);
-        let mmproj_path = models.join(&preset.aux_file);
-
         if !server_exe.is_file() || !model_path.is_file() || !mmproj_path.is_file() {
-            return Err(format!("{} is not installed yet. Download it in Settings.", preset.name));
+            return Err(format!("{display_name} is not installed yet. Download or configure it in Settings."));
         }
 
         let port = settings.port;
@@ -251,7 +296,7 @@ impl EngineManager {
                 &mmproj_path,
                 port,
                 settings.gpu_layers,
-                preset.uses_raw_template,
+                uses_raw_template,
                 fast_flags,
             )?;
 
@@ -260,7 +305,7 @@ impl EngineManager {
                 *guard = Some(RunningServer {
                     child,
                     port,
-                    model_id: preset.id.clone(),
+                    model_id: target_id.clone(),
                     gpu_layers: settings.gpu_layers,
                     last_used: Instant::now(),
                 });

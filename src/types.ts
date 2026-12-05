@@ -7,10 +7,22 @@ export interface InAppShortcuts {
   copy_and_hide: string;
 }
 
+export interface CustomModelEntry {
+  id: string;
+  name: string;
+  kind: "api" | "gguf";
+  endpoint_url: string;
+  api_model_name: string;
+  api_key: string;
+  model_path: string;
+  mmproj_path: string;
+}
+
 export interface AppSettings {
   default_mode: "markdown" | "formula" | "table";
   default_copy_format: CopyFormat;
   model_id: string;
+  custom_models: CustomModelEntry[];
   use_custom_endpoint: boolean;
   custom_endpoint_url: string;
   custom_model_name: string;

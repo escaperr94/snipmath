@@ -5,6 +5,9 @@ import type { HistoryItem } from "../types";
 interface CommandPaletteProps {
   items: HistoryItem[];
   mode: "markdown" | "formula" | "table";
+  activeModelId?: string;
+  availableModels?: { id: string; name: string }[];
+  onSwitchModel?: (id: string) => void;
   onToggleTableMode: () => void;
   onClose: () => void;
   onSelect: (item: HistoryItem) => void;
@@ -18,6 +21,9 @@ interface CommandPaletteProps {
 export function CommandPalette({
   items,
   mode,
+  activeModelId,
+  availableModels,
+  onSwitchModel,
   onToggleTableMode,
   onClose,
   onSelect,
@@ -126,6 +132,36 @@ export function CommandPalette({
         </div>
 
         <div className="palette-list">
+          {availableModels && availableModels.length > 1 && onSwitchModel && (
+            <>
+              <div className="palette-group-label">
+                <span>Switch OCR Model</span>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 6,
+                  padding: "4px 10px 8px",
+                }}
+              >
+                {availableModels.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className={`preset-chip ${activeModelId === m.id ? "active" : ""}`}
+                    onClick={() => {
+                      onSwitchModel(m.id);
+                      onClose();
+                    }}
+                  >
+                    {m.name}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
           {filtered.length > 0 && (
             <div className="palette-group-label">
               <span>History ({filtered.length})</span>

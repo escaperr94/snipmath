@@ -655,21 +655,42 @@ async fn process_ocr_bytes(
 ) -> Result<SnipResultPayload, String> {
     let settings = load_settings(app);
     let mode = mode_override.unwrap_or_else(|| settings.default_mode.clone());
-    let preset = model_preset(&settings.model_id);
+    let custom = settings
+        .custom_models
+        .iter()
+        .find(|c| c.id == settings.model_id);
 
-    let outcome = if !settings.use_custom_endpoint && preset.engine == "onnx" {
-        onnx_ocr::run_onnx_formula_ocr(app, bytes, &settings).await?
-    } else {
-        let port = if settings.use_custom_endpoint {
-            settings.port
+    let outcome = if !settings.use_custom_endpoint && custom.is_some() {
+        let entry = custom.unwrap();
+        if entry.kind == "api" {
+            let mut effective = settings.clone();
+            effective.use_custom_endpoint = true;
+            effective.custom_endpoint_url = entry.endpoint_url.clone();
+            effective.custom_model_name = entry.api_model_name.clone();
+            effective.custom_api_key = entry.api_key.clone();
+            run_ocr_request(engine.client(), effective.port, bytes, &mode, &effective).await?
         } else {
-            engine.ensure_running(app).await?
-        };
-        let res = run_ocr_request(engine.client(), port, bytes, &mode, &settings).await?;
-        if !settings.use_custom_endpoint {
+            let port = engine.ensure_running(app).await?;
+            let res = run_ocr_request(engine.client(), port, bytes, &mode, &settings).await?;
             engine.touch().await;
+            res
         }
-        res
+    } else {
+        let preset = model_preset(&settings.model_id);
+        if !settings.use_custom_endpoint && preset.engine == "onnx" {
+            onnx_ocr::run_onnx_formula_ocr(app, bytes, &settings).await?
+        } else {
+            let port = if settings.use_custom_endpoint {
+                settings.port
+            } else {
+                engine.ensure_running(app).await?
+            };
+            let res = run_ocr_request(engine.client(), port, bytes, &mode, &settings).await?;
+            if !settings.use_custom_endpoint {
+                engine.touch().await;
+            }
+            res
+        }
     };
 
     let item = HistoryItem {

@@ -1313,11 +1313,11 @@
       <p class="hero-sub">Drag a crosshair over any formula, proof, or table on macOS, Windows, or Linux to copy bare LaTeX, Typst, or SVG</p>
 
       <div class="hero-actions">
-        <a id="hero-primary-cta" href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.2" class="btn-accent">Download for macOS</a>
+        <a id="hero-primary-cta" href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.3" class="btn-accent">Download for macOS</a>
         <a href="#download" class="btn-light">All platforms</a>
       </div>
 
-      <div class="hero-meta tabular">v1.0.2 · Drag or click any formula on the page below · Press S for crosshair</div>
+      <div class="hero-meta tabular">v1.0.3 · Default: PP-FormulaNet-S (224 MB) · Press S for crosshair</div>
 
       <!-- Interactive Desktop Display -->
       <div class="display-bezel">
@@ -1384,7 +1384,7 @@
           <div id="snipmath-window" class="snipmath-window">
             <div id="sm-drag-bar" class="sm-header" title="Drag window across desktop">
               <div class="sm-dots"><span></span><span></span><span></span></div>
-              <span class="sm-model-tag"><span class="status-dot"></span><span>GLM-OCR Q8_0</span></span>
+              <span class="sm-model-tag"><span class="status-dot"></span><span>PP-FormulaNet-S</span></span>
               <button id="sm-snip-trigger" class="sm-snip-btn" type="button">
                 <span>Snip</span>
                 <span class="tabular">⌘⌥⇧E</span>
@@ -1523,73 +1523,37 @@
       </div>
     </section>
 
-    <!-- Section 3: Autonomous 3-Tier Models with Real Metric Bars -->
+    <!-- Section 3: Lightweight Default Engine + Swappable Custom Models -->
     <section class="band" id="models">
       <div class="band-header">
-        <h2>Picks the right engine for your machine</h2>
-        <p>First launch reads your OS, GPU, and RAM to recommend one of three local runtimes</p>
+        <h2>Lightweight by default, modular when you need more</h2>
+        <p>PP-FormulaNet-S (ONNX) is recommended and installed by default on every OS. Add and swap extra models later whenever you want.</p>
       </div>
 
       <div class="split-grid">
-        <div class="hw-list" id="hw-list">
-          <button class="hw-row active" data-model="pp-formulanet-s" type="button">
-            <div>
-              <div class="hw-row-title">Fast formula OCR (Default)</div>
-              <div class="hw-row-sub">Lightweight ONNX Runtime inference under 1 second on any machine</div>
-            </div>
-            <kbd class="keycap">ONNX</kbd>
-          </button>
-
-          <button class="hw-row" data-model="glm-ocr-q8" type="button">
-            <div>
-              <div class="hw-row-title">Apple Silicon or discrete GPU</div>
-              <div class="hw-row-sub">Metal, NVIDIA CUDA 12.4, or Vulkan with 12 GB+ RAM</div>
-            </div>
-            <kbd class="keycap">Q8_0</kbd>
-          </button>
-
-          <button class="hw-row" data-model="glm-ocr-q4" type="button">
-            <div>
-              <div class="hw-row-title">8 GB RAM laptop or iGPU</div>
-              <div class="hw-row-sub">30% smaller weight footprint with full Markdown support</div>
-            </div>
-            <kbd class="keycap">Q4_K_M</kbd>
-          </button>
-        </div>
-
-        <div class="bars-panel" id="bars-panel">
-          <div class="model-bar-row matched" data-row="pp-formulanet-s">
+        <div class="bars-panel">
+          <div class="model-bar-row matched">
             <div class="model-bar-head">
               <div>
                 <span class="model-bar-name">PP-FormulaNet-S (ONNX)</span>
                 <span class="model-bar-pick">Default</span>
               </div>
-              <span class="model-bar-meta tabular">680 ms CPU · 224 MB</span>
+              <span class="model-bar-meta tabular">&lt; 1s CPU · 224 MB</span>
             </div>
-            <div class="bar-track"><div class="bar-fill" style="width: 32%"></div></div>
-            <div class="model-bar-desc">Default lightweight formula model embedded via ONNX Runtime with zero background server</div>
+            <div class="bar-track"><div class="bar-fill" style="width: 100%"></div></div>
+            <div class="model-bar-desc">Runs natively via embedded ONNX Runtime across macOS, Windows, and Linux with no GPU or background server needed.</div>
           </div>
+        </div>
 
-          <div class="model-bar-row" data-row="glm-ocr-q8">
+        <div class="bars-panel">
+          <div class="model-bar-row">
             <div class="model-bar-head">
               <div>
-                <span class="model-bar-name">GLM-OCR Q8_0</span>
+                <span class="model-bar-name">Add & Swap Extra Models Anytime</span>
               </div>
-              <span class="model-bar-meta tabular">280 ms · 1.35 GB</span>
+              <span class="model-bar-meta tabular">Settings / Cmd+K</span>
             </div>
-            <div class="bar-track"><div class="bar-fill" style="width: 92%"></div></div>
-            <div class="model-bar-desc">Highest accuracy across multi-line proofs, tables, and mixed prose on Metal, CUDA, and Vulkan</div>
-          </div>
-
-          <div class="model-bar-row" data-row="glm-ocr-q4">
-            <div class="model-bar-head">
-              <div>
-                <span class="model-bar-name">GLM-OCR Q4_K_M</span>
-              </div>
-              <span class="model-bar-meta tabular">340 ms · 0.95 GB</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill" style="width: 72%"></div></div>
-            <div class="model-bar-desc">4-bit quantized memory footprint built for 8 GB laptops and integrated graphics</div>
+            <div class="model-bar-desc">Need another vision model later? Click Add Model in Settings to plug in your own local GGUF + mmproj files or OpenAI-compatible APIs (Ollama, LM Studio, vLLM), then swap models in one click.</div>
           </div>
         </div>
       </div>
@@ -1664,7 +1628,7 @@
     <!-- Section 5: Direct Downloads -->
     <section class="band" id="download">
       <div class="band-header">
-        <h2>Download SnipMath v1.0.2</h2>
+        <h2>Download SnipMath v1.0.3</h2>
         <p>Built from tagged source on GitHub Actions for macOS, Windows, and Linux</p>
       </div>
 
@@ -1675,11 +1639,11 @@
             <span class="dl-arch">12.0+</span>
           </div>
           <div class="dl-list">
-            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_aarch64.dmg">
+            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath_1.0.3_aarch64.dmg">
               <span>Apple Silicon (.dmg)</span>
               <span class="dl-size tabular">16.5 MB</span>
             </a>
-            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_x64.dmg">
+            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath_1.0.3_x64.dmg">
               <span>Intel Mac (.dmg)</span>
               <span class="dl-size tabular">17.9 MB</span>
             </a>
@@ -1701,11 +1665,11 @@
             <span class="dl-arch">x64</span>
           </div>
           <div class="dl-list">
-            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_x64-setup.exe">
+            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath_1.0.3_x64-setup.exe">
               <span>Installer (.exe)</span>
               <span class="dl-size tabular">9.1 MB</span>
             </a>
-            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_x64_en-US.msi">
+            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath_1.0.3_x64_en-US.msi">
               <span>Windows Installer (.msi)</span>
               <span class="dl-size tabular">21.8 MB</span>
             </a>
@@ -1721,15 +1685,15 @@
             <span class="dl-arch">x86_64</span>
           </div>
           <div class="dl-list">
-            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_amd64.AppImage">
+            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath_1.0.3_amd64.AppImage">
               <span>AppImage (.AppImage)</span>
               <span class="dl-size tabular">91.4 MB</span>
             </a>
-            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_amd64.deb">
+            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath_1.0.3_amd64.deb">
               <span>Debian / Ubuntu (.deb)</span>
               <span class="dl-size tabular">18.5 MB</span>
             </a>
-            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath-1.0.2-1.x86_64.rpm">
+            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath-1.0.3-1.x86_64.rpm">
               <span>Fedora / RHEL (.rpm)</span>
               <span class="dl-size tabular">18.5 MB</span>
             </a>
@@ -1740,10 +1704,10 @@
   </main>
 
   <footer>
-    <span>SnipMath v1.0.2 · MIT License</span>
+    <span>SnipMath v1.0.3 · MIT License</span>
     <div style="display:flex;gap:24px;">
       <a href="https://github.com/escaperr94/snipmath" target="_blank" rel="noreferrer">GitHub Repository</a>
-      <a href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.2" target="_blank" rel="noreferrer">Release v1.0.2</a>
+      <a href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.3" target="_blank" rel="noreferrer">Release v1.0.3</a>
     </div>
   </footer>
 
@@ -1752,15 +1716,15 @@
     const OS_DOWNLOADS = {
       mac: {
         label: "Download for macOS",
-        url: "https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_aarch64.dmg"
+        url: "https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath_1.0.3_aarch64.dmg"
       },
       win: {
         label: "Download for Windows",
-        url: "https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_x64-setup.exe"
+        url: "https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath_1.0.3_x64-setup.exe"
       },
       linux: {
         label: "Download for Linux",
-        url: "https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_amd64.AppImage"
+        url: "https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath_1.0.3_amd64.AppImage"
       }
     };
 
@@ -2182,27 +2146,6 @@
       btn.classList.add("copied");
       setTimeout(() => btn.classList.remove("copied"), 900);
       showHud("Copied formatted output", null, false, false);
-    });
-
-    /* Hardware Advisor Bars */
-    document.getElementById("hw-list").addEventListener("click", (e) => {
-      const row = e.target.closest(".hw-row");
-      if (!row) return;
-      const modelId = row.dataset.model;
-      document.querySelectorAll(".hw-row").forEach((r) => r.classList.toggle("active", r === row));
-      document.querySelectorAll("[data-row]").forEach((panel) => {
-        const match = panel.dataset.row === modelId;
-        panel.classList.toggle("matched", match);
-        const existing = panel.querySelector(".model-bar-pick");
-        if (existing) existing.remove();
-        if (match) {
-          const span = document.createElement("span");
-          span.className = "model-bar-pick";
-          span.textContent = "Recommended";
-          panel.querySelector(".model-bar-name").parentNode.appendChild(span);
-        }
-      });
-      playTick();
     });
 
     /* Interactive Keycap Deck */

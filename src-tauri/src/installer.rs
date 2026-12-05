@@ -68,6 +68,54 @@ pub fn runtime_info(app: &AppHandle) -> RuntimeInstallInfo {
         }
     }
 
+    for custom in &settings.custom_models {
+        let ready = if custom.kind == "api" {
+            true
+        } else {
+            has_server
+                && Path::new(&custom.model_path).is_file()
+                && Path::new(&custom.mmproj_path).is_file()
+        };
+        if ready {
+            installed_models.push(custom.id.clone());
+        }
+    }
+
+    if let Some(custom) = settings
+        .custom_models
+        .iter()
+        .find(|c| c.id == settings.model_id)
+    {
+        if custom.kind == "api" {
+            return RuntimeInstallInfo {
+                installed: true,
+                active_model_id: custom.id.clone(),
+                installed_models,
+                backend_label: format!("Custom API ({})", custom.api_model_name),
+                server_path: server.to_string_lossy().to_string(),
+                model_path: custom.endpoint_url.clone(),
+                mmproj_path: String::new(),
+                model_size_mb: 0,
+            };
+        }
+
+        let custom_model = PathBuf::from(&custom.model_path);
+        let custom_aux = PathBuf::from(&custom.mmproj_path);
+        let custom_installed = has_server && custom_model.is_file() && custom_aux.is_file();
+        let custom_bytes = fs::metadata(&custom_model).map(|m| m.len()).unwrap_or(0)
+            + fs::metadata(&custom_aux).map(|m| m.len()).unwrap_or(0);
+        return RuntimeInstallInfo {
+            installed: custom_installed,
+            active_model_id: custom.id.clone(),
+            installed_models,
+            backend_label: detect_backend_label(),
+            server_path: server.to_string_lossy().to_string(),
+            model_path: custom_model.to_string_lossy().to_string(),
+            mmproj_path: custom_aux.to_string_lossy().to_string(),
+            model_size_mb: custom_bytes / (1024 * 1024),
+        };
+    }
+
     let installed = (active_preset.engine == "onnx" || has_server)
         && model.is_file()
         && aux.is_file();
@@ -440,6 +488,17 @@ pub async fn install_runtime(
     let bin = bin_dir(app)?;
     let models = models_dir(app)?;
     let hw = detect_hardware_profile();
+    let settings = load_settings(app);
+    let custom_model = settings
+        .custom_models
+        .iter()
+        .find(|c| c.id == model_id)
+        .cloned();
+    if let Some(ref custom) = custom_model {
+        if custom.kind == "api" {
+            return Ok(runtime_info(app));
+        }
+    }
     let preset = model_preset(model_id);
 
     let client = reqwest::Client::builder()
@@ -447,9 +506,12 @@ pub async fn install_runtime(
         .build()
         .map_err(|e| format!("HTTP client error: {e}"))?;
 
-    // 1. Download & extract llama.cpp server binary only for GGUF ("llama") presets
+    // 1. Download & extract llama.cpp server binary only for GGUF ("llama") presets or custom GGUF models
     let server_path = bin.join(llama_server_filename());
-    let is_llama = preset.engine == "llama";
+    let is_llama = custom_model
+        .as_ref()
+        .is_some_and(|c| c.kind == "gguf")
+        || preset.engine == "llama";
     if is_llama && !server_path.is_file() {
         emit_progress(app, "Resolving llama.cpp", 0.03, &hw.recommended_backend);
         let (tag, assets) = resolve_llama_assets(&client, &hw.gpu_vendor).await?;
@@ -491,6 +553,11 @@ pub async fn install_runtime(
         if !server_path.is_file() {
             return Err("Archive extracted, but llama-server executable was not found.".to_string());
         }
+    }
+
+    if let Some(custom) = custom_model {
+        emit_progress(app, "Ready", 1.0, &custom.name);
+        return Ok(runtime_info(app));
     }
 
     // 2. Download auxiliary file (mmproj for GGUF or tokenizer.json for ONNX)

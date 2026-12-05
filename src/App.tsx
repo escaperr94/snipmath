@@ -31,6 +31,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   default_mode: "markdown",
   default_copy_format: "bare",
   model_id: "pp-formulanet-s",
+  custom_models: [],
   use_custom_endpoint: false,
   custom_endpoint_url: "http://127.0.0.1:11434/v1/chat/completions",
   custom_model_name: "glm-ocr",
@@ -531,8 +532,23 @@ export function App() {
     void handleSaveSettings({ ...settings, theme: nextTheme });
   };
 
+  const activeCustom = settings.custom_models.find(
+    (c) => c.id === settings.model_id
+  );
   const activePreset =
     presets.find((p) => p.id === settings.model_id) ?? presets[0];
+  const activeModelLabel = activeCustom?.name ?? activePreset?.name;
+  const availableModels = [
+    ...presets
+      .filter(
+        (p) =>
+          p.id === "pp-formulanet-s" ||
+          p.id === settings.model_id ||
+          (runtimeInfo?.installed_models ?? []).includes(p.id)
+      )
+      .map((p) => ({ id: p.id, name: p.name })),
+    ...settings.custom_models.map((c) => ({ id: c.id, name: c.name })),
+  ];
   const hudVisible = ocrBusy || capturing || Boolean(hud);
 
   return (
@@ -557,7 +573,7 @@ export function App() {
 
       <HeaderBar
         mode={mode}
-        activeModelName={activePreset?.name}
+        activeModelName={activeModelLabel}
         status={
           settings.use_custom_endpoint
             ? { ...status, installed: true, running: true }
@@ -608,7 +624,7 @@ export function App() {
           busy={ocrBusy}
           justScanned={justScanned}
           runtimeInfo={
-            settings.use_custom_endpoint && runtimeInfo
+            (settings.use_custom_endpoint || activeCustom?.kind === "api") && runtimeInfo
               ? { ...runtimeInfo, installed: true }
               : runtimeInfo
           }
@@ -632,6 +648,15 @@ export function App() {
         <CommandPalette
           items={history}
           mode={mode}
+          activeModelId={settings.model_id}
+          availableModels={availableModels}
+          onSwitchModel={(id) =>
+            void handleSaveSettings({
+              ...settings,
+              model_id: id,
+              use_custom_endpoint: false,
+            })
+          }
           onToggleTableMode={() =>
             setMode((m) => (m === "table" ? "markdown" : "table"))
           }

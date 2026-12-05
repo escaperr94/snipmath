@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-import { Check, Copy, Download, RotateCcw, X } from "lucide-react";
+import { open as openDialog } from "@tauri-apps/plugin-dialog";
+import { Check, Copy, Download, FolderOpen, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { COPY_FORMAT_OPTIONS } from "../lib/formats";
 import { isMacOs } from "../lib/shortcuts";
 import { ShortcutRecorder } from "./ShortcutRecorder";
 import type {
   AppSettings,
   CopyFormat,
+  CustomModelEntry,
   EngineStatus,
   HardwareProfile,
   InAppShortcuts,
@@ -66,6 +68,16 @@ export function SettingsModal({
   onRemoveRuntime,
 }: SettingsModalProps) {
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
+  const [addingModel, setAddingModel] = useState(false);
+  const [newKind, setNewKind] = useState<"api" | "gguf">("api");
+  const [newName, setNewName] = useState("");
+  const [newEndpoint, setNewEndpoint] = useState(
+    "http://127.0.0.1:11434/v1/chat/completions"
+  );
+  const [newApiModel, setNewApiModel] = useState("qwen2.5vl:7b");
+  const [newApiKey, setNewApiKey] = useState("");
+  const [newModelPath, setNewModelPath] = useState("");
+  const [newMmprojPath, setNewMmprojPath] = useState("");
 
   const handleCopyCommand = async (cmd: string) => {
     try {
@@ -105,13 +117,73 @@ export function SettingsModal({
     });
   };
 
+  const defaultPreset =
+    presets.find((p) => p.id === "pp-formulanet-s") ?? presets[0];
+  const optionalPresets = presets.filter((p) => p.id !== "pp-formulanet-s");
+  const customModels = settings.custom_models ?? [];
+  const activeCustom = customModels.find((c) => c.id === settings.model_id);
   const activePreset =
-    presets.find((p) => p.id === settings.model_id) ?? presets[0];
+    presets.find((p) => p.id === settings.model_id) ?? defaultPreset;
   const installedIds = runtimeInfo?.installed_models ?? [];
-  const activeInstalled = installedIds.includes(settings.model_id);
+  const activeInstalled =
+    activeCustom?.kind === "api" || installedIds.includes(settings.model_id);
   const canRecommend =
     hardware && settings.model_id !== hardware.recommended_model_id;
-  const isLlamaModel = (activePreset?.engine ?? "llama") === "llama";
+  const isLlamaModel = activeCustom
+    ? activeCustom.kind === "gguf"
+    : (activePreset?.engine ?? "llama") === "llama";
+
+  const pickGgufFile = async (setter: (path: string) => void) => {
+    const selected = await openDialog({
+      multiple: false,
+      directory: false,
+      filters: [{ name: "GGUF Model", extensions: ["gguf"] }],
+    });
+    if (typeof selected === "string") {
+      setter(selected);
+    }
+  };
+
+  const handleAddCustomModel = () => {
+    const trimmedName = newName.trim();
+    if (!trimmedName) return;
+    if (newKind === "api" && (!newEndpoint.trim() || !newApiModel.trim())) return;
+    if (newKind === "gguf" && (!newModelPath.trim() || !newMmprojPath.trim())) return;
+
+    const entry: CustomModelEntry = {
+      id: `custom-${Date.now()}`,
+      name: trimmedName,
+      kind: newKind,
+      endpoint_url: newKind === "api" ? newEndpoint.trim() : "",
+      api_model_name: newKind === "api" ? newApiModel.trim() : "",
+      api_key: newKind === "api" ? newApiKey.trim() : "",
+      model_path: newKind === "gguf" ? newModelPath.trim() : "",
+      mmproj_path: newKind === "gguf" ? newMmprojPath.trim() : "",
+    };
+
+    onSave({
+      ...settings,
+      custom_models: [...customModels, entry],
+      model_id: entry.id,
+      use_custom_endpoint: false,
+    });
+    setNewName("");
+    setNewApiKey("");
+    setNewModelPath("");
+    setNewMmprojPath("");
+    setAddingModel(false);
+  };
+
+  const handleRemoveCustomModel = (id: string) => {
+    const nextList = customModels.filter((c) => c.id !== id);
+    const nextModelId =
+      settings.model_id === id ? (defaultPreset?.id ?? "pp-formulanet-s") : settings.model_id;
+    onSave({
+      ...settings,
+      custom_models: nextList,
+      model_id: nextModelId,
+    });
+  };
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -145,9 +217,21 @@ export function SettingsModal({
         )}
 
         <div className="settings-group">
-          <div className="settings-group-title">Local OCR Model</div>
+          <div className="settings-group-header">
+            <div className="settings-group-title" style={{ margin: 0 }}>
+              OCR Models
+            </div>
+            <button
+              className="mini-text-btn"
+              type="button"
+              onClick={() => setAddingModel((v) => !v)}
+            >
+              <Plus size={11} />
+              <span>{addingModel ? "Cancel" : "Add Model"}</span>
+            </button>
+          </div>
           <div className="settings-card-group">
-            {presets.map((p) => {
+            {[defaultPreset].filter(Boolean).map((p) => {
               const isSelected = settings.model_id === p.id;
               const isInstalled = installedIds.includes(p.id);
               const isRecommended = hardware?.recommended_model_id === p.id;
@@ -157,7 +241,7 @@ export function SettingsModal({
                   className={`settings-row model-tier-row ${isSelected ? "selected" : ""}`}
                   onClick={() => {
                     if (!installing && settings.model_id !== p.id) {
-                      update("model_id", p.id);
+                      onSave({ ...settings, model_id: p.id, use_custom_endpoint: false });
                     }
                   }}
                 >
@@ -198,6 +282,248 @@ export function SettingsModal({
                 </div>
               );
             })}
+
+            {customModels.map((c) => {
+              const isSelected = settings.model_id === c.id;
+              const isReady = c.kind === "api" || installedIds.includes(c.id);
+              return (
+                <div
+                  key={c.id}
+                  className={`settings-row model-tier-row ${isSelected ? "selected" : ""}`}
+                  onClick={() => {
+                    if (!installing && settings.model_id !== c.id) {
+                      onSave({ ...settings, model_id: c.id, use_custom_endpoint: false });
+                    }
+                  }}
+                >
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div className="model-tier-head">
+                      <span className="settings-row-title">{c.name}</span>
+                      <span className="tier-badge">
+                        {c.kind === "api" ? "API" : "GGUF"}
+                      </span>
+                    </div>
+                    <div className="settings-row-sub">
+                      {c.kind === "api"
+                        ? `${c.api_model_name} · ${c.endpoint_url}`
+                        : c.model_path}
+                    </div>
+                  </div>
+
+                  <div
+                    style={{ display: "flex", alignItems: "center", gap: 6 }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {c.kind === "gguf" && !isReady && (
+                      <button
+                        className="wash-pill"
+                        style={{ height: 24, padding: "0 9px", fontSize: 11 }}
+                        disabled={installing}
+                        onClick={() => onInstall(c.id)}
+                        title="Download llama-server runtime for local GGUF"
+                      >
+                        <Download size={11} />
+                        <span>Runtime</span>
+                      </button>
+                    )}
+                    {isReady && (
+                      <span className="tier-installed" title="Ready">
+                        <Check size={12} color="var(--green)" />
+                      </span>
+                    )}
+                    <button
+                      className="mini-icon-btn"
+                      onClick={() => handleRemoveCustomModel(c.id)}
+                      title="Remove custom model"
+                      type="button"
+                    >
+                      <Trash2 size={11} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+
+            {addingModel && (
+              <div
+                style={{
+                  padding: "12px",
+                  borderBottom: "1px solid var(--hairline)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 8,
+                }}
+              >
+                <div style={{ display: "flex", gap: 6 }}>
+                  <button
+                    type="button"
+                    className={`preset-chip ${newKind === "api" ? "active" : ""}`}
+                    onClick={() => setNewKind("api")}
+                  >
+                    API Endpoint (Ollama / OpenAI)
+                  </button>
+                  <button
+                    type="button"
+                    className={`preset-chip ${newKind === "gguf" ? "active" : ""}`}
+                    onClick={() => setNewKind("gguf")}
+                  >
+                    Local GGUF Files
+                  </button>
+                </div>
+
+                <input
+                  className="text-input"
+                  style={{ width: "100%" }}
+                  placeholder="Display name (e.g. Ollama Qwen2.5-VL)"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                />
+
+                {newKind === "api" ? (
+                  <>
+                    <input
+                      className="text-input"
+                      style={{ width: "100%" }}
+                      placeholder="http://127.0.0.1:11434/v1/chat/completions"
+                      value={newEndpoint}
+                      onChange={(e) => setNewEndpoint(e.target.value)}
+                    />
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <input
+                        className="text-input"
+                        style={{ flex: 1 }}
+                        placeholder="Model name (e.g. qwen2.5vl:7b)"
+                        value={newApiModel}
+                        onChange={(e) => setNewApiModel(e.target.value)}
+                      />
+                      <input
+                        className="text-input"
+                        style={{ flex: 1 }}
+                        type="password"
+                        placeholder="API Key (optional)"
+                        value={newApiKey}
+                        onChange={(e) => setNewApiKey(e.target.value)}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <input
+                        className="text-input"
+                        style={{ flex: 1 }}
+                        placeholder="Path to vision model (.gguf)"
+                        value={newModelPath}
+                        onChange={(e) => setNewModelPath(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="wash-pill"
+                        onClick={() => void pickGgufFile(setNewModelPath)}
+                      >
+                        <FolderOpen size={11} />
+                        <span>Browse</span>
+                      </button>
+                    </div>
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <input
+                        className="text-input"
+                        style={{ flex: 1 }}
+                        placeholder="Path to mmproj (.gguf)"
+                        value={newMmprojPath}
+                        onChange={(e) => setNewMmprojPath(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="wash-pill"
+                        onClick={() => void pickGgufFile(setNewMmprojPath)}
+                      >
+                        <FolderOpen size={11} />
+                        <span>Browse</span>
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 6 }}>
+                  <button
+                    type="button"
+                    className="wash-pill"
+                    onClick={() => setAddingModel(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="snip-pill"
+                    style={{ height: 24, padding: "0 10px", fontSize: 11 }}
+                    onClick={handleAddCustomModel}
+                  >
+                    Save & Swap
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {optionalPresets.length > 0 && (
+              <details style={{ borderBottom: "1px solid var(--hairline)" }}>
+                <summary
+                  style={{
+                    padding: "9px 12px",
+                    fontSize: 11.5,
+                    color: "var(--ink-2)",
+                    cursor: "pointer",
+                  }}
+                >
+                  Optional built-in heavy models (GLM-OCR)
+                </summary>
+                {optionalPresets.map((p) => {
+                  const isSelected = settings.model_id === p.id;
+                  const isInstalled = installedIds.includes(p.id);
+                  return (
+                    <div
+                      key={p.id}
+                      className={`settings-row model-tier-row ${isSelected ? "selected" : ""}`}
+                      onClick={() => {
+                        if (!installing && settings.model_id !== p.id) {
+                          onSave({ ...settings, model_id: p.id, use_custom_endpoint: false });
+                        }
+                      }}
+                    >
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div className="model-tier-head">
+                          <span className="settings-row-title">{p.name}</span>
+                          <span className="tier-badge">{p.tier_badge}</span>
+                          <span className="tier-size">{p.size_label}</span>
+                        </div>
+                        <div className="settings-row-sub">{p.description}</div>
+                      </div>
+
+                      <div
+                        style={{ display: "flex", alignItems: "center", gap: 6 }}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {isInstalled ? (
+                          <span className="tier-installed" title="Downloaded">
+                            <Check size={12} color="var(--green)" />
+                          </span>
+                        ) : (
+                          <button
+                            className="wash-pill"
+                            style={{ height: 24, padding: "0 9px", fontSize: 11 }}
+                            disabled={installing}
+                            onClick={() => onInstall(p.id)}
+                          >
+                            <Download size={11} />
+                            <span>Download</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </details>
+            )}
 
             {installing && installProgress && (
               <div style={{ padding: "10px 12px", borderBottom: "1px solid var(--hairline)" }}>

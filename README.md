@@ -12,8 +12,8 @@ Snip any formula, table, or Markdown block on screen and copy clean **LaTeX**, *
   <a href="https://escaperr94.github.io/snipmath/">
     <img src="https://img.shields.io/badge/Launch_Page-get_SnipMath-000000?style=for-the-badge&logo=safari&logoColor=white" alt="Launch Page" />
   </a>
-  <a href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.2">
-    <img src="https://img.shields.io/badge/Release-v1.0.2-30d158?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0.2" />
+  <a href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.3">
+    <img src="https://img.shields.io/badge/Release-v1.0.3-30d158?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0.3" />
   </a>
   <img src="https://img.shields.io/badge/OS-macOS_%7C_Windows_%7C_Linux-222226?style=for-the-badge" alt="macOS Windows Linux" />
   <a href="LICENSE">
@@ -35,31 +35,25 @@ Snip any formula, table, or Markdown block on screen and copy clean **LaTeX**, *
 
 ## Download
 
-Get the installer for your platform on the [**SnipMath Launch Page**](https://escaperr94.github.io/snipmath/) or download directly from [`v1.0.2`](https://github.com/escaperr94/snipmath/releases/tag/v1.0.2):
+Get the installer for your platform on the [**SnipMath Launch Page**](https://escaperr94.github.io/snipmath/) or download directly from [`v1.0.3`](https://github.com/escaperr94/snipmath/releases/tag/v1.0.3):
 
 | Platform | Architecture | Direct Installer | Size |
 | --- | --- | --- | --- |
-| **macOS** | Apple Silicon (`aarch64`) | [`SnipMath_1.0.2_aarch64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_aarch64.dmg) | 16.5 MB |
-| **macOS** | Intel (`x86_64`) | [`SnipMath_1.0.2_x64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_x64.dmg) | 17.9 MB |
-| **Windows** | `x64` (NSIS) | [`SnipMath_1.0.2_x64-setup.exe`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_x64-setup.exe) | 9.1 MB |
-| **Windows** | `x64` (MSI) | [`SnipMath_1.0.2_x64_en-US.msi`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_x64_en-US.msi) | 21.8 MB |
-| **Linux** | `x86_64` (Portable) | [`SnipMath_1.0.2_amd64.AppImage`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_amd64.AppImage) | 91.4 MB |
-| **Linux** | Debian / Ubuntu | [`SnipMath_1.0.2_amd64.deb`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_amd64.deb) | 18.5 MB |
-| **Linux** | Fedora / RHEL | [`SnipMath-1.0.2-1.x86_64.rpm`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath-1.0.2-1.x86_64.rpm) | 18.5 MB |
+| **macOS** | Apple Silicon (`aarch64`) | [`SnipMath_1.0.3_aarch64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath_1.0.3_aarch64.dmg) | 16.5 MB |
+| **macOS** | Intel (`x86_64`) | [`SnipMath_1.0.3_x64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath_1.0.3_x64.dmg) | 17.9 MB |
+| **Windows** | `x64` (NSIS) | [`SnipMath_1.0.3_x64-setup.exe`](https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath_1.0.3_x64-setup.exe) | 9.1 MB |
+| **Windows** | `x64` (MSI) | [`SnipMath_1.0.3_x64_en-US.msi`](https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath_1.0.3_x64_en-US.msi) | 21.8 MB |
+| **Linux** | `x86_64` (Portable) | [`SnipMath_1.0.3_amd64.AppImage`](https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath_1.0.3_amd64.AppImage) | 91.4 MB |
+| **Linux** | Debian / Ubuntu | [`SnipMath_1.0.3_amd64.deb`](https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath_1.0.3_amd64.deb) | 18.5 MB |
+| **Linux** | Fedora / RHEL | [`SnipMath-1.0.3-1.x86_64.rpm`](https://github.com/escaperr94/snipmath/releases/download/v1.0.3/SnipMath-1.0.3-1.x86_64.rpm) | 18.5 MB |
 
 ---
 
 ## Autonomous Local OCR Models
 
-On first launch, SnipMath detects your OS, GPU, and RAM automatically, recommends the best model for your hardware, and downloads the required runtime with one click inside the app:
+On first launch, SnipMath recommends and sets up **PP-FormulaNet-S (ONNX)** (`~224 MB`) across macOS, Windows, and Linux for sub-second LaTeX OCR directly on CPU with zero background server.
 
-| Model | Tier | Size | Engine | Recommended Hardware |
-| --- | --- | --- | --- | --- |
-| **PP-FormulaNet-S** | `Default · CPU <= 1s` | ~224 MB | Built-in ONNX Runtime | Selected by default across all platforms. Fast, lightweight sub-second formula OCR on CPU with no background server. |
-| **GLM-OCR Q8_0** | `Full OCR` | ~1.35 GB | `llama.cpp` (Metal / CUDA / Vulkan) | Apple Silicon Macs (`> 8 GB` RAM) & Windows/Linux GPUs (`>= 12 GB` RAM). Full-page Markdown, tables, and prose. |
-| **GLM-OCR Q4_K_M** | `Light RAM` | ~0.95 GB | `llama.cpp` (Metal / CUDA / Vulkan) | 8 GB RAM laptops & integrated GPUs. Saves ~30% memory footprint with full Markdown support. |
-
-Prefer an external server? Toggle **Custom Endpoint** in Settings to connect **Ollama**, **LM Studio**, **vLLM**, or any OpenAI-compatible vision API.
+Need extra models later? Click **Add Model** in Settings to plug in and swap custom local `.gguf` vision models or OpenAI-compatible APIs (**Ollama**, **LM Studio**, **vLLM**) anytime, and switch models in one click via `Cmd/Ctrl + K`.
 
 ---
 
@@ -68,7 +62,7 @@ Prefer an external server? Toggle **Custom Endpoint** in Settings to connect **O
 * **Bare LaTeX First**: Strips `$` and `$$` delimiters automatically so you control wrapping with one-click bottom pills (`Bare`, `$…$`, `$$…$$`, `align*`, `Typst`, and `SVG`).
 * **Floating HUD & Audio Chime**: Works uniformly across **macOS, Windows, and Linux**. Even when the main window stays hidden (`silent snip-to-copy`), a top-center `#000` floating HUD pill and soft harmonic chime confirm every scan.
 * **Compact Floating Scratchpad**: Always-on-top draggable window with live KaTeX preview, zoom controls, inline editor, Re-scan button, source thumbnail preview, and history stepping.
-* **Guided First-Run Onboarding & Interactive Shortcut Recorder**: On first launch, choose your recommended model, pick a 1-click OS hotkey (`Ctrl+Alt+M`, `Alt+Shift+S`, `Alt+Q` on Windows/Linux or `Cmd+Opt+Shift+E` on macOS), and toggle silent HUD mode immediately.
+* **Streamlined First-Run Onboarding & Interactive Shortcut Recorder**: Sets up **PP-FormulaNet-S (224 MB)** out of the box, lets you pick a 1-click OS hotkey (`Ctrl+Alt+M`, `Alt+Shift+S`, `Alt+Q` on Windows/Linux or `Cmd+Opt+Shift+E` on macOS), and lets you add/swap extra models later.
 * **Smart Clipboard & Drag-and-Drop**: Paste screenshots with `Cmd/Ctrl + V` or drag image files directly onto the canvas.
 * **Idle Memory Unload**: Unloads `llama-server` weights after inactivity so RAM stays free.
 

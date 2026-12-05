@@ -53,8 +53,8 @@ export function OnboardingView({
 }: OnboardingViewProps) {
   const mac = isMacOs();
   const shortcutPresets = mac ? MAC_PRESETS : WIN_LINUX_PRESETS;
-  const activePreset =
-    presets.find((p) => p.id === settings.model_id) ?? presets[0];
+  const defaultPreset =
+    presets.find((p) => p.id === "pp-formulanet-s") ?? presets[0];
 
   return (
     <main
@@ -74,38 +74,25 @@ export function OnboardingView({
       </div>
 
       <div className="onboarding-section">
-        <div className="onboarding-label">1. Choose local OCR model</div>
+        <div className="onboarding-label">1. Default local OCR model</div>
         <div className="settings-card-group">
-          {presets.map((p) => {
-            const isSelected = settings.model_id === p.id;
-            const isRec = hardware?.recommended_model_id === p.id;
-            return (
-              <div
-                key={p.id}
-                className={`settings-row model-tier-row ${isSelected ? "selected" : ""}`}
-                onClick={() => {
-                  if (!installing && settings.model_id !== p.id) {
-                    onUpdateSettings({ ...settings, model_id: p.id });
-                  }
-                }}
-              >
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div className="model-tier-head">
-                    <span className="settings-row-title">{p.name}</span>
-                    <span className="tier-badge">{p.tier_badge}</span>
-                    {isRec && (
-                      <span className="tier-badge recommended">Recommended</span>
-                    )}
-                    <span className="tier-size">{p.size_label}</span>
-                  </div>
-                  <div className="settings-row-sub">{p.description}</div>
+          {defaultPreset && (
+            <div className="settings-row model-tier-row selected">
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="model-tier-head">
+                  <span className="settings-row-title">{defaultPreset.name}</span>
+                  <span className="tier-badge">{defaultPreset.tier_badge}</span>
+                  <span className="tier-badge recommended">Recommended</span>
+                  <span className="tier-size">{defaultPreset.size_label}</span>
                 </div>
-                {isSelected && (
-                  <Check size={13} color="var(--green)" style={{ flexShrink: 0 }} />
-                )}
+                <div className="settings-row-sub">
+                  Lightweight CPU formula OCR under 1s with zero background server.
+                  Add or swap extra local GGUF and API models anytime in Settings.
+                </div>
               </div>
-            );
-          })}
+              <Check size={13} color="var(--green)" style={{ flexShrink: 0 }} />
+            </div>
+          )}
         </div>
       </div>
 
@@ -212,12 +199,12 @@ export function OnboardingView({
           <button
             className="snip-pill"
             style={{ height: 30, padding: "0 14px", fontSize: 12 }}
-            onClick={() => onInstall(settings.model_id)}
+            onClick={() => onInstall(defaultPreset?.id ?? "pp-formulanet-s")}
             type="button"
           >
             <Download size={12} />
             <span>
-              Download & Start ({activePreset?.size_label ?? "1.35 GB"})
+              Download & Start ({defaultPreset?.size_label ?? "224 MB"})
             </span>
           </button>
         )}
