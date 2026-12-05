@@ -40,15 +40,222 @@ struct InstallerCancel(Arc<AtomicBool>);
 struct PendingOverlayState(TokioMutex<Option<RegionOverlayPayload>>);
 struct OverlayRestoreMain(AtomicBool);
 struct PendingHudState(TokioMutex<Option<HudNotificationPayload>>);
-struct SnipInProgress(AtomicBool);
 #[cfg(target_os = "linux")]
 struct NotificationReplaceId(AtomicU32);
 
-struct ActiveSnipGuard<'a>(&'a AtomicBool);
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CapturePhase {
+    Capturing,
+    Processing,
+}
 
-impl Drop for ActiveSnipGuard<'_> {
+struct ActiveCapture {
+    generation: u64,
+    phase: CapturePhase,
+    cancel_tx: tokio::sync::watch::Sender<bool>,
+}
+
+struct CaptureSessionInner {
+    next_generation: u64,
+    active: Option<ActiveCapture>,
+}
+
+struct CaptureSessionState {
+    inner: std::sync::Mutex<CaptureSessionInner>,
+}
+
+impl CaptureSessionState {
+    fn new() -> Arc<Self> {
+        Arc::new(Self {
+            inner: std::sync::Mutex::new(CaptureSessionInner {
+                next_generation: 0,
+                active: None,
+            }),
+        })
+    }
+
+    /// Starts a new capture generation.
+    /// - If a previous capture is still in `Capturing`, immediately cancels it and preempts with a new generation.
+    /// - If OCR is actively running (`Processing`), returns `None` to avoid overlapping inference.
+    fn begin_capture(self: &Arc<Self>) -> Option<CaptureLease> {
+        let mut guard = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(cur) = guard.active.as_ref() {
+            if cur.phase == CapturePhase::Processing {
+                return None;
+            }
+            let _ = cur.cancel_tx.send(true);
+        }
+
+        guard.next_generation = guard.next_generation.saturating_add(1);
+        let generation = guard.next_generation;
+        let (cancel_tx, cancel_rx) = tokio::sync::watch::channel(false);
+        guard.active = Some(ActiveCapture {
+            generation,
+            phase: CapturePhase::Capturing,
+            cancel_tx,
+        });
+
+        Some(CaptureLease {
+            state: Arc::clone(self),
+            generation,
+            cancel_rx,
+            released: false,
+        })
+    }
+
+    #[cfg(test)]
+    fn active_snapshot(&self) -> Option<(u64, CapturePhase)> {
+        let guard = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+        guard.active.as_ref().map(|a| (a.generation, a.phase))
+    }
+}
+
+struct CaptureLease {
+    state: Arc<CaptureSessionState>,
+    generation: u64,
+    cancel_rx: tokio::sync::watch::Receiver<bool>,
+    released: bool,
+}
+
+impl CaptureLease {
+    fn generation(&self) -> u64 {
+        self.generation
+    }
+
+    fn is_cancelled(&self) -> bool {
+        *self.cancel_rx.borrow()
+    }
+
+    #[allow(dead_code)]
+    fn cancel_rx_mut(&mut self) -> &mut tokio::sync::watch::Receiver<bool> {
+        &mut self.cancel_rx
+    }
+
+    fn is_current(&self) -> bool {
+        let guard = self.state.inner.lock().unwrap_or_else(|e| e.into_inner());
+        guard
+            .active
+            .as_ref()
+            .map(|a| a.generation == self.generation)
+            .unwrap_or(false)
+    }
+
+    #[allow(dead_code)]
+    fn enter_processing(&self) -> bool {
+        if self.is_cancelled() {
+            return false;
+        }
+        let mut guard = self.state.inner.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(cur) = guard.active.as_mut() {
+            if cur.generation == self.generation {
+                cur.phase = CapturePhase::Processing;
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Releases this generation's active slot if (and only if) it is still the active generation.
+    /// Returns `true` if this lease owned the active slot and cleared it.
+    fn release(mut self) -> bool {
+        self.release_inner()
+    }
+
+    fn release_inner(&mut self) -> bool {
+        if self.released {
+            return false;
+        }
+        self.released = true;
+        let mut guard = self.state.inner.lock().unwrap_or_else(|e| e.into_inner());
+        let is_owner = guard
+            .active
+            .as_ref()
+            .map(|a| a.generation == self.generation)
+            .unwrap_or(false);
+        if is_owner {
+            guard.active = None;
+            true
+        } else {
+            false
+        }
+    }
+}
+
+impl Drop for CaptureLease {
     fn drop(&mut self) {
-        self.0.store(false, Ordering::Release);
+        self.release_inner();
+    }
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct SnipStatePayload {
+    pub phase: String,
+    pub generation: u64,
+}
+
+fn emit_snip_state(app: &AppHandle, phase: &str, generation: u64) {
+    let _ = app.emit(
+        "snip-state-changed",
+        SnipStatePayload {
+            phase: phase.to_string(),
+            generation,
+        },
+    );
+}
+
+struct SnipSessionGuard {
+    app: AppHandle,
+    lease: Option<CaptureLease>,
+}
+
+impl SnipSessionGuard {
+    fn new(app: &AppHandle, lease: CaptureLease) -> Self {
+        let gen = lease.generation();
+        emit_snip_state(app, "capturing", gen);
+        Self {
+            app: app.clone(),
+            lease: Some(lease),
+        }
+    }
+
+    fn is_cancelled(&self) -> bool {
+        self.lease.as_ref().map(|l| l.is_cancelled()).unwrap_or(true)
+    }
+
+    fn is_current(&self) -> bool {
+        self.lease.as_ref().map(|l| l.is_current()).unwrap_or(false)
+    }
+
+    #[allow(dead_code)]
+    fn cancel_rx_mut(&mut self) -> &mut tokio::sync::watch::Receiver<bool> {
+        self.lease
+            .as_mut()
+            .expect("SnipSessionGuard lease present during active session")
+            .cancel_rx_mut()
+    }
+
+    #[allow(dead_code)]
+    fn enter_processing(&self) -> bool {
+        let Some(lease) = self.lease.as_ref() else {
+            return false;
+        };
+        if lease.enter_processing() {
+            emit_snip_state(&self.app, "processing", lease.generation());
+            true
+        } else {
+            false
+        }
+    }
+}
+
+impl Drop for SnipSessionGuard {
+    fn drop(&mut self) {
+        if let Some(lease) = self.lease.take() {
+            let gen = lease.generation();
+            if lease.release() {
+                emit_snip_state(&self.app, "idle", gen);
+            }
+        }
     }
 }
 
@@ -668,36 +875,54 @@ async fn perform_snip(
     engine: &EngineManager,
     mode: Option<String>,
 ) -> Result<Option<SnipResultPayload>, String> {
-    let in_progress = app.state::<SnipInProgress>();
-    if in_progress
-        .0
-        .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
-        .is_err()
-    {
+    let capture_state = app.state::<Arc<CaptureSessionState>>();
+    let Some(lease) = capture_state.begin_capture() else {
         return Ok(None);
-    }
-    let _guard = ActiveSnipGuard(&in_progress.0);
+    };
+    let mut guard = SnipSessionGuard::new(app, lease);
 
     #[cfg(target_os = "macos")]
     {
-        if let Some(bytes) = capture::capture_interactive_macos().await? {
-            let res = process_ocr_bytes(app, engine, &bytes, mode).await?;
-            return Ok(Some(res));
+        let outcome = capture::capture_interactive_macos(guard.cancel_rx_mut()).await;
+        if guard.is_cancelled() || !guard.is_current() {
+            return Ok(None);
         }
-        return Ok(None);
+        match outcome? {
+            capture::CaptureOutcome::Captured(bytes) => {
+                if !guard.enter_processing() {
+                    return Ok(None);
+                }
+                let res = process_ocr_bytes(app, engine, &bytes, mode).await?;
+                return Ok(Some(res));
+            }
+            capture::CaptureOutcome::Cancelled => return Ok(None),
+        }
     }
 
     #[cfg(target_os = "linux")]
     if capture::is_wayland() {
-        if let Some(bytes) = capture::capture_interactive_wayland().await? {
-            let res = process_ocr_bytes(app, engine, &bytes, mode).await?;
-            return Ok(Some(res));
+        let outcome = capture::capture_interactive_wayland(Some(app), guard.cancel_rx_mut()).await;
+        if guard.is_cancelled() || !guard.is_current() {
+            return Ok(None);
         }
-        return Ok(None);
+        match outcome? {
+            capture::CaptureOutcome::Captured(bytes) => {
+                if !guard.enter_processing() {
+                    return Ok(None);
+                }
+                let res = process_ocr_bytes(app, engine, &bytes, mode).await?;
+                return Ok(Some(res));
+            }
+            capture::CaptureOutcome::Cancelled => return Ok(None),
+        }
     }
 
     #[cfg(not(target_os = "macos"))]
     {
+        if guard.is_cancelled() || !guard.is_current() {
+            return Ok(None);
+        }
+
         let was_main_visible = app
             .get_webview_window("main")
             .and_then(|w| w.is_visible().ok())
@@ -708,12 +933,19 @@ async fn perform_snip(
                 let _ = win.hide();
             }
             tokio::time::sleep(std::time::Duration::from_millis(120)).await;
+            if guard.is_cancelled() || !guard.is_current() {
+                return Ok(None);
+            }
         }
 
         let snapshot_res = tokio::task::spawn_blocking(capture::capture_primary_screen_snapshot)
             .await
             .map_err(|e| format!("Screen capture task error: {e}"))
             .and_then(|res| res);
+
+        if guard.is_cancelled() || !guard.is_current() {
+            return Ok(None);
+        }
 
         let snapshot = match snapshot_res {
             Ok(s) => s,
@@ -755,6 +987,8 @@ async fn perform_snip(
                     .state::<OverlayRestoreMain>()
                     .0
                     .swap(false, Ordering::AcqRel)
+                    && !guard.is_cancelled()
+                    && guard.is_current()
                 {
                     show_and_focus_main(app);
                 }
@@ -1030,7 +1264,7 @@ pub fn run() {
         .manage(PendingOverlayState(TokioMutex::new(None)))
         .manage(OverlayRestoreMain(AtomicBool::new(false)))
         .manage(PendingHudState(TokioMutex::new(None)))
-        .manage(SnipInProgress(AtomicBool::new(false)))
+        .manage(CaptureSessionState::new())
         .invoke_handler(tauri::generate_handler![
             get_platform_info,
             get_settings,
@@ -1153,4 +1387,52 @@ pub fn run() {
             tauri::async_runtime::block_on(engine_for_exit.stop(app_handle));
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn capture_session_preempts_old_generation_without_clobbering_new_on_drop() {
+        let state = CaptureSessionState::new();
+
+        let lease1 = state.begin_capture().expect("first capture starts");
+        assert_eq!(lease1.generation(), 1);
+        assert!(!lease1.is_cancelled());
+        assert!(lease1.is_current());
+        assert_eq!(state.active_snapshot(), Some((1, CapturePhase::Capturing)));
+
+        // Starting a second capture while first is still Capturing cancels lease1 and starts gen 2.
+        let lease2 = state.begin_capture().expect("second capture preempts first");
+        assert_eq!(lease2.generation(), 2);
+        assert!(lease1.is_cancelled());
+        assert!(!lease1.is_current());
+        assert!(!lease2.is_cancelled());
+        assert!(lease2.is_current());
+        assert_eq!(state.active_snapshot(), Some((2, CapturePhase::Capturing)));
+
+        // Preempted lease1 cannot enter Processing.
+        assert!(!lease1.enter_processing());
+        assert_eq!(state.active_snapshot(), Some((2, CapturePhase::Capturing)));
+
+        // Dropping/releasing lease1 must NOT clear lease2's active state.
+        assert!(!lease1.release());
+        assert_eq!(state.active_snapshot(), Some((2, CapturePhase::Capturing)));
+        assert!(lease2.is_current());
+
+        // Transitioning lease2 to Processing blocks overlapping captures.
+        assert!(lease2.enter_processing());
+        assert_eq!(state.active_snapshot(), Some((2, CapturePhase::Processing)));
+        assert!(state.begin_capture().is_none());
+
+        // Dropping lease2 clears active state and allows a new capture.
+        drop(lease2);
+        assert_eq!(state.active_snapshot(), None);
+
+        let lease3 = state.begin_capture().expect("third capture starts after idle");
+        assert_eq!(lease3.generation(), 3);
+        assert!(lease3.release());
+        assert_eq!(state.active_snapshot(), None);
+    }
 }

@@ -124,3 +124,8 @@ export interface PlatformInfo {
   display_server: string;
   is_wayland: boolean;
 }
+
+export interface SnipStatePayload {
+  phase: "idle" | "capturing" | "processing";
+  generation: number;
+}
