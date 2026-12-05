@@ -1,37 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnipMath - Local Math OCR for every desktop</title>
-  <meta name="description" content="Drag a crosshair over any formula, proof, or table on macOS, Windows, or Linux to copy bare LaTeX, Typst, or SVG locally." />
+  <title>SnipMath v1.0.5 | Math scratchpad for desktop</title>
+  <meta name="description" content="Snip, sketch, simplify, and plot LaTeX locally. Free, offline, zero subscription." />
   <link rel="icon" type="image/png" href="favicon.png" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #000000;
-      --surface-1: #0c0c0e;
-      --surface-2: #141417;
-      --surface-3: #1c1c20;
+      --bg: #0a0a0c;
+      --surface-1: #131316;
+      --surface-2: #1b1b20;
       --hairline: rgba(255, 255, 255, 0.08);
-      --hairline-strong: rgba(255, 255, 255, 0.14);
-      --ink-1: rgba(255, 255, 255, 0.94);
-      --ink-2: rgba(255, 255, 255, 0.56);
-      --ink-3: rgba(255, 255, 255, 0.36);
-      --accent: #2c46f5;
-      --accent-hover: #3b53ff;
-      --accent-soft: #93a8ff;
-      --offwhite: #eef0ff;
-      --offwhite-ink: #0b0b0d;
+      --hairline-strong: rgba(255, 255, 255, 0.16);
+      --ink-1: #f5f5f7;
+      --ink-2: #a1a1aa;
+      --ink-3: #686872;
+      --pill-bg: #f5f5f7;
+      --pill-ink: #0a0a0c;
       --green: #30d158;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
-      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-      --paper: Georgia, "Times New Roman", serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * { box-sizing: border-box; }
@@ -43,503 +37,214 @@
       color: var(--ink-1);
       font-family: var(--sans);
       font-size: 15px;
-      font-weight: 400;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
-      }
-      html { scroll-behavior: auto; }
-    }
-
     a { color: inherit; text-decoration: none; }
-    button, textarea { font-family: inherit; }
-
-    :focus-visible {
-      outline: 2px solid var(--accent-soft);
-      outline-offset: 2px;
-    }
-
+    button { font: inherit; color: inherit; }
     .tabular { font-variant-numeric: tabular-nums; }
 
-    /* Modern Floating Curved Pill Navbar (Cluely / Droppy style) */
+    /* Floating Pill Navbar */
     .nav-wrap {
-      position: sticky;
-      top: 16px;
-      z-index: 60;
-      padding: 0 24px;
+      position: fixed;
+      top: 18px;
+      left: 0;
+      right: 0;
+      z-index: 80;
+      display: flex;
+      justify-content: center;
+      padding: 0 16px;
       pointer-events: none;
     }
 
-    .navbar {
+    .nav-pill {
       pointer-events: auto;
-      max-width: 760px;
-      height: 48px;
-      margin: 0 auto;
-      padding: 0 8px 0 16px;
-      border-radius: 999px;
-      background: rgba(16, 16, 20, 0.76);
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+      gap: 20px;
+      height: 44px;
+      padding: 0 7px 0 12px;
+      border-radius: 999px;
+      background: rgba(19, 19, 22, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline);
     }
 
-    .brand {
-      display: inline-flex;
+    .nav-brand {
+      display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 14px;
-      font-weight: 500;
-      letter-spacing: -0.015em;
-      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
     }
 
-    .brand img {
-      width: 24px;
-      height: 24px;
+    .nav-brand img {
+      width: 22px;
+      height: 22px;
       border-radius: 6px;
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
       font-size: 13px;
-      font-weight: 400;
       color: var(--ink-2);
     }
 
-    .nav-links a {
-      transition: color 0.16s var(--ease);
-    }
-
+    .nav-links a { transition: color 0.16s var(--ease); }
     .nav-links a:hover { color: var(--ink-1); }
 
-    .nav-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .icon-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      border: none;
-      background: transparent;
-      color: var(--ink-2);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
-    }
-
-    .icon-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--ink-1);
-    }
-
     .nav-cta {
-      display: inline-flex;
-      align-items: center;
-      height: 32px;
-      padding: 0 16px;
+      height: 30px;
+      padding: 0 14px;
       border-radius: 999px;
-      background: var(--offwhite);
-      color: var(--offwhite-ink);
+      background: var(--pill-bg);
+      color: var(--pill-ink);
       font-size: 12.5px;
       font-weight: 500;
-      transition: opacity 0.16s var(--ease);
+      display: inline-flex;
+      align-items: center;
+      transition: transform 0.18s var(--ease), opacity 0.18s var(--ease);
     }
 
-    .nav-cta:hover { opacity: 0.9; }
+    .nav-cta:hover { opacity: 0.92; }
+    .nav-cta:active { transform: scale(0.96); }
 
+    /* Container & Sections */
     .container {
-      max-width: 1120px;
+      max-width: 960px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    /* Hero Composition (Droppy Display Typography) */
     .hero {
-      padding: 56px 0 0;
+      padding-top: 126px;
       text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
     }
 
     .hero h1 {
-      margin: 0;
-      max-width: 780px;
-      font-family: var(--sans);
-      font-size: clamp(40px, 6.2vw, 68px);
+      margin: 0 auto;
+      max-width: 18ch;
+      font-size: clamp(36px, 5.4vw, 58px);
       font-weight: 600;
-      line-height: 1.04;
-      letter-spacing: -0.04em;
-    }
-
-    .hero h1 .accent-span {
-      color: var(--accent-soft);
+      letter-spacing: -0.035em;
+      line-height: 1.06;
     }
 
     .hero-sub {
-      margin: 16px auto 24px;
-      max-width: 540px;
-      font-size: 16px;
+      margin: 16px auto 0;
+      max-width: 46ch;
+      font-size: 16.5px;
       color: var(--ink-2);
+      letter-spacing: -0.01em;
     }
 
     .hero-actions {
-      display: flex;
+      margin-top: 26px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: center;
-      gap: 12px;
-      margin-bottom: 12px;
     }
 
-    .btn-accent {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    .btn-primary {
       height: 40px;
       padding: 0 20px;
       border-radius: 999px;
-      border: none;
-      background: var(--accent);
-      color: #ffffff;
+      background: var(--pill-bg);
+      color: var(--pill-ink);
       font-size: 14px;
       font-weight: 500;
-      cursor: pointer;
-      transition: background-color 0.16s var(--ease), transform 0.16s var(--ease);
-    }
-
-    .btn-accent:hover { background: var(--accent-hover); }
-    .btn-accent:active { transform: scale(0.97); }
-
-    .btn-light {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      height: 40px;
-      padding: 0 20px;
-      border-radius: 999px;
-      border: none;
-      background: var(--offwhite);
-      color: var(--offwhite-ink);
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: opacity 0.16s var(--ease), transform 0.16s var(--ease);
+      transition: transform 0.18s var(--ease), opacity 0.18s var(--ease);
     }
 
-    .btn-light:hover { opacity: 0.92; }
-    .btn-light:active { transform: scale(0.97); }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      color: var(--ink-1);
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color 0.16s var(--ease), transform 0.18s var(--ease);
+    }
+
+    .btn-secondary:hover { background: #232329; }
+    .btn-secondary:active { transform: scale(0.97); }
 
     .hero-meta {
-      font-size: 12px;
+      margin-top: 14px;
+      font-family: var(--mono);
+      font-size: 11.5px;
       color: var(--ink-3);
-      margin-bottom: 40px;
     }
 
-    /* Interactive Desktop Display */
-    .display-bezel {
-      width: 100%;
-      max-width: 1080px;
-      border-radius: 20px;
-      padding: 8px;
-      background: #161619;
+    /* Interactive App Window Centerpiece */
+    .app-stage-wrap {
+      margin-top: 44px;
+    }
+
+    .app-window {
+      max-width: 780px;
+      margin: 0 auto;
+      border-radius: 16px;
+      background: var(--surface-1);
       border: 1px solid var(--hairline-strong);
       overflow: hidden;
-    }
-
-    .desktop-screen {
-      position: relative;
-      width: 100%;
-      height: 520px;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #0c1ec9 url("hero-wallpaper.jpg") center / cover no-repeat;
       text-align: left;
-      user-select: none;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
     }
 
-    .desktop-menubar {
-      position: relative;
-      z-index: 30;
-      height: 28px;
-      padding: 0 16px;
-      background: rgba(0, 0, 0, 0.42);
-      backdrop-filter: blur(12px);
+    .win-chrome {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.9);
+      gap: 12px;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.015);
+      flex-wrap: wrap;
     }
 
-    .menubar-right {
+    .win-left {
       display: flex;
       align-items: center;
       gap: 12px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.76);
     }
 
-    .arm-snip-pill {
-      height: 20px;
-      padding: 0 8px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      font-family: var(--mono);
-      font-size: 10px;
-      cursor: pointer;
-      transition: background-color 0.16s var(--ease);
-    }
-
-    .arm-snip-pill:hover { background: rgba(255, 255, 255, 0.22); }
-    .arm-snip-pill.armed { background: var(--accent); border-color: transparent; }
-
-    /* Floating Droppy HUD Pill */
-    .hud-pill {
-      position: absolute;
-      top: 36px;
-      left: 50%;
-      transform: translate(-50%, -64px);
-      opacity: 0;
-      z-index: 45;
-      pointer-events: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      height: 40px;
-      padding: 0 16px 0 12px;
-      border-radius: 999px;
-      background: #000000;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
-      transition: transform 0.32s var(--ease), opacity 0.24s var(--ease);
-    }
-
-    .hud-pill.visible {
-      transform: translate(-50%, 0);
-      opacity: 1;
-    }
-
-    .hud-check-path {
-      stroke-dasharray: 18;
-      stroke-dashoffset: 18;
-    }
-
-    .hud-pill.visible .hud-check-path {
-      animation: drawHudCheck 0.32s var(--ease) 0.08s forwards;
-    }
-
-    @keyframes drawHudCheck {
-      to { stroke-dashoffset: 0; }
-    }
-
-    .hud-title {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--ink-1);
-    }
-
-    .hud-ms {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-2);
-    }
-
-    /* Flow Connector SVG Overlay */
-    .flow-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 28;
-    }
-
-    /* Open Academic PDF Paper */
-    .monograph-window {
-      position: absolute;
-      top: 56px;
-      left: 24px;
-      width: 492px;
-      border-radius: 14px;
-      background: rgba(248, 249, 253, 0.97);
-      color: #14151a;
-      padding: 20px 24px;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.42);
-      cursor: crosshair;
-      z-index: 10;
-    }
-
-    .monograph-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-      font-size: 11px;
-      font-family: var(--mono);
-      color: rgba(0, 0, 0, 0.52);
-    }
-
-    .monograph-title {
-      margin: 0 0 8px;
-      font-family: var(--paper);
-      font-size: 18px;
-      font-weight: 600;
-      color: #101116;
-    }
-
-    .monograph-body {
-      margin: 0 0 12px;
-      font-family: var(--paper);
-      font-size: 13px;
-      line-height: 1.5;
-      color: rgba(0, 0, 0, 0.72);
-    }
-
-    .paper-eq {
-      position: relative;
-      padding: 12px 16px;
-      margin: 8px 0;
-      border-radius: 8px;
-      text-align: center;
-      color: #101116;
-      transition: background-color 0.16s var(--ease);
-    }
-
-    .paper-eq:hover {
-      background: rgba(44, 70, 245, 0.06);
-    }
-
-    .paper-eq .katex { font-size: 15px; }
-
-    /* Explicit Crosshair Snip Selection Frame with Handles & Cursor */
-    .crop-rect {
-      position: absolute;
-      display: none;
-      border: 1.5px solid #ffffff;
-      outline: 1px solid rgba(0, 0, 0, 0.45);
-      background: rgba(44, 70, 245, 0.16);
-      pointer-events: none;
-      z-index: 35;
-      transition: left 0.24s var(--ease), top 0.24s var(--ease), width 0.24s var(--ease), height 0.24s var(--ease);
-    }
-
-    .crop-rect.active { display: block; }
-
-    .crop-rect.dragging {
-      transition: none;
-      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.44);
-    }
-
-    .crop-handle {
-      position: absolute;
-      width: 6px;
-      height: 6px;
-      background: #ffffff;
-      border: 1px solid rgba(0, 0, 0, 0.5);
-    }
-
-    .crop-handle.tl { left: -4px; top: -4px; }
-    .crop-handle.tr { right: -4px; top: -4px; }
-    .crop-handle.bl { left: -4px; bottom: -4px; }
-    .crop-handle.br { right: -4px; bottom: -4px; }
-
-    .crop-cursor-tag {
-      position: absolute;
-      right: -4px;
-      bottom: -32px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transform: translateX(100%);
-    }
-
-    .crop-crosshair-svg {
-      flex-shrink: 0;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
-    }
-
-    .crop-dims {
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: #000000;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-      font-family: var(--mono);
-      font-size: 10px;
-      white-space: nowrap;
-    }
-
-    /* SnipMath Output Floating Window */
-    .snipmath-window {
-      position: absolute;
-      top: 84px;
-      right: 24px;
-      width: 440px;
-      border-radius: 14px;
-      background: #111114;
-      border: 1px solid var(--hairline-strong);
-      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.58);
-      overflow: hidden;
-      z-index: 25;
-    }
-
-    .sm-header {
-      height: 40px;
-      padding: 0 12px;
-      border-bottom: 1px solid var(--hairline);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: grab;
-    }
-
-    .sm-header:active { cursor: grabbing; }
-
-    .sm-dots {
+    .traffic-dots {
       display: inline-flex;
       gap: 6px;
     }
 
-    .sm-dots span {
+    .traffic-dots span {
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.14);
     }
 
-    .sm-model-tag {
+    .model-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       font-family: var(--mono);
       font-size: 11px;
-      color: var(--ink-3);
+      color: var(--ink-2);
     }
 
     .status-dot {
@@ -549,612 +254,400 @@
       background: var(--green);
     }
 
-    .sm-snip-btn {
-      height: 24px;
-      padding: 0 10px;
-      border-radius: 8px;
-      border: none;
-      background: var(--offwhite);
-      color: var(--offwhite-ink);
-      font-size: 11px;
-      font-weight: 500;
+    .win-tabs {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-
-    .sm-stage {
-      position: relative;
-      min-height: 144px;
-      padding: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      cursor: pointer;
-    }
-
-    .sm-stage.flash::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.08) 50%, transparent 80%);
-      animation: stageSweep 0.45s var(--ease) forwards;
-    }
-
-    @keyframes stageSweep {
-      from { transform: translateX(-100%); }
-      to { transform: translateX(100%); }
-    }
-
-    .sm-katex {
-      font-size: 17px;
-      color: var(--ink-1);
-      max-width: 100%;
-      overflow-x: auto;
-    }
-
-    .sm-code {
-      padding: 12px 16px;
-      border-top: 1px solid var(--hairline);
-      font-family: var(--mono);
-      font-size: 11.5px;
-      line-height: 1.55;
-      color: var(--ink-2);
-      min-height: 64px;
-      word-break: break-word;
-      user-select: text;
-    }
-
-    .sm-footer {
-      height: 40px;
-      padding: 0 12px;
-      border-top: 1px solid var(--hairline);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .sm-ms {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-3);
-    }
-
-    .fmt-row {
-      display: flex;
       gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: #0d0d10;
+      border: 1px solid var(--hairline);
     }
 
-    .fmt-btn {
-      height: 24px;
-      padding: 0 8px;
-      border-radius: 6px;
+    .win-tab {
       border: none;
-      background: var(--surface-2);
+      background: transparent;
       color: var(--ink-2);
-      font-family: var(--mono);
-      font-size: 11px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 999px;
       cursor: pointer;
       transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
     }
 
-    .fmt-btn:hover { background: var(--surface-3); color: var(--ink-1); }
-    .fmt-btn.copied { background: var(--green); color: #041d0b; }
-
-    /* Sections (Droppy Hierarchy) */
-    section.band {
-      padding: 96px 0 0;
+    .win-tab:hover { color: var(--ink-1); }
+    .win-tab.active {
+      background: var(--surface-2);
+      color: var(--ink-1);
     }
 
-    .band-header {
-      margin-bottom: 32px;
-    }
-
-    .band-header h2 {
-      margin: 0 0 8px;
-      font-family: var(--sans);
-      font-size: clamp(28px, 3.8vw, 42px);
-      font-weight: 600;
-      line-height: 1.08;
-      letter-spacing: -0.03em;
-    }
-
-    .band-header p {
-      margin: 0;
-      max-width: 540px;
-      color: var(--ink-2);
-    }
-
-    /* Section: How to Use Walkthrough Video */
-    .howto-grid {
-      display: grid;
-      grid-template-columns: 8fr 4fr;
+    .win-pane {
+      display: none;
+      padding: 20px;
+      min-height: 290px;
+      flex-direction: column;
+      justify-content: space-between;
       gap: 16px;
+    }
+
+    .win-pane.active { display: flex; }
+
+    .pane-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border: 1px solid var(--hairline);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
+    }
+
+    .chip:hover { color: var(--ink-1); }
+    .chip.active {
+      background: var(--pill-bg);
+      color: var(--pill-ink);
+      border-color: var(--pill-bg);
+    }
+
+    .snip-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      flex: 1;
       align-items: stretch;
     }
 
-    .video-panel {
+    .snip-card {
+      border-radius: 10px;
+      border: 1px solid var(--hairline);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 158px;
+    }
+
+    .snip-card-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .snip-render {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      padding: 10px 4px;
+      font-size: 18px;
+    }
+
+    .code-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #0d0d10;
+      border: 1px solid var(--hairline);
+      flex-wrap: wrap;
+    }
+
+    .code-out {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-1);
+      overflow-x: auto;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    /* CAS Tab */
+    .cas-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .cas-box {
+      border-radius: 10px;
+      border: 1px solid var(--hairline);
+      background: #0d0d10;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cas-result {
+      font-size: 20px;
+      color: var(--ink-1);
+      padding: 8px 0;
+    }
+
+    .cas-plot-svg {
+      width: 100%;
+      height: 132px;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .cas-axis {
+      stroke: rgba(255, 255, 255, 0.16);
+      stroke-width: 1;
+      stroke-dasharray: 2 3;
+    }
+
+    .cas-curve {
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    /* Detexify & Draw Tab */
+    .draw-split {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .draw-canvas-box {
+      position: relative;
+      border-radius: 10px;
+      border: 1px solid var(--hairline);
+      background-color: #0d0d10;
+      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+      background-size: 18px 18px;
+      min-height: 196px;
+      overflow: hidden;
+    }
+
+    .draw-canvas-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .draw-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--ink-3);
+      pointer-events: none;
+    }
+
+    .symbol-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      align-content: start;
+    }
+
+    .symbol-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background: #0d0d10;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.14s var(--ease), border-color 0.14s var(--ease);
+    }
+
+    .symbol-btn:hover { background: var(--surface-2); }
+    .symbol-btn.copied { border-color: var(--green); }
+
+    .symbol-glyph {
+      width: 22px;
+      text-align: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .symbol-tex {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Section Headings */
+    .band {
+      margin-top: 96px;
+    }
+
+    .band-head {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .band-head h2 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+
+    .band-head p {
+      margin: 8px auto 0;
+      max-width: 44ch;
+      font-size: 14.5px;
+      color: var(--ink-2);
+    }
+
+    /* Antinote Minimal Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .bento-card {
       border-radius: 14px;
-      padding: 12px;
+      padding: 20px;
       background: var(--surface-1);
       border: 1px solid var(--hairline);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 6px;
+    }
+
+    .bento-kbd {
+      align-self: flex-start;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-2);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      margin-bottom: 4px;
+    }
+
+    .bento-card h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .bento-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+
+    /* Compact Video Frame */
+    .video-wrap {
+      max-width: 820px;
+      margin: 0 auto;
     }
 
     .video-frame {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 8px;
+      border-radius: 14px;
+      overflow: hidden;
       background: #000000;
+      border: 1px solid var(--hairline-strong);
+      aspect-ratio: 16 / 9;
+    }
+
+    .video-frame video {
+      width: 100%;
+      height: 100%;
       display: block;
       object-fit: cover;
     }
 
     .chapter-bar {
+      margin-top: 12px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .chapter-btn {
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
       border: 1px solid var(--hairline);
-      background: var(--surface-2);
+      background: var(--surface-1);
       color: var(--ink-2);
       font-size: 12px;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease);
+      transition: background-color 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
     }
 
     .chapter-btn:hover {
-      background: var(--surface-3);
+      background: var(--surface-2);
       color: var(--ink-1);
     }
 
     .chapter-btn.active {
-      border-color: var(--hairline-strong);
-      background: var(--surface-3);
-      color: var(--ink-1);
+      background: var(--pill-bg);
+      color: var(--pill-ink);
+      border-color: var(--pill-bg);
     }
 
-    .chapter-ts {
+    .chapter-btn .ts {
       font-family: var(--mono);
-      font-size: 11px;
-      color: var(--accent-soft);
+      font-size: 10.5px;
+      opacity: 0.72;
     }
 
-    .steps-panel {
-      border-radius: 14px;
-      padding: 24px;
-      background: var(--surface-1);
-      border: 1px solid var(--hairline);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .step-item {
-      display: flex;
-      gap: 16px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--hairline);
-    }
-
-    .step-item:last-child {
-      padding-bottom: 0;
-      border-bottom: none;
-    }
-
-    .step-num {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--accent-soft);
-      padding-top: 2px;
-      flex-shrink: 0;
-    }
-
-    .step-title {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--ink-1);
-      margin-bottom: 4px;
-    }
-
-    .step-desc {
-      font-size: 13px;
-      color: var(--ink-2);
-    }
-
-    /* Section 2: Live LaTeX-to-Typst & SVG Workbench */
-    .sandbox-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      align-items: stretch;
-    }
-
-    .workbench-panel {
-      border-radius: 14px;
-      background: var(--surface-1);
-      border: 1px solid var(--hairline);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .workbench-top {
-      height: 44px;
-      padding: 0 16px;
-      border-bottom: 1px solid var(--hairline);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .workbench-label {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--ink-2);
-    }
-
-    .preset-tabs {
-      display: flex;
-      gap: 4px;
-    }
-
-    .tab-btn {
-      height: 28px;
-      padding: 0 10px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: var(--ink-2);
-      font-size: 12px;
-      cursor: pointer;
-      transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
-    }
-
-    .tab-btn:hover { background: var(--surface-2); color: var(--ink-1); }
-    .tab-btn.active { background: var(--surface-3); color: var(--ink-1); }
-
-    .sandbox-preview {
-      min-height: 120px;
-      padding: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-bottom: 1px solid var(--hairline);
-      overflow-x: auto;
-    }
-
-    .sandbox-textarea {
-      width: 100%;
-      min-height: 108px;
-      flex: 1;
-      resize: none;
-      border: none;
-      outline: none;
-      padding: 16px;
-      background: transparent;
-      color: var(--ink-1);
-      font-family: var(--mono);
-      font-size: 12.5px;
-      line-height: 1.6;
-    }
-
-    .sandbox-output {
-      flex: 1;
-      margin: 0;
-      padding: 16px;
-      font-family: var(--mono);
-      font-size: 12.5px;
-      line-height: 1.6;
-      color: var(--ink-1);
-      white-space: pre-wrap;
-      word-break: break-word;
-      overflow-x: auto;
-      background: #08080a;
-    }
-
-    .workbench-footer {
-      height: 44px;
-      padding: 0 16px;
-      border-top: 1px solid var(--hairline);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--ink-3);
-    }
-
-    /* Section 3: Autonomous Models + Real Metric Bars */
-    .split-grid {
-      display: grid;
-      grid-template-columns: 5fr 7fr;
-      gap: 24px;
-      align-items: start;
-    }
-
-    .hw-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .hw-row {
-      width: 100%;
-      padding: 16px;
-      border-radius: 8px;
-      border: 1px solid var(--hairline);
-      background: var(--surface-1);
-      color: var(--ink-1);
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease);
-    }
-
-    .hw-row:hover { background: var(--surface-2); }
-    .hw-row.active {
-      background: var(--surface-2);
-      border-color: var(--hairline-strong);
-    }
-
-    .hw-row-title {
-      font-size: 14px;
-      font-weight: 500;
-      margin-bottom: 2px;
-    }
-
-    .hw-row-sub {
-      font-size: 12px;
-      color: var(--ink-2);
-    }
-
-    .bars-panel {
-      border-radius: 14px;
-      padding: 24px;
-      background: var(--surface-1);
-      border: 1px solid var(--hairline);
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .model-bar-row {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--hairline);
-    }
-
-    .model-bar-row:last-child {
-      padding-bottom: 0;
-      border-bottom: none;
-    }
-
-    .model-bar-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .model-bar-name {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--ink-1);
-    }
-
-    .model-bar-pick {
-      margin-left: 8px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--accent-soft);
-    }
-
-    .model-bar-meta {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--ink-2);
-    }
-
-    .bar-track {
-      width: 100%;
-      height: 8px;
-      border-radius: 4px;
-      background: var(--surface-2);
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, 0.24);
-      transition: width 0.36s var(--ease), background-color 0.2s var(--ease);
-    }
-
-    .model-bar-row.matched .bar-fill {
-      background: var(--accent);
-    }
-
-    .model-bar-desc {
-      font-size: 12.5px;
-      color: var(--ink-2);
-    }
-
-    /* Section 4: Interactive Keycap Deck + Platform Native Backends */
-    .row-7-5 {
-      display: grid;
-      grid-template-columns: 7fr 5fr;
-      gap: 16px;
-    }
-
-    .panel {
-      border-radius: 14px;
-      padding: 24px;
-      background: var(--surface-1);
-      border: 1px solid var(--hairline);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .panel h3 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 500;
-    }
-
-    .panel p {
-      margin: 8px 0 0;
-      font-size: 13.5px;
-      color: var(--ink-2);
-    }
-
-    .deck-status {
-      padding: 12px 16px;
-      border-radius: 8px;
-      background: #08080a;
-      border: 1px solid var(--hairline);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 13px;
-    }
-
-    .deck-status-action {
-      color: var(--ink-1);
-      font-weight: 500;
-    }
-
-    .deck-status-note {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--ink-2);
-    }
-
-    .kbd-deck {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .key-tile {
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid var(--hairline);
-      border-bottom: 3px solid rgba(255, 255, 255, 0.14);
-      background: var(--surface-2);
-      color: var(--ink-1);
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transition: transform 0.12s var(--ease), background-color 0.16s var(--ease), border-color 0.16s var(--ease);
-    }
-
-    .key-tile:hover { background: var(--surface-3); }
-    .key-tile:active,
-    .key-tile.pressed {
-      transform: translateY(2px);
-      border-bottom-width: 1px;
-      border-color: var(--accent-soft);
-    }
-
-    .key-tile-label {
-      font-size: 12px;
-      color: var(--ink-2);
-    }
-
-    kbd.keycap {
-      display: inline-flex;
-      align-items: center;
-      align-self: flex-start;
-      height: 24px;
-      padding: 0 8px;
-      border-radius: 6px;
-      background: #0c0c0e;
-      border: 1px solid var(--hairline-strong);
-      border-bottom: 2px solid rgba(255, 255, 255, 0.16);
-      color: var(--ink-1);
-      font-family: var(--mono);
-      font-size: 11px;
-    }
-
-    .backend-list {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .backend-row {
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      border-bottom: 1px solid var(--hairline);
-    }
-
-    .backend-row:last-child { border-bottom: none; }
-    .backend-row span:first-child { color: var(--ink-1); }
-    .backend-row span:last-child {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--ink-2);
-    }
-
-    .btn-control {
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 8px;
-      border: 1px solid var(--hairline-strong);
-      background: var(--surface-2);
-      color: var(--ink-1);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 0.16s var(--ease);
-    }
-
-    .btn-control:hover { background: var(--surface-3); }
-
-    /* Section 5: Direct Downloads */
+    /* Download Columns */
     .dl-columns {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
+      gap: 12px;
     }
 
     .dl-panel {
       border-radius: 14px;
-      padding: 24px;
+      padding: 20px;
       background: var(--surface-1);
       border: 1px solid var(--hairline);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
     }
 
     .dl-panel-head {
@@ -1163,10 +656,10 @@
       justify-content: space-between;
     }
 
-    .dl-panel h3 {
+    .dl-panel-head h3 {
       margin: 0;
       font-size: 16px;
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .dl-arch {
@@ -1178,40 +671,26 @@
     .dl-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .dl-link {
-      height: 40px;
-      padding: 0 12px;
-      border-radius: 8px;
-      background: var(--surface-2);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
       font-size: 13px;
       transition: background-color 0.16s var(--ease);
     }
 
-    .dl-link:hover { background: var(--surface-3); }
+    .dl-link:hover { background: #232329; }
 
     .dl-size {
       font-family: var(--mono);
-      font-size: 12px;
-      color: var(--ink-2);
-    }
-
-    .dl-cmd {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: #08080a;
-      border: 1px solid var(--hairline);
-      font-family: var(--mono);
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--ink-2);
     }
 
@@ -1219,13 +698,14 @@
       margin-top: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       padding-top: 4px;
     }
 
     .dl-note-text {
-      font-size: 12px;
-      line-height: 1.5;
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.45;
       color: var(--ink-2);
     }
 
@@ -1234,8 +714,22 @@
       font-weight: 500;
     }
 
+    .dl-cmd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #0d0d10;
+      border: 1px solid var(--hairline);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-2);
+    }
+
     footer {
-      max-width: 1120px;
+      max-width: 960px;
       margin: 96px auto 0;
       padding: 24px 24px 48px;
       border-top: 1px solid var(--hairline);
@@ -1251,160 +745,159 @@
     footer a { transition: color 0.16s var(--ease); }
     footer a:hover { color: var(--ink-1); }
 
-    @media (max-width: 960px) {
-      .desktop-screen {
-        height: auto;
-        padding-bottom: 24px;
-      }
-      .monograph-window,
-      .snipmath-window {
-        position: static;
-        width: auto;
-        margin: 16px;
-      }
-      .crop-rect,
-      .flow-svg { display: none !important; }
-      .sandbox-grid,
-      .howto-grid,
-      .split-grid,
-      .row-7-5,
-      .dl-columns,
-      .kbd-deck {
+    @media (max-width: 820px) {
+      .nav-links { display: none; }
+      .snip-compare,
+      .cas-body,
+      .draw-split,
+      .bento-grid,
+      .dl-columns {
         grid-template-columns: 1fr;
       }
-      .nav-links { display: none; }
     }
   </style>
 </head>
 <body>
   <div class="nav-wrap">
-    <header class="navbar">
-      <a href="#" class="brand">
-        <img src="icon.png" alt="SnipMath" />
+    <nav class="nav-pill" aria-label="Primary">
+      <a href="#top" class="nav-brand">
+        <img src="icon.png" alt="SnipMath icon" />
         <span>SnipMath</span>
       </a>
-
-      <nav class="nav-links">
-        <a href="#how-to-use">How to use</a>
-        <a href="#playground">Playground</a>
-        <a href="#models">Models</a>
-        <a href="#workflow">Shortcuts</a>
+      <div class="nav-links">
+        <a href="#preview">Preview</a>
+        <a href="#features">Features</a>
+        <a href="#how-to-use">Walkthrough</a>
         <a href="#download">Download</a>
-        <a href="https://github.com/escaperr94/snipmath" target="_blank" rel="noreferrer">GitHub</a>
-      </nav>
-
-      <div class="nav-right">
-        <button id="mute-btn" class="icon-btn" title="Toggle chime sound" aria-label="Toggle chime sound">
-          <svg id="sound-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-          </svg>
-        </button>
-        <a id="nav-dl" href="#download" class="nav-cta">Download</a>
       </div>
-    </header>
+      <a href="#download" class="nav-cta">Download</a>
+    </nav>
   </div>
 
-  <main class="container">
-    <!-- Hero Scene -->
+  <main class="container" id="top">
+    <!-- Hero -->
     <section class="hero">
-      <h1>Local Math OCR<br /><span class="accent-span">for every desktop</span></h1>
-      <p class="hero-sub">Drag a crosshair over any formula, proof, or table on macOS, Windows, or Linux to copy bare LaTeX, Typst, or SVG</p>
+      <h1>Math scratchpad for desktop.</h1>
+      <p class="hero-sub">Snip, sketch, simplify, and plot LaTeX locally. Free, offline, zero subscription.</p>
 
       <div class="hero-actions">
-        <a id="hero-primary-cta" href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.5" class="btn-accent">Download for macOS</a>
-        <a href="#download" class="btn-light">All platforms</a>
+        <a id="hero-primary-cta" href="#download" class="btn-primary">Download v1.0.5</a>
+        <a href="#download" class="btn-secondary">All platforms</a>
       </div>
 
-      <div class="hero-meta tabular">v1.0.5 · PP-FormulaNet-S (224 MB) · Math Companion (Cmd+E) · Detexify & Draw (Cmd+D)</div>
+      <div class="hero-meta tabular">v1.0.5 · macOS, Windows, Linux · Default PP-FormulaNet-S (224 MB)</div>
 
-      <!-- Interactive Desktop Display -->
-      <div class="display-bezel">
-        <div id="desktop-screen" class="desktop-screen">
-          <div class="desktop-menubar">
-            <span>SnipMath Desktop</span>
-            <div class="menubar-right">
-              <button id="arm-snip-btn" class="arm-snip-pill" type="button">Crosshair (S)</button>
-              <span class="tabular">PP-FormulaNet-S</span>
+      <!-- Authentic Interactive SnipMath Window -->
+      <div class="app-stage-wrap" id="preview">
+        <div class="app-window">
+          <div class="win-chrome">
+            <div class="win-left">
+              <div class="traffic-dots"><span></span><span></span><span></span></div>
+              <span class="model-pill"><span class="status-dot"></span><span>PP-FormulaNet-S (ONNX)</span></span>
+            </div>
+
+            <div class="win-tabs" role="tablist">
+              <button class="win-tab active" data-tab="snip" type="button">Snip</button>
+              <button class="win-tab" data-tab="cas" type="button">CAS Companion</button>
+              <button class="win-tab" data-tab="draw" type="button">Detexify &amp; Draw</button>
             </div>
           </div>
 
-          <div id="hud-pill" class="hud-pill" aria-live="polite">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <circle cx="8" cy="8" r="7" fill="rgba(48, 209, 88, 0.16)" />
-              <path class="hud-check-path" d="M4.8 8.2L7 10.4L11.4 5.8" stroke="#30d158" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            <span id="hud-title" class="hud-title">Copied to clipboard</span>
-            <span id="hud-ms" class="hud-ms tabular">284 ms</span>
-          </div>
-
-          <!-- Dynamic Dashed Flow Arrow Connecting Selection -> SnipMath -->
-          <svg id="flow-svg" class="flow-svg" aria-hidden="true">
-            <defs>
-              <marker id="flow-head" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-                <path d="M0,0 L6,3 L0,6" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.4" />
-              </marker>
-            </defs>
-            <path id="flow-path" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#flow-head)" />
-          </svg>
-
-          <!-- Left Window: Real Drag-to-Snip Academic Monograph -->
-          <div id="monograph-window" class="monograph-window">
-            <div class="monograph-bar">
-              <span>harmonic-analysis.pdf</span>
-              <span>Drag to select region</span>
+          <!-- Tab 1: Snip & Background Normalization -->
+          <div class="win-pane active" data-pane="snip">
+            <div class="pane-bar">
+              <div class="chip-row" id="bg-presets">
+                <button class="chip active" data-bg="dark" type="button">Dark mode snip</button>
+                <button class="chip" data-bg="board" type="button">Green chalkboard</button>
+                <button class="chip" data-bg="light" type="button">Paper PDF</button>
+              </div>
+              <span class="hero-meta tabular" style="margin:0;">640 ms · Auto-cleaned</span>
             </div>
-            <h2 class="monograph-title">Gaussian kernels and Fourier duality</h2>
-            <p class="monograph-body">For every parameter with positive real part, the normalized integral converges uniformly and obeys the spectral and fluid identities below.</p>
-            <div class="paper-eq" data-idx="0" id="paper-eq-0"></div>
-            <div class="paper-eq" data-idx="1" id="paper-eq-1"></div>
-            <div class="paper-eq" data-idx="2" id="paper-eq-2"></div>
-            <div class="paper-eq" data-idx="3" id="paper-eq-3"></div>
-          </div>
 
-          <!-- Real Visible Crosshair Snip Selection Frame -->
-          <div id="crop-rect" class="crop-rect active">
-            <span class="crop-handle tl"></span>
-            <span class="crop-handle tr"></span>
-            <span class="crop-handle bl"></span>
-            <span class="crop-handle br"></span>
-            <div class="crop-cursor-tag">
-              <svg class="crop-crosshair-svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                <line x1="12" y1="2" x2="12" y2="22" stroke="#000000" stroke-width="3" />
-                <line x1="2" y1="12" x2="22" y2="12" stroke="#000000" stroke-width="3" />
-                <line x1="12" y1="2" x2="12" y2="22" stroke="#ffffff" stroke-width="1.5" />
-                <line x1="2" y1="12" x2="22" y2="12" stroke="#ffffff" stroke-width="1.5" />
-              </svg>
-              <span id="crop-dims" class="crop-dims tabular">312 × 94</span>
+            <div class="snip-compare">
+              <div class="snip-card" id="snip-source-card" style="background:#111113;color:#f5f5f7;">
+                <span class="snip-card-tag" style="color:inherit;opacity:0.55;">Captured Region</span>
+                <div class="snip-render" id="snip-source-math"></div>
+              </div>
+              <div class="snip-card" style="background:#ffffff;color:#111113;">
+                <span class="snip-card-tag" style="color:#666670;">Rendered LaTeX Output</span>
+                <div class="snip-render" id="snip-out-math"></div>
+              </div>
+            </div>
+
+            <div class="code-strip">
+              <code class="code-out" id="snip-code-out">\int_{-\infty}^{\infty} e^{-\alpha x^2}\, dx = \sqrt{\frac{\pi}{\alpha}}, \quad \operatorname{Re}(\alpha) > 0</code>
+              <div class="chip-row" id="fmt-pills">
+                <button class="chip active" data-fmt="bare" type="button">Bare</button>
+                <button class="chip" data-fmt="inline" type="button">$...$</button>
+                <button class="chip" data-fmt="block" type="button">$$...$$</button>
+                <button class="chip" data-fmt="typst" type="button">Typst</button>
+              </div>
             </div>
           </div>
 
-          <!-- Right Window: Draggable SnipMath Floating Scratchpad -->
-          <div id="snipmath-window" class="snipmath-window">
-            <div id="sm-drag-bar" class="sm-header" title="Drag window across desktop">
-              <div class="sm-dots"><span></span><span></span><span></span></div>
-              <span class="sm-model-tag"><span class="status-dot"></span><span>PP-FormulaNet-S</span></span>
-              <button id="sm-snip-trigger" class="sm-snip-btn" type="button">
-                <span>Snip</span>
-                <span class="tabular">⌘⌥⇧E</span>
-              </button>
+          <!-- Tab 2: Math Companion CAS & 2D Plot -->
+          <div class="win-pane" data-pane="cas">
+            <div class="pane-bar">
+              <div class="chip-row" id="cas-pills">
+                <button class="chip active" data-cas="simplify" type="button">Simplify</button>
+                <button class="chip" data-cas="expand" type="button">Expand</button>
+                <button class="chip" data-cas="factor" type="button">Factor</button>
+                <button class="chip" data-cas="solve" type="button">Solve</button>
+                <button class="chip" data-cas="derivative" type="button">d/dx</button>
+              </div>
+              <span class="hero-meta tabular" style="margin:0;">Shortcut Cmd/Ctrl + E</span>
             </div>
 
-            <div id="sm-stage" class="sm-stage" title="Click to copy Bare LaTeX">
-              <div id="sm-katex" class="sm-katex"></div>
+            <div class="cas-body">
+              <div class="cas-box">
+                <span class="snip-card-tag">Symbolic Result</span>
+                <div class="cas-result" id="cas-res-math"></div>
+                <div class="chip-row">
+                  <button class="chip" id="cas-copy-btn" type="button">Copy</button>
+                  <span class="hero-meta tabular" style="margin:0;" id="cas-input-label">Input: \sin(x) + 0.25x^2</span>
+                </div>
+              </div>
+
+              <div class="cas-box">
+                <div class="pane-bar">
+                  <span class="snip-card-tag">2D Plot</span>
+                  <span class="hero-meta tabular" style="margin:0;" id="plot-coord">Hover curve</span>
+                </div>
+                <svg class="cas-plot-svg" id="demo-plot-svg" viewBox="0 0 360 132">
+                  <line x1="12" y1="66" x2="348" y2="66" class="cas-axis" />
+                  <line x1="180" y1="8" x2="180" y2="124" class="cas-axis" />
+                  <path id="demo-plot-path" d="" class="cas-curve" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Detexify & Handwriting Draw -->
+          <div class="win-pane" data-pane="draw">
+            <div class="pane-bar">
+              <span class="hero-meta tabular" style="margin:0;">Sketch a symbol below or click any candidate to copy</span>
+              <div class="chip-row">
+                <button class="chip" id="draw-clear-btn" type="button">Clear pad</button>
+                <span class="hero-meta tabular" style="margin:0;">Shortcut Cmd/Ctrl + D</span>
+              </div>
             </div>
 
-            <div id="sm-code" class="sm-code"></div>
+            <div class="draw-split">
+              <div class="draw-canvas-box" id="demo-draw-wrap">
+                <span class="draw-hint" id="demo-draw-hint">Draw with mouse or trackpad</span>
+                <canvas id="demo-draw-canvas"></canvas>
+              </div>
 
-            <div class="sm-footer">
-              <span id="sm-ms" class="sm-ms tabular">284 ms</span>
-              <div class="fmt-row" id="fmt-row">
-                <button class="fmt-btn" data-fmt="bare" type="button">Bare</button>
-                <button class="fmt-btn" data-fmt="inline" type="button">$…$</button>
-                <button class="fmt-btn" data-fmt="block" type="button">$$…$$</button>
-                <button class="fmt-btn" data-fmt="align" type="button">align*</button>
-                <button class="fmt-btn" data-fmt="typst" type="button">Typst</button>
+              <div class="symbol-grid" id="demo-symbol-grid">
+                <button class="symbol-btn" data-tex="\int" type="button"><span class="symbol-glyph">∫</span><span class="symbol-tex">\int</span></button>
+                <button class="symbol-btn" data-tex="\nabla" type="button"><span class="symbol-glyph">∇</span><span class="symbol-tex">\nabla</span></button>
+                <button class="symbol-btn" data-tex="\alpha" type="button"><span class="symbol-glyph">α</span><span class="symbol-tex">\alpha</span></button>
+                <button class="symbol-btn" data-tex="\subseteq" type="button"><span class="symbol-glyph">⊆</span><span class="symbol-tex">\subseteq</span></button>
+                <button class="symbol-btn" data-tex="\forall" type="button"><span class="symbol-glyph">∀</span><span class="symbol-tex">\forall</span></button>
+                <button class="symbol-btn" data-tex="\otimes" type="button"><span class="symbol-glyph">⊗</span><span class="symbol-tex">\otimes</span></button>
+                <button class="symbol-btn" data-tex="\partial" type="button"><span class="symbol-glyph">∂</span><span class="symbol-tex">\partial</span></button>
+                <button class="symbol-btn" data-tex="\approx" type="button"><span class="symbol-glyph">≈</span><span class="symbol-tex">\approx</span></button>
               </div>
             </div>
           </div>
@@ -1412,236 +905,78 @@
       </div>
     </section>
 
-    <!-- Section 1.5: How to Use Launch Walkthrough Video -->
-    <section class="band" id="how-to-use">
-      <div class="band-header">
-        <h2>How to use SnipMath</h2>
-        <p>Twenty-two seconds from screen capture to clean LaTeX or Typst in your clipboard</p>
+    <!-- Minimal Feature Grid -->
+    <section class="band" id="features">
+      <div class="band-head">
+        <h2>Focused tools, zero bloat</h2>
+        <p>Built like a fast temporary scratchpad. Everything runs locally on your machine.</p>
       </div>
 
-      <div class="howto-grid">
-        <div class="video-panel">
-          <video
-            id="launch-video"
-            class="video-frame"
-            controls
-            playsinline
-            preload="metadata"
-            poster="video-poster.jpg"
-          >
+      <div class="bento-grid">
+        <div class="bento-card">
+          <span class="bento-kbd tabular">224 MB ONNX</span>
+          <h3>PP-FormulaNet-S Default</h3>
+          <p>Runs locally in under 1 second on CPU across macOS, Windows, and Linux.</p>
+        </div>
+
+        <div class="bento-card">
+          <span class="bento-kbd">AUTO CLEAN</span>
+          <h3>Any Background OCR</h3>
+          <p>Normalizes dark mode, chalkboards, tinted PDFs, and faint handwriting ink automatically.</p>
+        </div>
+
+        <div class="bento-card">
+          <span class="bento-kbd tabular">Cmd/Ctrl + E</span>
+          <h3>Math Companion CAS</h3>
+          <p>Simplify, expand, factor, solve, differentiate, and plot 2D curves offline.</p>
+        </div>
+
+        <div class="bento-card">
+          <span class="bento-kbd tabular">Cmd/Ctrl + D</span>
+          <h3>Detexify &amp; Draw Pad</h3>
+          <p>Ranked Top-8 symbol lookup plus full-formula handwriting recognition.</p>
+        </div>
+
+        <div class="bento-card">
+          <span class="bento-kbd tabular">Cmd/Ctrl + K</span>
+          <h3>Swappable Models</h3>
+          <p>Add extra local GGUF vision models or Ollama / OpenAI APIs whenever needed.</p>
+        </div>
+
+        <div class="bento-card">
+          <span class="bento-kbd tabular">BARE LATEX</span>
+          <h3>Clean Copy &amp; HUD</h3>
+          <p>Strips delimiters by default or wraps in $...$, $$...$$, Typst, and MathML SVG.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compact Video Walkthrough -->
+    <section class="band" id="how-to-use">
+      <div class="band-head">
+        <h2>How it works in 22 seconds</h2>
+      </div>
+
+      <div class="video-wrap">
+        <div class="video-frame">
+          <video id="launch-video" controls playsinline preload="metadata" poster="video-poster.jpg">
             <source src="SnipMath-Launch.mp4" type="video/mp4" />
           </video>
-
-          <div class="chapter-bar" id="chapter-bar">
-            <button class="chapter-btn active" data-time="3.4" type="button">
-              <span class="chapter-ts tabular">0:03</span>
-              <span>Drag to snip</span>
-            </button>
-            <button class="chapter-btn" data-time="5.7" type="button">
-              <span class="chapter-ts tabular">0:06</span>
-              <span>HUD and chime</span>
-            </button>
-            <button class="chapter-btn" data-time="9.1" type="button">
-              <span class="chapter-ts tabular">0:09</span>
-              <span>Bare to Typst</span>
-            </button>
-            <button class="chapter-btn" data-time="13.5" type="button">
-              <span class="chapter-ts tabular">0:14</span>
-              <span>Local engines</span>
-            </button>
-          </div>
         </div>
-
-        <div class="steps-panel">
-          <div class="step-item">
-            <span class="step-num tabular">01</span>
-            <div>
-              <div class="step-title">Trigger capture anywhere</div>
-              <div class="step-desc">Press <kbd class="keycap">⌘ ⌥ ⇧ E</kbd> on macOS or <kbd class="keycap">Ctrl Alt M</kbd> on Windows and Linux to freeze the screen</div>
-            </div>
-          </div>
-
-          <div class="step-item">
-            <span class="step-num tabular">02</span>
-            <div>
-              <div class="step-title">Drag over math or tables</div>
-              <div class="step-desc">Release to scan locally on Metal, CUDA, Vulkan, or ONNX CPU with automatic delimiter stripping</div>
-            </div>
-          </div>
-
-          <div class="step-item">
-            <span class="step-num tabular">03</span>
-            <div>
-              <div class="step-title">Paste bare or wrapped</div>
-              <div class="step-desc">HUD pill confirms auto-copy, or switch to inline, block, align*, Typst, or SVG with one click</div>
-            </div>
-          </div>
+        <div class="chapter-bar" id="chapter-bar">
+          <button class="chapter-btn active" data-time="3.4" type="button"><span class="ts">0:03</span>Capture</button>
+          <button class="chapter-btn" data-time="5.7" type="button"><span class="ts">0:06</span>Copy LaTeX</button>
+          <button class="chapter-btn" data-time="9.1" type="button"><span class="ts">0:09</span>Scratchpad</button>
+          <button class="chapter-btn" data-time="13.5" type="button"><span class="ts">0:14</span>Setup</button>
         </div>
       </div>
     </section>
 
-    <!-- Section 2: Live Editable LaTeX-to-Typst & SVG Workbench -->
-    <section class="band" id="playground">
-      <div class="band-header">
-        <h2>Bare LaTeX first, convert on paste</h2>
-        <p>Edit any LaTeX expression on the left to inspect live KaTeX rendering, delimiter wrapping, Typst syntax, and MathML SVG</p>
-      </div>
-
-      <div class="sandbox-grid">
-        <div class="workbench-panel">
-          <div class="workbench-top">
-            <span class="workbench-label">LaTeX input</span>
-            <div class="preset-tabs" id="preset-tabs">
-              <button class="tab-btn active" data-preset="0" type="button">Gaussian</button>
-              <button class="tab-btn" data-preset="1" type="button">Euler</button>
-              <button class="tab-btn" data-preset="2" type="button">Navier-Stokes</button>
-              <button class="tab-btn" data-preset="3" type="button">Eigenvalue</button>
-            </div>
-          </div>
-          <div id="sandbox-katex" class="sandbox-preview"></div>
-          <textarea id="sandbox-input" class="sandbox-textarea" spellcheck="false" aria-label="LaTeX editor"></textarea>
-        </div>
-
-        <div class="workbench-panel">
-          <div class="workbench-top">
-            <span class="workbench-label">Formatted output</span>
-            <div class="preset-tabs" id="out-tabs">
-              <button class="tab-btn active" data-out="typst" type="button">Typst</button>
-              <button class="tab-btn" data-out="bare" type="button">Bare</button>
-              <button class="tab-btn" data-out="inline" type="button">$…$</button>
-              <button class="tab-btn" data-out="block" type="button">$$…$$</button>
-              <button class="tab-btn" data-out="align" type="button">align*</button>
-              <button class="tab-btn" data-out="svg" type="button">SVG</button>
-            </div>
-          </div>
-          <pre id="sandbox-output" class="sandbox-output"></pre>
-          <div class="workbench-footer">
-            <span>Strips $ and $$ automatically</span>
-            <button id="sandbox-copy-btn" class="btn-control" type="button">Copy output</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 3: Lightweight Default Engine + Swappable Custom Models -->
-    <section class="band" id="models">
-      <div class="band-header">
-        <h2>Lightweight by default, modular when you need more</h2>
-        <p>PP-FormulaNet-S (ONNX) is recommended and installed by default on every OS. Add and swap extra models later whenever you want.</p>
-      </div>
-
-      <div class="split-grid">
-        <div class="bars-panel">
-          <div class="model-bar-row matched">
-            <div class="model-bar-head">
-              <div>
-                <span class="model-bar-name">PP-FormulaNet-S (ONNX)</span>
-                <span class="model-bar-pick">Default</span>
-              </div>
-              <span class="model-bar-meta tabular">&lt; 1s CPU · 224 MB</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill" style="width: 100%"></div></div>
-            <div class="model-bar-desc">Automatically handles dark-mode, chalkboard, colored, and handwritten snips via border-color normalization into ONNX Runtime with zero background server.</div>
-          </div>
-        </div>
-
-        <div class="bars-panel">
-          <div class="model-bar-row">
-            <div class="model-bar-head">
-              <div>
-                <span class="model-bar-name">Math Companion & Swappable Models</span>
-              </div>
-              <span class="model-bar-meta tabular">Cmd+E / Cmd+D / Cmd+K</span>
-            </div>
-            <div class="model-bar-desc">Includes an interactive CAS drawer (Simplify, Expand, Factor, Solve, d/dx, Plot), Detexify-style Top-8 Symbol Lookup, Handwriting Formula OCR, plus Add Model to swap custom GGUF or OpenAI-compatible APIs.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 4: Interactive Keycap Deck + Platform Native Backends -->
-    <section class="band" id="workflow">
-      <div class="band-header">
-        <h2>Keyboard-driven, custom on every OS</h2>
-        <p>Click any keycap to test what each remappable shortcut triggers inside SnipMath</p>
-      </div>
-
-      <div class="row-7-5">
-        <div class="panel">
-          <div>
-            <h3>Interactive shortcut deck</h3>
-            <p>Guided first-run setup picks Ctrl+Alt+M on Windows/Linux or records any hotkey directly</p>
-          </div>
-
-          <div class="deck-status">
-            <span id="deck-action" class="deck-status-action">Snip screen region</span>
-            <span id="deck-note" class="deck-status-note">Opens crosshair overlay anywhere</span>
-          </div>
-
-          <div class="kbd-deck" id="kbd-deck">
-            <button class="key-tile pressed" data-title="Snip screen region" data-note="Opens crosshair overlay anywhere" type="button">
-              <kbd class="keycap">⌘ ⌥ ⇧ E</kbd>
-              <span class="key-tile-label">Snip screen</span>
-            </button>
-            <button class="key-tile" data-title="Instant CAS & 2D Plot" data-note="Evaluates integrals, derivatives, matrices, or plots 2D graphs offline" type="button">
-              <kbd class="keycap">⌘ E</kbd>
-              <span class="key-tile-label">Evaluate / Plot</span>
-            </button>
-            <button class="key-tile" data-title="Handwriting Scratchpad" data-note="Sketch formulas with mouse, trackpad, or stylus and scan into LaTeX" type="button">
-              <kbd class="keycap">⌘ D</kbd>
-              <span class="key-tile-label">Draw formula</span>
-            </button>
-            <button class="key-tile" data-title="Command palette" data-note="Search history and swap models in one click" type="button">
-              <kbd class="keycap">⌘ K</kbd>
-              <span class="key-tile-label">History palette</span>
-            </button>
-            <button class="key-tile" data-title="Copy and hide" data-note="Copies formatted LaTeX and dismisses" type="button">
-              <kbd class="keycap">⌘ ↩</kbd>
-              <span class="key-tile-label">Copy and hide</span>
-            </button>
-            <button class="key-tile" data-title="Float on top" data-note="Pins window above PDFs and editors" type="button">
-              <kbd class="keycap">⌘ P</kbd>
-              <span class="key-tile-label">Float on top</span>
-            </button>
-            <button class="key-tile" data-title="New scratchpad" data-note="Clears stage for next equation" type="button">
-              <kbd class="keycap">⌘ N</kbd>
-              <span class="key-tile-label">New note</span>
-            </button>
-            <button class="key-tile" data-title="Step history" data-note="Cycles older and newer captures" type="button">
-              <kbd class="keycap">⌘ [ ]</kbd>
-              <span class="key-tile-label">Step notes</span>
-            </button>
-            <button class="key-tile" data-title="Quick copy format" data-note="Copies Bare, $...$, $$...$$, or Typst directly" type="button">
-              <kbd class="keycap">⌘ 1..4</kbd>
-              <span class="key-tile-label">Copy format</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div>
-            <h3>Native acceleration and HUD</h3>
-            <p>Auto-configured backends plus cross-platform floating HUD and harmonic chime</p>
-          </div>
-
-          <div class="backend-list">
-            <div class="backend-row"><span>macOS Apple Silicon</span><span>Metal</span></div>
-            <div class="backend-row"><span>Windows NVIDIA</span><span>Bundled CUDA 12.4</span></div>
-            <div class="backend-row"><span>Windows AMD / Intel</span><span>Vulkan / ONNX</span></div>
-            <div class="backend-row"><span>Linux desktop</span><span>Vulkan / ONNX</span></div>
-            <div class="backend-row"><span>External API</span><span>Ollama / OpenAI</span></div>
-          </div>
-
-          <button id="test-hud-btn" class="btn-control" type="button" style="align-self: flex-start;">Trigger floating HUD and chime</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 5: Direct Downloads -->
+    <!-- Direct Downloads -->
     <section class="band" id="download">
-      <div class="band-header">
+      <div class="band-head">
         <h2>Download SnipMath v1.0.5</h2>
-        <p>Built from tagged source on GitHub Actions for macOS, Windows, and Linux</p>
+        <p>Built from tagged source on GitHub Actions for macOS, Windows, and Linux.</p>
       </div>
 
       <div class="dl-columns">
@@ -1666,7 +1001,7 @@
             </p>
             <div class="dl-cmd">
               <span>xattr -cr /Applications/SnipMath.app</span>
-              <button id="copy-xattr" class="fmt-btn" type="button">Copy</button>
+              <button id="copy-xattr" class="chip" style="padding:2px 9px;font-size:11px;" type="button">Copy</button>
             </div>
           </div>
         </div>
@@ -1717,8 +1052,8 @@
 
   <footer>
     <span>SnipMath v1.0.5 · MIT License</span>
-    <div style="display:flex;gap:24px;">
-      <a href="https://github.com/escaperr94/snipmath" target="_blank" rel="noreferrer">GitHub Repository</a>
+    <div style="display:flex;gap:20px;">
+      <a href="https://github.com/escaperr94/snipmath" target="_blank" rel="noreferrer">GitHub</a>
       <a href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.5" target="_blank" rel="noreferrer">Release v1.0.5</a>
     </div>
   </footer>
@@ -1740,511 +1075,222 @@
       }
     };
 
-    const FORMULAS = [
-      {
-        latex: "\\int_{-\\infty}^{\\infty} e^{-\\alpha x^2} \\, dx = \\sqrt{\\frac{\\pi}{\\alpha}}, \\quad \\operatorname{Re}(\\alpha) > 0",
-        ms: 284
-      },
-      {
-        latex: "e^{i\\pi} + 1 = 0, \\quad \\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^s}",
-        ms: 248
-      },
-      {
-        latex: "\\rho \\left( \\frac{\\partial \\mathbf{u}}{\\partial t} + \\mathbf{u} \\cdot \\nabla \\mathbf{u} \\right) = -\\nabla p + \\mu \\nabla^2 \\mathbf{u}",
-        ms: 312
-      },
-      {
-        latex: "\\det(A - \\lambda I) = \\prod_{i=1}^{n} (\\lambda_i - \\lambda) = 0",
-        ms: 262
-      }
-    ];
-
-    let currentIdx = 0;
-    let activeOutFmt = "typst";
-    let soundOn = true;
-    let audioCtx = null;
-    let hudTimer = null;
-
-    function latexToTypst(latex) {
-      let out = latex.trim();
-      const fracRe = /\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}/g;
-      for (let i = 0; i < 6; i++) {
-        const next = out.replace(fracRe, "($1)/($2)");
-        if (next === out) break;
-        out = next;
-      }
-      out = out.replace(/\\sqrt\[([^\]]+)\]\{([^{}]+)\}/g, "root($1, $2)");
-      out = out.replace(/\\sqrt\{([^{}]+)\}/g, "sqrt($1)");
-      out = out.replace(/\\text\{([^{}]*)\}/g, '"$1"');
-      out = out.replace(/\\operatorname\{([^{}]*)\}/g, 'upright("$1")');
-      out = out.replace(/\\mathbf\{([^{}]*)\}/g, "bold($1)");
-      out = out.replace(/\\left\(/g, "(").replace(/\\right\)/g, ")");
-
-      const pairs = [
-        [/\\infty/g, "infinity"],
-        [/\\cdot/g, "dot.op"],
-        [/\\times/g, "times"],
-        [/\\partial/g, "diff"],
-        [/\\nabla/g, "nabla"],
-        [/\\sum\b/g, "sum"],
-        [/\\prod\b/g, "product"],
-        [/\\int\b/g, "integral"],
-        [/\\alpha/g, "alpha"],
-        [/\\lambda/g, "lambda"],
-        [/\\mu/g, "mu"],
-        [/\\pi/g, "pi"],
-        [/\\rho/g, "rho"],
-        [/\\zeta/g, "zeta"],
-        [/\\quad/g, "quad"],
-        [/\\,|\\:|\\;/g, " "]
-      ];
-      for (const [re, sub] of pairs) out = out.replace(re, sub);
-      out = out.replace(/_\{([^{}]+)\}/g, "_($1)").replace(/\^\{([^{}]+)\}/g, "^($1)");
-      return out.replace(/\s{2,}/g, " ").trim();
-    }
-
-    function formatTex(tex, fmt) {
-      const clean = tex.trim();
-      if (fmt === "inline") return `$${clean}$`;
-      if (fmt === "block") return `$$\n${clean}\n$$`;
-      if (fmt === "align") return `\\begin{align*}\n${clean}\n\\end{align*}`;
-      if (fmt === "typst") return latexToTypst(clean);
-      if (fmt === "svg") {
-        const previewEl = document.getElementById("sandbox-katex");
-        const mathNode = previewEl ? previewEl.querySelector("math") : null;
-        const body = mathNode ? mathNode.outerHTML : "";
-        return `<svg xmlns="http://www.w3.org/2000/svg" width="380" height="72" viewBox="0 0 380 72">\n  <foreignObject x="12" y="10" width="356" height="52">\n    ${body || clean}\n  </foreignObject>\n</svg>`;
-      }
-      return clean;
-    }
-
-    function getAudio() {
-      if (!soundOn) return null;
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return null;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      return audioCtx;
-    }
-
-    function playChime() {
-      const ctx = getAudio();
-      if (!ctx) return;
-      try {
-        const now = ctx.currentTime;
-        const p = ctx.createOscillator();
-        const pg = ctx.createGain();
-        p.type = "sine";
-        p.frequency.setValueAtTime(880, now);
-        p.frequency.setValueAtTime(1318.5, now + 0.065);
-        pg.gain.setValueAtTime(0.001, now);
-        pg.gain.linearRampToValueAtTime(0.06, now + 0.015);
-        pg.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-        p.connect(pg);
-        pg.connect(ctx.destination);
-        p.start(now);
-        p.stop(now + 0.23);
-      } catch (_) {}
-    }
-
-    function playTick() {
-      const ctx = getAudio();
-      if (!ctx) return;
-      try {
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(1320, now);
-        osc.frequency.exponentialRampToValueAtTime(880, now + 0.045);
-        gain.gain.setValueAtTime(0.045, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.05);
-      } catch (_) {}
-    }
-
-    function showHud(title, ms, chime, persist) {
-      const pill = document.getElementById("hud-pill");
-      document.getElementById("hud-title").textContent = title;
-      document.getElementById("hud-ms").textContent = ms ? `${ms} ms` : "";
-      pill.classList.remove("visible");
-      void pill.offsetWidth;
-      pill.classList.add("visible");
-      if (chime) playChime();
-      else if (chime === false) playTick();
-      if (hudTimer) clearTimeout(hudTimer);
-      if (!persist) {
-        hudTimer = setTimeout(() => pill.classList.remove("visible"), 2200);
-      }
-    }
-
-    function animateCounter(el, targetMs) {
-      const start = performance.now();
-      const dur = 240;
-      function frame(now) {
-        const t = Math.min(1, (now - start) / dur);
-        el.textContent = `${Math.round(targetMs * t)} ms`;
-        if (t < 1) requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
-    }
-
-    function updateFlowArrow() {
-      const desktop = document.getElementById("desktop-screen");
-      const crop = document.getElementById("crop-rect");
-      const win = document.getElementById("snipmath-window");
-      const flowPath = document.getElementById("flow-path");
-      if (!desktop || !crop || !win || !flowPath) return;
-      if (window.innerWidth <= 960) return;
-
-      const dRect = desktop.getBoundingClientRect();
-      const cRect = crop.getBoundingClientRect();
-      const wRect = win.getBoundingClientRect();
-
-      const x1 = cRect.right - dRect.left + 4;
-      const y1 = cRect.top + cRect.height / 2 - dRect.top;
-      const x2 = wRect.left - dRect.left - 8;
-      const y2 = wRect.top + 88 - dRect.top;
-
-      if (x2 <= x1 + 8) {
-        flowPath.setAttribute("d", "");
-        return;
-      }
-
-      const cx = (x1 + x2) / 2;
-      flowPath.setAttribute("d", `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`);
-    }
-
-    function positionCropOverFormula(idx) {
-      const desktop = document.getElementById("desktop-screen");
-      const eq = document.getElementById(`paper-eq-${idx}`);
-      const crop = document.getElementById("crop-rect");
-      const dims = document.getElementById("crop-dims");
-      if (!desktop || !eq || !crop || window.innerWidth <= 960) return;
-
-      const dRect = desktop.getBoundingClientRect();
-      const eRect = eq.getBoundingClientRect();
-      const left = eRect.left - dRect.left;
-      const top = eRect.top - dRect.top;
-      crop.style.left = `${left}px`;
-      crop.style.top = `${top}px`;
-      crop.style.width = `${eRect.width}px`;
-      crop.style.height = `${eRect.height}px`;
-      crop.classList.remove("dragging");
-      crop.classList.add("active");
-      dims.textContent = `${Math.round(eRect.width * 2)} × ${Math.round(eRect.height * 2)}`;
-      setTimeout(updateFlowArrow, 260);
-    }
-
-    function captureFormula(idx, triggerEffect) {
-      currentIdx = idx;
-      const item = FORMULAS[idx];
-      positionCropOverFormula(idx);
-
-      const target = document.getElementById("sm-katex");
-      if (window.katex) {
-        window.katex.render(item.latex, target, { displayMode: true, throwOnError: false });
-      } else {
-        target.textContent = item.latex;
-      }
-      document.getElementById("sm-code").textContent = item.latex;
-
-      if (triggerEffect) {
-        const stage = document.getElementById("sm-stage");
-        stage.classList.remove("flash");
-        void stage.offsetWidth;
-        stage.classList.add("flash");
-        animateCounter(document.getElementById("sm-ms"), item.ms);
-        if (navigator.clipboard) navigator.clipboard.writeText(item.latex).catch(() => {});
-        showHud("Copied to clipboard", item.ms, true, false);
-      } else {
-        document.getElementById("sm-ms").textContent = `${item.ms} ms`;
-      }
-    }
-
-    /* Real Drag-to-Snip Crosshair Over Academic Paper */
-    (function setupDragToSnip() {
-      const desktop = document.getElementById("desktop-screen");
-      const cropRect = document.getElementById("crop-rect");
-      const cropDims = document.getElementById("crop-dims");
-      const armBtn = document.getElementById("arm-snip-btn");
-      let dragging = false;
-      let armed = false;
-      let startX = 0;
-      let startY = 0;
-
-      function setArmed(val) {
-        armed = val;
-        armBtn.classList.toggle("armed", val);
-        desktop.style.cursor = val ? "crosshair" : "default";
-      }
-
-      armBtn.addEventListener("click", () => {
-        setArmed(!armed);
-        if (armed) showHud("Drag across any equation", null, false, false);
-      });
-
-      document.addEventListener("keydown", (e) => {
-        if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
-        if (e.key.toLowerCase() === "s" && !e.metaKey && !e.ctrlKey) {
-          setArmed(true);
-          showHud("Drag across any equation", null, false, false);
-        }
-        if (e.key === "Escape" && armed) setArmed(false);
-      });
-
-      desktop.addEventListener("mousedown", (e) => {
-        const insidePaper = e.target.closest("#monograph-window");
-        if (!insidePaper && !armed) return;
-        if (e.target.closest("#sm-drag-bar, #snipmath-window")) return;
-
-        const rect = desktop.getBoundingClientRect();
-        dragging = true;
-        startX = e.clientX - rect.left;
-        startY = e.clientY - rect.top;
-        cropRect.classList.add("active", "dragging");
-        cropRect.style.left = `${startX}px`;
-        cropRect.style.top = `${startY}px`;
-        cropRect.style.width = "0px";
-        cropRect.style.height = "0px";
-        document.getElementById("flow-path").setAttribute("d", "");
-      });
-
-      window.addEventListener("mousemove", (e) => {
-        if (!dragging) return;
-        const rect = desktop.getBoundingClientRect();
-        const curX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-        const curY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
-        const left = Math.min(startX, curX);
-        const top = Math.min(startY, curY);
-        const w = Math.abs(curX - startX);
-        const h = Math.abs(curY - startY);
-        cropRect.style.left = `${left}px`;
-        cropRect.style.top = `${top}px`;
-        cropRect.style.width = `${w}px`;
-        cropRect.style.height = `${h}px`;
-        cropDims.textContent = `${Math.round(w * 2)} × ${Math.round(h * 2)}`;
-      });
-
-      window.addEventListener("mouseup", (e) => {
-        if (!dragging) return;
-        dragging = false;
-        setArmed(false);
-        const box = cropRect.getBoundingClientRect();
-        cropRect.classList.remove("dragging");
-
-        if (box.width < 12 && box.height < 12) {
-          const directEq = e.target.closest(".paper-eq");
-          if (directEq) {
-            captureFormula(Number(directEq.dataset.idx), true);
-          } else {
-            positionCropOverFormula(currentIdx);
-          }
-          return;
-        }
-
-        let bestIdx = currentIdx;
-        let bestOverlap = -1;
-        document.querySelectorAll(".paper-eq").forEach((eq) => {
-          const r = eq.getBoundingClientRect();
-          const ox = Math.max(0, Math.min(box.right, r.right) - Math.max(box.left, r.left));
-          const oy = Math.max(0, Math.min(box.bottom, r.bottom) - Math.max(box.top, r.top));
-          const area = ox * oy;
-          if (area > bestOverlap) {
-            bestOverlap = area;
-            bestIdx = Number(eq.dataset.idx);
-          }
-        });
-
-        captureFormula(bestIdx, true);
-      });
+    (function initHeroOs() {
+      const p = navigator.platform.toLowerCase();
+      const cta = document.getElementById("hero-primary-cta");
+      if (!cta) return;
+      let target = OS_DOWNLOADS.mac;
+      if (p.includes("win")) target = OS_DOWNLOADS.win;
+      else if (p.includes("linux")) target = OS_DOWNLOADS.linux;
+      cta.textContent = target.label;
+      cta.href = target.url;
     })();
 
-    /* Draggable SnipMath Floating Window */
-    (function setupDraggableApp() {
-      const desktop = document.getElementById("desktop-screen");
-      const win = document.getElementById("snipmath-window");
-      const bar = document.getElementById("sm-drag-bar");
-      let moving = false;
-      let offsetX = 0;
-      let offsetY = 0;
-
-      bar.addEventListener("mousedown", (e) => {
-        if (e.target.closest("button")) return;
-        const winRect = win.getBoundingClientRect();
-        const deskRect = desktop.getBoundingClientRect();
-        moving = true;
-        win.style.right = "auto";
-        win.style.left = `${winRect.left - deskRect.left}px`;
-        win.style.top = `${winRect.top - deskRect.top}px`;
-        offsetX = e.clientX - winRect.left;
-        offsetY = e.clientY - winRect.top;
-      });
-
-      window.addEventListener("mousemove", (e) => {
-        if (!moving) return;
-        const deskRect = desktop.getBoundingClientRect();
-        const winRect = win.getBoundingClientRect();
-        const x = Math.max(12, Math.min(deskRect.width - winRect.width - 12, e.clientX - deskRect.left - offsetX));
-        const y = Math.max(36, Math.min(deskRect.height - winRect.height - 12, e.clientY - deskRect.top - offsetY));
-        win.style.left = `${x}px`;
-        win.style.top = `${y}px`;
-        updateFlowArrow();
-      });
-
-      window.addEventListener("mouseup", () => { moving = false; });
-      window.addEventListener("resize", () => positionCropOverFormula(currentIdx));
-    })();
-
-    /* Live Editable Sandbox Workbench */
-    function updateSandbox() {
-      const input = document.getElementById("sandbox-input").value;
-      const preview = document.getElementById("sandbox-katex");
-      if (window.katex) {
-        try {
-          window.katex.render(input || " ", preview, { displayMode: true, throwOnError: false });
-        } catch (_) {}
+    function safeRenderMath(el, tex) {
+      if (!el || typeof katex === "undefined") return;
+      try {
+        katex.render(tex, el, { throwOnError: false, displayMode: true });
+      } catch {
+        el.textContent = tex;
       }
-      document.getElementById("sandbox-output").textContent = formatTex(input, activeOutFmt);
     }
 
-    document.getElementById("sandbox-input").addEventListener("input", updateSandbox);
-
-    document.getElementById("preset-tabs").addEventListener("click", (e) => {
-      const btn = e.target.closest(".tab-btn");
-      if (!btn) return;
-      document.querySelectorAll("#preset-tabs .tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
-      document.getElementById("sandbox-input").value = FORMULAS[Number(btn.dataset.preset)].latex;
-      updateSandbox();
-      playTick();
+    // Window tabs
+    document.querySelectorAll(".win-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const name = btn.dataset.tab;
+        document.querySelectorAll(".win-tab").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".win-pane").forEach((p) => p.classList.toggle("active", p.dataset.pane === name));
+        if (name === "draw") {
+          window.dispatchEvent(new Event("resize"));
+        }
+      });
     });
 
-    document.getElementById("out-tabs").addEventListener("click", (e) => {
-      const btn = e.target.closest(".tab-btn");
-      if (!btn) return;
-      activeOutFmt = btn.dataset.out;
-      document.querySelectorAll("#out-tabs .tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
-      updateSandbox();
-      playTick();
+    // Tab 1: Snip background presets + copy format
+    const GAUSSIAN_TEX = "\\int_{-\\infty}^{\\infty} e^{-\\alpha x^2}\\, dx = \\sqrt{\\frac{\\pi}{\\alpha}}, \\quad \\operatorname{Re}(\\alpha) > 0";
+    const BG_PRESETS = {
+      dark: { bg: "#111113", fg: "#f5f5f7" },
+      board: { bg: "#1b4332", fg: "#ffe066" },
+      light: { bg: "#f4f1ea", fg: "#1b1b1e" }
+    };
+
+    window.addEventListener("load", () => {
+      safeRenderMath(document.getElementById("snip-source-math"), GAUSSIAN_TEX);
+      safeRenderMath(document.getElementById("snip-out-math"), GAUSSIAN_TEX);
+      renderCasDemo("simplify");
     });
 
-    document.getElementById("sandbox-copy-btn").addEventListener("click", (e) => {
-      const txt = document.getElementById("sandbox-output").textContent;
-      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+    document.getElementById("bg-presets").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      const preset = BG_PRESETS[chip.dataset.bg];
+      if (!preset) return;
+      document.querySelectorAll("#bg-presets .chip").forEach((c) => c.classList.toggle("active", c === chip));
+      const card = document.getElementById("snip-source-card");
+      card.style.background = preset.bg;
+      card.style.color = preset.fg;
+    });
+
+    document.getElementById("fmt-pills").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.querySelectorAll("#fmt-pills .chip").forEach((c) => c.classList.toggle("active", c === chip));
+      const fmt = chip.dataset.fmt;
+      const out = document.getElementById("snip-code-out");
+      if (fmt === "inline") out.textContent = "$" + GAUSSIAN_TEX + "$";
+      else if (fmt === "block") out.textContent = "$$" + GAUSSIAN_TEX + "$$";
+      else if (fmt === "typst") out.textContent = "integral_(-infinity)^infinity e^(-alpha x^2) dif x = sqrt(pi / alpha)";
+      else out.textContent = GAUSSIAN_TEX;
+      if (navigator.clipboard) navigator.clipboard.writeText(out.textContent).catch(() => {});
+    });
+
+    // Tab 2: CAS Companion + Plot
+    const CAS_EXAMPLES = {
+      simplify: { input: "\\int_0^1 x^2\\, dx + \\frac{2}{3}", result: "1", fn: (x) => 1 + 0.12 * Math.sin(x * 3) },
+      expand: { input: "(x + 1)^3", result: "x^3 + 3x^2 + 3x + 1", fn: (x) => (x + 1) ** 3 / 40 },
+      factor: { input: "x^2 - 5x + 6", result: "(x - 2)(x - 3)", fn: (x) => (x * x - 5 * x + 6) / 6 },
+      solve: { input: "x^2 - 4 = 0", result: "x = 2,\\quad x = -2", fn: (x) => (x * x - 4) / 5 },
+      derivative: { input: "\\frac{d}{dx} \\sin(x^2)", result: "2x\\cos(x^2)", fn: (x) => x * Math.cos(x * x) / 3 }
+    };
+
+    let activeCasKey = "simplify";
+
+    function renderCasDemo(key) {
+      activeCasKey = key;
+      const item = CAS_EXAMPLES[key];
+      if (!item) return;
+      document.getElementById("cas-input-label").textContent = "Input: " + item.input;
+      safeRenderMath(document.getElementById("cas-res-math"), item.result);
+
+      const path = document.getElementById("demo-plot-path");
+      let d = "";
+      for (let i = 0; i <= 120; i++) {
+        const x = -5 + (10 * i) / 120;
+        const y = Math.max(-2.2, Math.min(2.2, item.fn(x)));
+        const px = 12 + ((x + 5) / 10) * 336;
+        const py = 66 - (y / 2.4) * 54;
+        d += (i === 0 ? "M" : " L") + px.toFixed(1) + "," + py.toFixed(1);
+      }
+      path.setAttribute("d", d);
+    }
+
+    document.getElementById("cas-pills").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.querySelectorAll("#cas-pills .chip").forEach((c) => c.classList.toggle("active", c === chip));
+      renderCasDemo(chip.dataset.cas);
+    });
+
+    document.getElementById("cas-copy-btn").addEventListener("click", (e) => {
+      const item = CAS_EXAMPLES[activeCasKey];
+      if (item && navigator.clipboard) {
+        navigator.clipboard.writeText(item.result).catch(() => {});
+      }
       e.target.textContent = "Copied";
-      playTick();
-      setTimeout(() => { e.target.textContent = "Copy output"; }, 1000);
+      setTimeout(() => (e.target.textContent = "Copy"), 900);
     });
 
-    /* Hero App Controls */
-    document.getElementById("sm-snip-trigger").addEventListener("click", () => {
-      captureFormula((currentIdx + 1) % FORMULAS.length, true);
+    document.getElementById("demo-plot-svg").addEventListener("mousemove", (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(rect.width, 1)));
+      const x = -5 + ratio * 10;
+      const item = CAS_EXAMPLES[activeCasKey];
+      if (!item) return;
+      document.getElementById("plot-coord").textContent = "x = " + x.toFixed(2) + ", y = " + item.fn(x).toFixed(2);
     });
 
-    document.getElementById("sm-stage").addEventListener("click", () => {
-      const tex = FORMULAS[currentIdx].latex;
+    document.getElementById("demo-plot-svg").addEventListener("mouseleave", () => {
+      document.getElementById("plot-coord").textContent = "Hover curve";
+    });
+
+    // Tab 3: Interactive Mini Draw Pad + Symbol Copy
+    (function initMiniDrawPad() {
+      const canvas = document.getElementById("demo-draw-canvas");
+      const wrap = document.getElementById("demo-draw-wrap");
+      const hint = document.getElementById("demo-draw-hint");
+      const clearBtn = document.getElementById("draw-clear-btn");
+      if (!canvas || !wrap) return;
+      const ctx = canvas.getContext("2d");
+      let drawing = false;
+
+      function syncSize() {
+        const rect = wrap.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          canvas.width = Math.round(rect.width);
+          canvas.height = Math.round(rect.height);
+        }
+      }
+      syncSize();
+      window.addEventListener("resize", syncSize);
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (canvas.width === 0) syncSize();
+        const rect = canvas.getBoundingClientRect();
+        drawing = true;
+        hint.style.display = "none";
+        ctx.strokeStyle = "#f5f5f7";
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!drawing) return;
+        const rect = canvas.getBoundingClientRect();
+        ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+        ctx.stroke();
+      });
+
+      window.addEventListener("pointerup", () => { drawing = false; });
+
+      clearBtn.addEventListener("click", () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hint.style.display = "flex";
+      });
+    })();
+
+    document.getElementById("demo-symbol-grid").addEventListener("click", (e) => {
+      const btn = e.target.closest(".symbol-btn");
+      if (!btn) return;
+      const tex = btn.dataset.tex;
       if (navigator.clipboard) navigator.clipboard.writeText(tex).catch(() => {});
-      showHud("Copied Bare LaTeX", FORMULAS[currentIdx].ms, false, false);
-    });
-
-    document.getElementById("fmt-row").addEventListener("click", (e) => {
-      const btn = e.target.closest(".fmt-btn");
-      if (!btn) return;
-      const formatted = formatTex(FORMULAS[currentIdx].latex, btn.dataset.fmt);
-      if (navigator.clipboard) navigator.clipboard.writeText(formatted).catch(() => {});
       btn.classList.add("copied");
-      setTimeout(() => btn.classList.remove("copied"), 900);
-      showHud("Copied formatted output", null, false, false);
+      setTimeout(() => btn.classList.remove("copied"), 800);
     });
 
-    /* Interactive Keycap Deck */
-    document.getElementById("kbd-deck").addEventListener("click", (e) => {
-      const tile = e.target.closest(".key-tile");
-      if (!tile) return;
-      document.querySelectorAll(".key-tile").forEach((t) => t.classList.remove("pressed"));
-      tile.classList.add("pressed");
-      document.getElementById("deck-action").textContent = tile.dataset.title;
-      document.getElementById("deck-note").textContent = tile.dataset.note;
-      playTick();
-    });
-
-    document.getElementById("test-hud-btn").addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      setTimeout(() => showHud("Copied to clipboard", FORMULAS[currentIdx].ms, true, false), 260);
-    });
-
-    document.getElementById("mute-btn").addEventListener("click", () => {
-      soundOn = !soundOn;
-      document.getElementById("sound-icon").style.opacity = soundOn ? "1" : "0.35";
-    });
-
-    document.getElementById("copy-xattr").addEventListener("click", (e) => {
-      if (navigator.clipboard) navigator.clipboard.writeText("xattr -cr /Applications/SnipMath.app").catch(() => {});
-      e.target.textContent = "Copied";
-      playTick();
-      setTimeout(() => { e.target.textContent = "Copy"; }, 1000);
-    });
-
-    /* Launch Video Chapter Controls */
-    (function setupVideoChapters() {
+    // Video chapters
+    (function initVideoChapters() {
       const video = document.getElementById("launch-video");
-      const bar = document.getElementById("chapter-bar");
-      if (!video || !bar) return;
+      const buttons = Array.from(document.querySelectorAll("#chapter-bar .chapter-btn"));
+      if (!video || buttons.length === 0) return;
 
-      bar.addEventListener("click", (e) => {
-        const btn = e.target.closest(".chapter-btn");
-        if (!btn) return;
-        const ts = Number(btn.dataset.time);
-        video.currentTime = ts;
-        void video.play().catch(() => {});
-        document.querySelectorAll(".chapter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = parseFloat(btn.dataset.time || "0");
+          video.currentTime = t;
+          video.play().catch(() => {});
+        });
       });
 
       video.addEventListener("timeupdate", () => {
-        const btns = Array.from(document.querySelectorAll(".chapter-btn"));
-        let activeBtn = btns[0];
-        for (const b of btns) {
-          if (video.currentTime >= Number(b.dataset.time) - 0.15) activeBtn = b;
-        }
-        btns.forEach((b) => b.classList.toggle("active", b === activeBtn));
+        const cur = video.currentTime;
+        let activeIdx = 0;
+        buttons.forEach((btn, idx) => {
+          if (cur >= parseFloat(btn.dataset.time || "0") - 0.3) activeIdx = idx;
+        });
+        buttons.forEach((btn, idx) => btn.classList.toggle("active", idx === activeIdx));
       });
     })();
 
-    /* Auto-detect OS CTA + Initialize Renderers */
-    (function init() {
-      const ua = navigator.userAgent || "";
-      const plat = navigator.platform || "";
-      const key = (/Win/i.test(plat) || /Windows/i.test(ua))
-        ? "win"
-        : (/Linux/i.test(plat) || /Linux/i.test(ua))
-          ? "linux"
-          : "mac";
-      const cfg = OS_DOWNLOADS[key];
-      document.getElementById("hero-primary-cta").textContent = cfg.label;
-      document.getElementById("hero-primary-cta").href = cfg.url;
-      document.getElementById("nav-dl").href = cfg.url;
-
-      FORMULAS.forEach((f, i) => {
-        const el = document.getElementById(`paper-eq-${i}`);
-        if (el && window.katex) {
-          window.katex.render(f.latex, el, { displayMode: true, throwOnError: false });
-        } else if (el) {
-          el.textContent = f.latex;
-        }
-      });
-
-      captureFormula(0, false);
-      document.getElementById("sandbox-input").value = FORMULAS[0].latex;
-      updateSandbox();
-
-      setTimeout(() => {
-        positionCropOverFormula(0);
-        showHud("Copied to clipboard", FORMULAS[0].ms, null, true);
-      }, 350);
-    })();
+    // Copy macOS xattr command
+    document.getElementById("copy-xattr").addEventListener("click", (e) => {
+      if (navigator.clipboard) navigator.clipboard.writeText("xattr -cr /Applications/SnipMath.app").catch(() => {});
+      e.target.textContent = "Copied";
+      setTimeout(() => (e.target.textContent = "Copy"), 1100);
+    });
   </script>
 </body>
 </html>
