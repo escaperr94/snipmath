@@ -9,6 +9,9 @@ interface CommandPaletteProps {
   availableModels?: { id: string; name: string }[];
   onSwitchModel?: (id: string) => void;
   onToggleTableMode: () => void;
+  onDraw?: () => void;
+  onEvaluate?: () => void;
+  canEvaluate?: boolean;
   onClose: () => void;
   onSelect: (item: HistoryItem) => void;
   onTogglePin: (id: string) => void;
@@ -25,6 +28,9 @@ export function CommandPalette({
   availableModels,
   onSwitchModel,
   onToggleTableMode,
+  onDraw,
+  onEvaluate,
+  canEvaluate = false,
   onClose,
   onSelect,
   onTogglePin,
@@ -109,6 +115,32 @@ export function CommandPalette({
             <Table2 size={11} />
             <span>{mode === "table" ? "Table On" : "Table"}</span>
           </button>
+          {onDraw && (
+            <button
+              className="wash-pill"
+              style={{ height: 22, padding: "0 8px", fontSize: 11 }}
+              onClick={() => {
+                onClose();
+                onDraw();
+              }}
+              title="Open Handwriting Scratchpad"
+            >
+              Draw
+            </button>
+          )}
+          {onEvaluate && canEvaluate && (
+            <button
+              className="wash-pill"
+              style={{ height: 22, padding: "0 8px", fontSize: 11 }}
+              onClick={() => {
+                onClose();
+                onEvaluate();
+              }}
+              title="Evaluate / Simplify / 2D Plot"
+            >
+              Eval
+            </button>
+          )}
           <button
             className="wash-pill"
             style={{ height: 22, padding: "0 8px", fontSize: 11 }}

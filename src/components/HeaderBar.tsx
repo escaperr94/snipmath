@@ -4,6 +4,7 @@ import {
   Command,
   Minus,
   Moon,
+  PenTool,
   Pin,
   Settings,
   Sun,
@@ -20,8 +21,10 @@ interface HeaderBarProps {
   shortcut: string;
   theme: "system" | "light" | "dark";
   alwaysOnTop: boolean;
+  drawMode?: boolean;
   onModeChange: (mode: "markdown" | "formula" | "table") => void;
   onToggleAlwaysOnTop: () => void;
+  onToggleDrawMode?: () => void;
   onOpenPalette: () => void;
   onSnip: () => void;
   onToggleTheme: () => void;
@@ -43,8 +46,10 @@ export function HeaderBar({
   shortcut,
   theme,
   alwaysOnTop,
+  drawMode = false,
   onModeChange,
   onToggleAlwaysOnTop,
+  onToggleDrawMode,
   onOpenPalette,
   onSnip,
   onToggleTheme,
@@ -94,6 +99,17 @@ export function HeaderBar({
         >
           <Pin size={12} />
         </button>
+
+        {onToggleDrawMode && (
+          <button
+            className={`wash-disc ${drawMode ? "active-pin" : ""}`}
+            onClick={onToggleDrawMode}
+            title={`Draw formula (${mac ? "⌘D" : "Ctrl+D"})`}
+            aria-label="Draw formula"
+          >
+            <PenTool size={12} />
+          </button>
+        )}
 
         <button
           className="wash-disc"

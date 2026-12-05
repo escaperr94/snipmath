@@ -1328,3 +1328,176 @@ html.hud-mode #root {
   padding: 0 8px;
   font-size: 10.5px;
 }
+
+/* Instant Local CAS + 2D Plot Drawer */
+.cas-panel {
+  border-top: 1px solid var(--hairline);
+  background: var(--sheet);
+  padding: 9px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cas-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cas-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cas-badge {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--green);
+  background: rgba(48, 209, 88, 0.14);
+  padding: 2px 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.cas-result-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.cas-katex {
+  font-size: 14px;
+  color: var(--ink-1);
+}
+
+.cas-approx {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.cas-error {
+  font-size: 11px;
+  color: var(--red);
+}
+
+.cas-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.cas-plot-wrap {
+  border-top: 1px solid var(--hairline);
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cas-plot-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cas-plot-coord {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.cas-plot-svg {
+  width: 100%;
+  height: 128px;
+  display: block;
+  border-radius: 8px;
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  cursor: crosshair;
+}
+
+.cas-axis {
+  stroke: var(--ink-3);
+  stroke-width: 0.9;
+  stroke-dasharray: 2 3;
+}
+
+.cas-curve {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cas-hover-line {
+  stroke: var(--ink-2);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 2;
+}
+
+.cas-hover-dot {
+  fill: var(--pill-bg);
+  stroke: var(--green);
+  stroke-width: 1.8;
+}
+
+/* Antinote-style Handwriting Scratchpad */
+.handwriting-pad {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+}
+
+.handwriting-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--sheet);
+}
+
+.handwriting-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 160px;
+  background-color: var(--canvas);
+  background-image: radial-gradient(circle, var(--wash) 1.1px, transparent 1.1px);
+  background-size: 18px 18px;
+}
+
+.handwriting-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.handwriting-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-3);
+  pointer-events: none;
+}

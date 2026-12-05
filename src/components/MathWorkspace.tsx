@@ -1,16 +1,21 @@
 import { useMemo, useRef, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
+  Calculator,
   Check,
   ChevronLeft,
   ChevronRight,
   Image as ImageIcon,
+  PenTool,
   Plus,
   RotateCw,
   Scan,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
+import { evaluateLatex } from "../lib/cas";
+import { CasResultPanel } from "./CasResultPanel";
+import { HandwritingPad } from "./HandwritingPad";
 import {
   COPY_FORMAT_OPTIONS,
   formatOutput,
@@ -38,6 +43,11 @@ interface MathWorkspaceProps {
   installProgress: InstallProgressEvent | null;
   noteIndex: number;
   totalNotes: number;
+  drawMode: boolean;
+  casOpen: boolean;
+  onToggleDrawMode: () => void;
+  onToggleCas: () => void;
+  onCopyRawLatex: (tex: string) => void;
   onStepNote: (delta: -1 | 1) => void;
   onNewNote: () => void;
   onLatexChange: (val: string) => void;
@@ -70,6 +80,11 @@ export function MathWorkspace({
   installProgress,
   noteIndex,
   totalNotes,
+  drawMode,
+  casOpen,
+  onToggleDrawMode,
+  onToggleCas,
+  onCopyRawLatex,
   onStepNote,
   onNewNote,
   onLatexChange,
@@ -87,6 +102,10 @@ export function MathWorkspace({
   const katexRef = useRef<HTMLDivElement>(null);
 
   const preview = useMemo(() => renderKatexPreview(latex, mode), [latex, mode]);
+  const casResult = useMemo(
+    () => (casOpen && latex.trim() ? evaluateLatex(latex) : null),
+    [casOpen, latex]
+  );
 
   const handleCopy = (format: CopyFormat) => {
     if (!latex.trim()) return;
@@ -136,9 +155,11 @@ export function MathWorkspace({
 
   const needsSetup = Boolean(runtimeInfo && !runtimeInfo.installed);
   const pasteLabel = isMacOs() ? "⌘V" : "Ctrl+V";
+  const drawKbdLabel = isMacOs() ? "⌘D" : "Ctrl+D";
+  const evalKbdLabel = isMacOs() ? "⌘E" : "Ctrl+E";
   const setupSummary = activePreset
     ? `${activePreset.name} · ${activePreset.size_label}`
-    : "GLM-OCR Q8_0 · 1.35 GB";
+    : "PP-FormulaNet-S (ONNX) · 224 MB";
 
   return (
     <main
@@ -150,7 +171,13 @@ export function MathWorkspace({
       onDragLeave={() => setDragOver(false)}
       onDrop={handleDrop}
     >
-      {!latex && !imageB64 ? (
+      {drawMode ? (
+        <HandwritingPad
+          busy={busy}
+          onRecognize={onDropImageDataUrl}
+          onClose={onToggleDrawMode}
+        />
+      ) : !latex && !imageB64 ? (
         <div
           className="empty-canvas"
           data-tauri-drag-region
@@ -165,6 +192,17 @@ export function MathWorkspace({
             <Scan size={32} strokeWidth={1.5} />
             <span className="empty-kbd">{formatShortcutForDisplay(shortcut)}</span>
             <span className="empty-sub">Drop · {pasteLabel} · Click</span>
+          </button>
+
+          <button
+            type="button"
+            className="wash-pill"
+            onClick={onToggleDrawMode}
+            disabled={busy || needsSetup}
+            title={`Handwriting scratchpad (${drawKbdLabel})`}
+          >
+            <PenTool size={11} />
+            <span>Draw formula ({drawKbdLabel})</span>
           </button>
 
           {needsSetup && (
@@ -202,6 +240,14 @@ export function MathWorkspace({
             title="Click to copy Bare LaTeX"
           >
             <div className="stage-floating-tools">
+              <button
+                className={`wash-disc ${casOpen ? "active-pin" : ""}`}
+                onClick={onToggleCas}
+                title={`Evaluate / Simplify / Plot (${evalKbdLabel})`}
+                aria-label="Evaluate or plot formula"
+              >
+                <Calculator size={12} />
+              </button>
               {imageB64 && (
                 <>
                   <button
@@ -263,6 +309,18 @@ export function MathWorkspace({
               <div className="katex-error-note">{preview.error}</div>
             )}
           </section>
+
+          {casOpen && casResult && (
+            <CasResultPanel
+              cas={casResult}
+              onCopy={onCopyRawLatex}
+              onAppendResult={(res) => {
+                const base = latex.trim();
+                onLatexChange(base ? `${base} = ${res}` : res);
+              }}
+              onClose={onToggleCas}
+            />
+          )}
 
           <section className="editor-pane">
             <textarea

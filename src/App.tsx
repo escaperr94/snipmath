@@ -90,6 +90,8 @@ export function App() {
     useState<InstallProgressEvent | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [drawMode, setDrawMode] = useState(false);
+  const [casOpen, setCasOpen] = useState(false);
   const [cropperPayload, setCropperPayload] =
     useState<RegionOverlayPayload | null>(null);
   const [justScanned, setJustScanned] = useState(false);
@@ -246,6 +248,7 @@ export function App() {
           imageB64: dataUrl,
           mode,
         });
+        setDrawMode(false);
       } catch (err) {
         showHud(String(err), true);
       } finally {
@@ -275,6 +278,8 @@ export function App() {
     setLatex("");
     setImageB64(null);
     setElapsedMs(null);
+    setCasOpen(false);
+    setDrawMode(false);
   }, []);
 
   const currentIndex = selectedId
@@ -400,6 +405,22 @@ export function App() {
       }
 
       const mod = e.metaKey || e.ctrlKey;
+      if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "d") {
+        e.preventDefault();
+        setDrawMode((v) => !v);
+        return;
+      }
+      if (
+        mod &&
+        !e.shiftKey &&
+        !e.altKey &&
+        e.key.toLowerCase() === "e" &&
+        latex.trim()
+      ) {
+        e.preventDefault();
+        setCasOpen((v) => !v);
+        return;
+      }
       if (mod && ["1", "2", "3", "4"].includes(e.key) && latex.trim()) {
         e.preventDefault();
         const map: Record<string, CopyFormat> = {
@@ -416,6 +437,10 @@ export function App() {
       if (e.key === "Escape") {
         if (paletteOpen) {
           setPaletteOpen(false);
+        } else if (drawMode) {
+          setDrawMode(false);
+        } else if (casOpen) {
+          setCasOpen(false);
         } else if (!cropperPayload) {
           void invoke("hide_window");
         }
@@ -429,7 +454,9 @@ export function App() {
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [
+    casOpen,
     cropperPayload,
+    drawMode,
     handleCopyFormat,
     handleNewNote,
     handleOcrDataUrl,
@@ -583,8 +610,10 @@ export function App() {
         shortcut={settings.shortcut}
         theme={settings.theme}
         alwaysOnTop={settings.always_on_top}
+        drawMode={drawMode}
         onModeChange={setMode}
         onToggleAlwaysOnTop={() => void handleToggleAlwaysOnTop()}
+        onToggleDrawMode={() => setDrawMode((v) => !v)}
         onOpenPalette={() => setPaletteOpen(true)}
         onSnip={() => void handleSnip()}
         onToggleTheme={handleToggleTheme}
@@ -632,6 +661,11 @@ export function App() {
           installProgress={installProgress}
           noteIndex={currentIndex}
           totalNotes={history.length}
+          drawMode={drawMode}
+          casOpen={casOpen}
+          onToggleDrawMode={() => setDrawMode((v) => !v)}
+          onToggleCas={() => setCasOpen((v) => !v)}
+          onCopyRawLatex={(tex) => void handleCopyFormat("bare", tex)}
           onStepNote={handleStepNote}
           onNewNote={handleNewNote}
           onLatexChange={handleLatexEdit}
@@ -660,6 +694,9 @@ export function App() {
           onToggleTableMode={() =>
             setMode((m) => (m === "table" ? "markdown" : "table"))
           }
+          onDraw={() => setDrawMode(true)}
+          onEvaluate={() => setCasOpen(true)}
+          canEvaluate={Boolean(latex.trim())}
           onClose={() => setPaletteOpen(false)}
           onSelect={handleSelectHistory}
           onTogglePin={(id) =>
