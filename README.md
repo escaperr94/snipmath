@@ -12,8 +12,8 @@ Snip any formula, table, or Markdown block on screen and copy clean **LaTeX**, *
   <a href="https://escaperr94.github.io/snipmath/">
     <img src="https://img.shields.io/badge/Launch_Page-get_SnipMath-000000?style=for-the-badge&logo=safari&logoColor=white" alt="Launch Page" />
   </a>
-  <a href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.4">
-    <img src="https://img.shields.io/badge/Release-v1.0.4-30d158?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0.4" />
+  <a href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.5">
+    <img src="https://img.shields.io/badge/Release-v1.0.5-30d158?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0.5" />
   </a>
   <img src="https://img.shields.io/badge/OS-macOS_%7C_Windows_%7C_Linux-222226?style=for-the-badge" alt="macOS Windows Linux" />
   <a href="LICENSE">
@@ -35,17 +35,17 @@ Snip any formula, table, or Markdown block on screen and copy clean **LaTeX**, *
 
 ## Download
 
-Get the installer for your platform on the [**SnipMath Launch Page**](https://escaperr94.github.io/snipmath/) or download directly from [`v1.0.4`](https://github.com/escaperr94/snipmath/releases/tag/v1.0.4):
+Get the installer for your platform on the [**SnipMath Launch Page**](https://escaperr94.github.io/snipmath/) or download directly from [`v1.0.5`](https://github.com/escaperr94/snipmath/releases/tag/v1.0.5):
 
 | Platform | Architecture | Direct Installer | Size |
 | --- | --- | --- | --- |
-| **macOS** | Apple Silicon (`aarch64`) | [`SnipMath_1.0.4_aarch64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.4/SnipMath_1.0.4_aarch64.dmg) | 17.9 MB |
-| **macOS** | Intel (`x86_64`) | [`SnipMath_1.0.4_x64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.4/SnipMath_1.0.4_x64.dmg) | 19.3 MB |
-| **Windows** | `x64` (NSIS) | [`SnipMath_1.0.4_x64-setup.exe`](https://github.com/escaperr94/snipmath/releases/download/v1.0.4/SnipMath_1.0.4_x64-setup.exe) | 10.5 MB |
-| **Windows** | `x64` (MSI) | [`SnipMath_1.0.4_x64_en-US.msi`](https://github.com/escaperr94/snipmath/releases/download/v1.0.4/SnipMath_1.0.4_x64_en-US.msi) | 23.2 MB |
-| **Linux** | `x86_64` (Portable) | [`SnipMath_1.0.4_amd64.AppImage`](https://github.com/escaperr94/snipmath/releases/download/v1.0.4/SnipMath_1.0.4_amd64.AppImage) | 92.8 MB |
-| **Linux** | Debian / Ubuntu | [`SnipMath_1.0.4_amd64.deb`](https://github.com/escaperr94/snipmath/releases/download/v1.0.4/SnipMath_1.0.4_amd64.deb) | 19.9 MB |
-| **Linux** | Fedora / RHEL | [`SnipMath-1.0.4-1.x86_64.rpm`](https://github.com/escaperr94/snipmath/releases/download/v1.0.4/SnipMath-1.0.4-1.x86_64.rpm) | 19.9 MB |
+| **macOS** | Apple Silicon (`aarch64`) | [`SnipMath_1.0.5_aarch64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.5/SnipMath_1.0.5_aarch64.dmg) | 17.9 MB |
+| **macOS** | Intel (`x86_64`) | [`SnipMath_1.0.5_x64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.5/SnipMath_1.0.5_x64.dmg) | 19.3 MB |
+| **Windows** | `x64` (NSIS) | [`SnipMath_1.0.5_x64-setup.exe`](https://github.com/escaperr94/snipmath/releases/download/v1.0.5/SnipMath_1.0.5_x64-setup.exe) | 10.5 MB |
+| **Windows** | `x64` (MSI) | [`SnipMath_1.0.5_x64_en-US.msi`](https://github.com/escaperr94/snipmath/releases/download/v1.0.5/SnipMath_1.0.5_x64_en-US.msi) | 23.2 MB |
+| **Linux** | `x86_64` (Portable) | [`SnipMath_1.0.5_amd64.AppImage`](https://github.com/escaperr94/snipmath/releases/download/v1.0.5/SnipMath_1.0.5_amd64.AppImage) | 92.8 MB |
+| **Linux** | Debian / Ubuntu | [`SnipMath_1.0.5_amd64.deb`](https://github.com/escaperr94/snipmath/releases/download/v1.0.5/SnipMath_1.0.5_amd64.deb) | 19.9 MB |
+| **Linux** | Fedora / RHEL | [`SnipMath-1.0.5-1.x86_64.rpm`](https://github.com/escaperr94/snipmath/releases/download/v1.0.5/SnipMath-1.0.5-1.x86_64.rpm) | 19.9 MB |
 
 ---
 
@@ -59,8 +59,9 @@ Need extra models later? Click **Add Model** in Settings to plug in and swap cus
 
 ## Features
 
-* **Instant Local CAS & 2D Plot (`Cmd/Ctrl + E`)**: Evaluate integrals, derivatives, limits, determinants, symbolic simplifications, equation roots, and interactive 2D plots 100% offline inside the preview via CortexJS Compute Engine.
-* **Handwriting Scratchpad (`Cmd/Ctrl + D`)**: Sketch unfamiliar symbols, fractions, or integrals on a dot-grid canvas with mouse, trackpad, or stylus and send directly to **PP-FormulaNet-S** (`Enter`) to convert into clean LaTeX.
+* **Math Companion CAS & 2D Plot (`Cmd/Ctrl + E`)**: Non-blocking offline workspace companion (`Simplify`, `Expand`, `Factor`, `Eval`, `Solve`, `d/dx`, and interactive `Plot`) with one-click `Replace`, `Append =`, or `Copy` for step-by-step math.
+* **Detexify-Style Symbol Picker & Formula Pad (`Cmd/Ctrl + D`)**: Switch between **Symbol (Detexify)** mode (instant Top-8 ranked LaTeX candidates plus keyword filter) and **Formula OCR** mode (sketch full equations with mouse, trackpad, or stylus into **PP-FormulaNet-S**).
+* **Universal Dark & Colored Background Preprocessing**: Automatically normalizes white, dark-mode, chalkboard, sepia, and colored background snips plus handwriting contrast into crisp ink before ONNX inference.
 * **Bare LaTeX First**: Strips `$` and `$$` delimiters automatically so you control wrapping with one-click bottom pills (`Bare`, `$…$`, `$$…$$`, `align*`, `Typst`, and `SVG`).
 * **Floating HUD & Audio Chime**: Works uniformly across **macOS, Windows, and Linux**. Even when the main window stays hidden (`silent snip-to-copy`), a top-center `#000` floating HUD pill and soft harmonic chime confirm every scan.
 * **Compact Floating Scratchpad**: Always-on-top draggable window with live KaTeX preview, zoom controls, inline editor, Re-scan button, source thumbnail preview, and history stepping.

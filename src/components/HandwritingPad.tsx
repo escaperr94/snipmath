@@ -1,5 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Eraser, PenTool, Sparkles, Trash2, Undo2, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import katex from "katex";
+import {
+  Check,
+  Eraser,
+  PenTool,
+  Search,
+  Sparkles,
+  Trash2,
+  Undo2,
+  X,
+} from "lucide-react";
+import {
+  matchSymbolStrokes,
+  searchSymbols,
+  type SymbolSpec,
+} from "../lib/detexify";
 
 interface InkPoint {
   x: number;
@@ -14,6 +29,7 @@ interface InkStroke {
 interface HandwritingPadProps {
   busy: boolean;
   onRecognize: (dataUrl: string) => void;
+  onInsertLatex: (snippet: string) => void;
   onClose: () => void;
 }
 
@@ -50,21 +66,45 @@ function drawSmoothStroke(
   ctx.stroke();
 }
 
+function renderSymbolHtml(sym: SymbolSpec): string {
+  const displayTex = sym.latex === "\\sqrt{}" ? "\\sqrt{\\square}" : sym.latex;
+  try {
+    return katex.renderToString(displayTex, {
+      throwOnError: false,
+      displayMode: false,
+    });
+  } catch {
+    return sym.glyph;
+  }
+}
+
 export function HandwritingPad({
   busy,
   onRecognize,
+  onInsertLatex,
   onClose,
 }: HandwritingPadProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [padMode, setPadMode] = useState<"formula" | "symbol">("formula");
   const [strokes, setStrokes] = useState<InkStroke[]>([]);
   const strokesRef = useRef<InkStroke[]>([]);
   const activeStrokeRef = useRef<InkStroke | null>(null);
   const [tool, setTool] = useState<"pen" | "eraser">("pen");
+  const [symQuery, setSymQuery] = useState("");
+  const [pickedSymbol, setPickedSymbol] = useState<string | null>(null);
 
   useEffect(() => {
     strokesRef.current = strokes;
   }, [strokes]);
+
+  const symbolCandidates = useMemo(() => {
+    if (padMode !== "symbol") return [];
+    if (symQuery.trim()) {
+      return searchSymbols(symQuery, 12);
+    }
+    return matchSymbolStrokes(strokes, 8);
+  }, [padMode, strokes, symQuery]);
 
   const redraw = useCallback((list: InkStroke[], draft: InkStroke | null) => {
     const canvas = canvasRef.current;
@@ -105,7 +145,7 @@ export function HandwritingPad({
 
   useEffect(() => {
     redraw(strokes, activeStrokeRef.current);
-  }, [strokes, redraw]);
+  }, [strokes, padMode, redraw]);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -167,19 +207,27 @@ export function HandwritingPad({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      const activeTag = (document.activeElement as HTMLElement)?.tagName;
+      if (activeTag === "INPUT") return;
+
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
         setStrokes((prev) => prev.slice(0, -1));
         return;
       }
-      if (e.key === "Enter" && !e.shiftKey && strokesRef.current.length > 0) {
+      if (
+        padMode === "formula" &&
+        e.key === "Enter" &&
+        !e.shiftKey &&
+        strokesRef.current.length > 0
+      ) {
         e.preventDefault();
         handleRecognize();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleRecognize]);
+  }, [handleRecognize, padMode]);
 
   const eraseAt = (x: number, y: number) => {
     const radiusSq = 14 * 14;
@@ -201,27 +249,52 @@ export function HandwritingPad({
     };
   };
 
+  const handlePickSymbol = (sym: SymbolSpec) => {
+    onInsertLatex(sym.latex);
+    setPickedSymbol(sym.latex);
+    window.setTimeout(() => {
+      setPickedSymbol((cur) => (cur === sym.latex ? null : cur));
+    }, 900);
+  };
+
   return (
     <div className="handwriting-pad">
       <div className="handwriting-toolbar">
         <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
           <button
             type="button"
+            className={`preset-chip ${padMode === "formula" ? "active" : ""}`}
+            onClick={() => setPadMode("formula")}
+            title="Draw full formula and run PP-FormulaNet-S OCR"
+          >
+            Formula OCR
+          </button>
+          <button
+            type="button"
+            className={`preset-chip ${padMode === "symbol" ? "active" : ""}`}
+            onClick={() => setPadMode("symbol")}
+            title="Detexify-style multi-candidate LaTeX symbol lookup"
+          >
+            Symbol (Detexify)
+          </button>
+          <span style={{ width: 1, height: 14, background: "var(--hairline)", margin: "0 2px" }} />
+          <button
+            type="button"
             className={`wash-pill ${tool === "pen" ? "active" : ""}`}
-            style={{ height: 24, padding: "0 9px", fontSize: 11 }}
+            style={{ height: 24, padding: "0 8px", fontSize: 11 }}
             onClick={() => setTool("pen")}
+            title="Pen"
           >
             <PenTool size={11} />
-            <span>Pen</span>
           </button>
           <button
             type="button"
             className={`wash-pill ${tool === "eraser" ? "active" : ""}`}
-            style={{ height: 24, padding: "0 9px", fontSize: 11 }}
+            style={{ height: 24, padding: "0 8px", fontSize: 11 }}
             onClick={() => setTool("eraser")}
+            title="Stroke eraser"
           >
             <Eraser size={11} />
-            <span>Erase</span>
           </button>
           <button
             type="button"
@@ -255,62 +328,110 @@ export function HandwritingPad({
             <X size={11} />
             <span>Close</span>
           </button>
-          <button
-            type="button"
-            className="snip-pill"
-            style={{ height: 24, padding: "0 11px", fontSize: 11 }}
-            disabled={strokes.length === 0 || busy}
-            onClick={handleRecognize}
-          >
-            <Sparkles size={11} />
-            <span>{busy ? "Scanning…" : "Recognize"}</span>
-          </button>
+          {padMode === "formula" && (
+            <button
+              type="button"
+              className="snip-pill"
+              style={{ height: 24, padding: "0 11px", fontSize: 11 }}
+              disabled={strokes.length === 0 || busy}
+              onClick={handleRecognize}
+            >
+              <Sparkles size={11} />
+              <span>{busy ? "Scanning…" : "Recognize"}</span>
+            </button>
+          )}
         </div>
       </div>
 
-      <div ref={wrapRef} className="handwriting-canvas-wrap">
-        {strokes.length === 0 && (
-          <div className="handwriting-placeholder">
-            Draw any symbol, fraction, integral, or matrix · Press Enter to scan
-          </div>
+      <div className={padMode === "symbol" ? "detexify-split" : "handwriting-body"}>
+        <div ref={wrapRef} className="handwriting-canvas-wrap">
+          {strokes.length === 0 && (
+            <div className="handwriting-placeholder">
+              {padMode === "symbol"
+                ? "Sketch a single symbol (e.g. ∫, ∇, α, ⊆) to rank LaTeX matches"
+                : "Draw any formula, fraction, or integral · Press Enter to scan"}
+            </div>
+          )}
+          <canvas
+            ref={canvasRef}
+            className="handwriting-canvas"
+            onPointerDown={(e) => {
+              if (e.button !== 0 && e.pointerType === "mouse") return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              const pt = toLocalPoint(e);
+              if (tool === "eraser") {
+                eraseAt(pt.x, pt.y);
+                return;
+              }
+              const nextStroke: InkStroke = { points: [pt] };
+              activeStrokeRef.current = nextStroke;
+              redraw(strokesRef.current, nextStroke);
+            }}
+            onPointerMove={(e) => {
+              const pt = toLocalPoint(e);
+              if (tool === "eraser") {
+                if (e.buttons > 0) eraseAt(pt.x, pt.y);
+                return;
+              }
+              const draft = activeStrokeRef.current;
+              if (!draft) return;
+              draft.points.push(pt);
+              redraw(strokesRef.current, draft);
+            }}
+            onPointerUp={() => {
+              const draft = activeStrokeRef.current;
+              if (!draft) return;
+              activeStrokeRef.current = null;
+              setStrokes((prev) => [...prev, draft]);
+            }}
+            onPointerCancel={() => {
+              activeStrokeRef.current = null;
+              redraw(strokesRef.current, null);
+            }}
+          />
+        </div>
+
+        {padMode === "symbol" && (
+          <aside className="detexify-sidebar">
+            <div className="detexify-search-row">
+              <Search size={11} />
+              <input
+                type="text"
+                className="detexify-search"
+                placeholder="Filter symbols…"
+                value={symQuery}
+                onChange={(e) => setSymQuery(e.target.value)}
+              />
+            </div>
+
+            <div className="detexify-list">
+              {symbolCandidates.map((sym) => {
+                const isPicked = pickedSymbol === sym.latex;
+                return (
+                  <button
+                    key={sym.latex}
+                    type="button"
+                    className={`detexify-card ${isPicked ? "picked" : ""}`}
+                    onClick={() => handlePickSymbol(sym)}
+                    title={`Insert & copy ${sym.latex}`}
+                  >
+                    <span
+                      className="detexify-glyph"
+                      dangerouslySetInnerHTML={{ __html: renderSymbolHtml(sym) }}
+                    />
+                    <span className="detexify-cmd">
+                      {isPicked ? <Check size={10} /> : null}
+                      <span>{sym.latex}</span>
+                    </span>
+                  </button>
+                );
+              })}
+              {symbolCandidates.length === 0 && (
+                <div className="detexify-empty">No matching symbol</div>
+              )}
+            </div>
+          </aside>
         )}
-        <canvas
-          ref={canvasRef}
-          className="handwriting-canvas"
-          onPointerDown={(e) => {
-            if (e.button !== 0 && e.pointerType === "mouse") return;
-            e.currentTarget.setPointerCapture(e.pointerId);
-            const pt = toLocalPoint(e);
-            if (tool === "eraser") {
-              eraseAt(pt.x, pt.y);
-              return;
-            }
-            const nextStroke: InkStroke = { points: [pt] };
-            activeStrokeRef.current = nextStroke;
-            redraw(strokesRef.current, nextStroke);
-          }}
-          onPointerMove={(e) => {
-            const pt = toLocalPoint(e);
-            if (tool === "eraser") {
-              if (e.buttons > 0) eraseAt(pt.x, pt.y);
-              return;
-            }
-            const draft = activeStrokeRef.current;
-            if (!draft) return;
-            draft.points.push(pt);
-            redraw(strokesRef.current, draft);
-          }}
-          onPointerUp={() => {
-            const draft = activeStrokeRef.current;
-            if (!draft) return;
-            activeStrokeRef.current = null;
-            setStrokes((prev) => [...prev, draft]);
-          }}
-          onPointerCancel={() => {
-            activeStrokeRef.current = null;
-            redraw(strokesRef.current, null);
-          }}
-        />
       </div>
     </div>
   );

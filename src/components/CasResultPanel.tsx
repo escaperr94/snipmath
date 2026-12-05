@@ -1,23 +1,39 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import katex from "katex";
 import {
   Check,
   Copy,
   LineChart,
   Plus,
+  Replace,
   RotateCcw,
   X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { samplePlotSegments, type CasEvaluation } from "../lib/cas";
+import {
+  runCasAction,
+  samplePlotSegments,
+  type CasAction,
+  type CasActionResult,
+} from "../lib/cas";
 
 interface CasResultPanelProps {
-  cas: CasEvaluation;
+  latex: string;
   onCopy: (tex: string) => void;
+  onReplace: (tex: string) => void;
   onAppendResult: (resultTex: string) => void;
   onClose: () => void;
 }
+
+const ACTIONS: { id: CasAction; label: string }[] = [
+  { id: "simplify", label: "Simplify" },
+  { id: "expand", label: "Expand" },
+  { id: "factor", label: "Factor" },
+  { id: "evaluate", label: "Eval" },
+  { id: "solve", label: "Solve" },
+  { id: "derivative", label: "d/dx" },
+];
 
 function renderTex(tex: string): string {
   try {
@@ -31,23 +47,42 @@ function renderTex(tex: string): string {
 }
 
 export function CasResultPanel({
-  cas,
+  latex,
   onCopy,
+  onReplace,
   onAppendResult,
   onClose,
 }: CasResultPanelProps) {
-  const [showPlot, setShowPlot] = useState(Boolean(cas.plotFn));
+  const [action, setAction] = useState<CasAction>("simplify");
+  const [debouncedLatex, setDebouncedLatex] = useState(latex);
+  const [showPlot, setShowPlot] = useState(false);
   const [halfRange, setHalfRange] = useState(6);
   const [hoverX, setHoverX] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const primaryResult =
-    cas.evaluatedLatex ?? cas.simplifiedLatex ?? cas.numericLatex ?? "";
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedLatex(latex);
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [latex]);
+
+  const cas: CasActionResult = useMemo(
+    () => runCasAction(debouncedLatex, action),
+    [debouncedLatex, action]
+  );
+
+  const primaryResult = cas.resultLatex ?? cas.numericLatex ?? "";
 
   const plotData = useMemo(() => {
-    if (!cas.plotFn || !showPlot) return null;
-    return samplePlotSegments(cas.plotFn, -halfRange, halfRange, 220);
-  }, [cas.plotFn, halfRange, showPlot]);
+    if (!cas.plotFn) return null;
+    const sampled = samplePlotSegments(cas.plotFn, -halfRange, halfRange, 200);
+    return sampled.segments.length > 0 ? sampled : null;
+  }, [cas.plotFn, halfRange]);
+
+  useEffect(() => {
+    setShowPlot(Boolean(plotData));
+  }, [Boolean(plotData), debouncedLatex]);
 
   const svgW = 420;
   const svgH = 148;
@@ -84,9 +119,33 @@ export function CasResultPanel({
 
   return (
     <section className="cas-panel">
+      <div className="cas-action-bar">
+        <div className="cas-actions">
+          <span className="cas-badge">CAS</span>
+          {ACTIONS.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              className={`preset-chip ${action === a.id ? "active" : ""}`}
+              onClick={() => setAction(a.id)}
+            >
+              {a.label}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          className="mini-icon-btn"
+          onClick={onClose}
+          aria-label="Close CAS companion"
+        >
+          <X size={11} />
+        </button>
+      </div>
+
       <div className="cas-head">
         <div className="cas-title-row">
-          <span className="cas-badge">CAS · Offline</span>
           {cas.error ? (
             <span className="cas-error">{cas.error}</span>
           ) : (
@@ -118,26 +177,36 @@ export function CasResultPanel({
                 type="button"
                 className="wash-pill"
                 style={{ height: 22, padding: "0 8px", fontSize: 10.5 }}
-                onClick={handleCopyPrimary}
-                title="Copy computed LaTeX result"
+                onClick={() => onReplace(primaryResult)}
+                title="Replace current expression with result"
               >
-                {copied ? <Check size={10} /> : <Copy size={10} />}
-                <span>{copied ? "Copied" : "Copy"}</span>
+                <Replace size={10} />
+                <span>Replace</span>
               </button>
               <button
                 type="button"
                 className="wash-pill"
                 style={{ height: 22, padding: "0 8px", fontSize: 10.5 }}
                 onClick={() => onAppendResult(primaryResult)}
-                title="Append = result to workspace"
+                title="Append = result to expression"
               >
                 <Plus size={10} />
                 <span>Append =</span>
               </button>
+              <button
+                type="button"
+                className="wash-pill"
+                style={{ height: 22, padding: "0 8px", fontSize: 10.5 }}
+                onClick={handleCopyPrimary}
+                title="Copy LaTeX result"
+              >
+                {copied ? <Check size={10} /> : <Copy size={10} />}
+                <span>{copied ? "Copied" : "Copy"}</span>
+              </button>
             </>
           )}
 
-          {cas.plotFn && (
+          {plotData && (
             <button
               type="button"
               className={`wash-pill ${showPlot ? "active" : ""}`}
@@ -149,15 +218,6 @@ export function CasResultPanel({
               <span>Plot</span>
             </button>
           )}
-
-          <button
-            type="button"
-            className="mini-icon-btn"
-            onClick={onClose}
-            aria-label="Close CAS panel"
-          >
-            <X size={11} />
-          </button>
         </div>
       </div>
 

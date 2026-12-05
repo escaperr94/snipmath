@@ -13,7 +13,6 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { evaluateLatex } from "../lib/cas";
 import { CasResultPanel } from "./CasResultPanel";
 import { HandwritingPad } from "./HandwritingPad";
 import {
@@ -102,10 +101,6 @@ export function MathWorkspace({
   const katexRef = useRef<HTMLDivElement>(null);
 
   const preview = useMemo(() => renderKatexPreview(latex, mode), [latex, mode]);
-  const casResult = useMemo(
-    () => (casOpen && latex.trim() ? evaluateLatex(latex) : null),
-    [casOpen, latex]
-  );
 
   const handleCopy = (format: CopyFormat) => {
     if (!latex.trim()) return;
@@ -175,6 +170,11 @@ export function MathWorkspace({
         <HandwritingPad
           busy={busy}
           onRecognize={onDropImageDataUrl}
+          onInsertLatex={(sym) => {
+            const next = latex.trim() ? `${latex.trim()} ${sym}` : sym;
+            onLatexChange(next);
+            onCopyRawLatex(sym);
+          }}
           onClose={onToggleDrawMode}
         />
       ) : !latex && !imageB64 ? (
@@ -310,10 +310,11 @@ export function MathWorkspace({
             )}
           </section>
 
-          {casOpen && casResult && (
+          {casOpen && latex.trim() && (
             <CasResultPanel
-              cas={casResult}
+              latex={latex}
               onCopy={onCopyRawLatex}
+              onReplace={(res) => onLatexChange(res)}
               onAppendResult={(res) => {
                 const base = latex.trim();
                 onLatexChange(base ? `${base} = ${res}` : res);

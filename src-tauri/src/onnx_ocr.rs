@@ -14,7 +14,7 @@ use std::sync::{LazyLock, Mutex, OnceLock};
 use std::time::Instant;
 
 const TARGET_SIZE: u32 = 384;
-const CROP_THRESHOLD: u8 = 200;
+const CROP_THRESHOLD: u8 = 220;
 const NORM_MEAN: f32 = 0.7931;
 const NORM_STD: f32 = 0.1738;
 const SOS_TOKEN_ID: i64 = 0;
@@ -184,12 +184,89 @@ struct OnnxFormulaEngine {
 
 static ONNX_ENGINE: OnceLock<Mutex<Option<OnnxFormulaEngine>>> = OnceLock::new();
 
+fn median_u8(values: &mut [u8]) -> u8 {
+    if values.is_empty() {
+        return 255;
+    }
+    values.sort_unstable();
+    values[values.len() / 2]
+}
+
+fn clean_formula_image(img: &RgbImage) -> RgbImage {
+    let (w, h) = img.dimensions();
+    if w == 0 || h == 0 {
+        return img.clone();
+    }
+
+    let mut rs = Vec::with_capacity(((w + h) * 2) as usize);
+    let mut gs = Vec::with_capacity(((w + h) * 2) as usize);
+    let mut bs = Vec::with_capacity(((w + h) * 2) as usize);
+
+    for x in 0..w {
+        for y in [0, h - 1] {
+            let p = img.get_pixel(x, y);
+            rs.push(p[0]);
+            gs.push(p[1]);
+            bs.push(p[2]);
+        }
+    }
+    if h > 2 {
+        for y in 1..(h - 1) {
+            for x in [0, w - 1] {
+                let p = img.get_pixel(x, y);
+                rs.push(p[0]);
+                gs.push(p[1]);
+                bs.push(p[2]);
+            }
+        }
+    }
+
+    let bg_r = median_u8(&mut rs) as f32;
+    let bg_g = median_u8(&mut gs) as f32;
+    let bg_b = median_u8(&mut bs) as f32;
+
+    let mut dists = Vec::with_capacity((w * h) as usize);
+    let mut max_dist = 0.0_f32;
+    for p in img.pixels() {
+        let dr = p[0] as f32 - bg_r;
+        let dg = p[1] as f32 - bg_g;
+        let db = p[2] as f32 - bg_b;
+        let dist = (dr * dr + dg * dg + db * db).sqrt();
+        if dist > max_dist {
+            max_dist = dist;
+        }
+        dists.push(dist);
+    }
+
+    if max_dist < 18.0 {
+        return img.clone();
+    }
+
+    let noise_floor = (max_dist * 0.14).clamp(8.0, 28.0);
+    let active_span = (max_dist - noise_floor).max(1.0);
+
+    let mut out = RgbImage::new(w, h);
+    for (idx, p) in out.pixels_mut().enumerate() {
+        let d = dists[idx];
+        let val = if d <= noise_floor {
+            255
+        } else {
+            let norm = ((d - noise_floor) / active_span).clamp(0.0, 1.0);
+            let ink = norm.powf(1.25);
+            ((1.0 - ink) * 255.0).round().clamp(0.0, 255.0) as u8
+        };
+        *p = image::Rgb([val, val, val]);
+    }
+    out
+}
+
 fn preprocess_formula_image(image_bytes: &[u8]) -> Result<Vec<f32>, String> {
     let img = image::load_from_memory(image_bytes)
         .map_err(|e| format!("Could not decode image: {e}"))?
         .to_rgb8();
 
-    let cropped = crop_margin(&img);
+    let cleaned = clean_formula_image(&img);
+    let cropped = crop_margin(&cleaned);
     let padded = resize_and_pad(&cropped, TARGET_SIZE, TARGET_SIZE);
 
     let len = (TARGET_SIZE * TARGET_SIZE) as usize;
@@ -239,7 +316,12 @@ fn crop_margin(img: &RgbImage) -> RgbImage {
         return img.clone();
     }
 
-    image::imageops::crop_imm(img, min_x, min_y, max_x - min_x + 1, max_y - min_y + 1).to_image()
+    let cw = max_x - min_x + 1;
+    let ch = max_y - min_y + 1;
+    let cropped = image::imageops::crop_imm(img, min_x, min_y, cw, ch).to_image();
+    let mut padded = RgbImage::from_pixel(cw + 12, ch + 12, image::Rgb([255, 255, 255]));
+    overlay(&mut padded, &cropped, 6, 6);
+    padded
 }
 
 fn resize_and_pad(img: &RgbImage, target_w: u32, target_h: u32) -> RgbImage {
@@ -398,5 +480,61 @@ pub fn unload_onnx_session() {
         if let Ok(mut guard) = lock.lock() {
             *guard = None;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dark_background_inverts_and_crops_formula() {
+        let mut dark = RgbImage::from_pixel(64, 40, image::Rgb([17, 17, 19]));
+        for y in 14..26 {
+            for x in 18..46 {
+                dark.put_pixel(x, y, image::Rgb([255, 255, 255]));
+            }
+        }
+
+        let cleaned = clean_formula_image(&dark);
+        assert_eq!(cleaned.get_pixel(0, 0), &image::Rgb([255, 255, 255]));
+        assert_eq!(cleaned.get_pixel(30, 20), &image::Rgb([0, 0, 0]));
+
+        let cropped = crop_margin(&cleaned);
+        assert_eq!(cropped.dimensions(), (40, 24));
+    }
+
+    #[test]
+    fn colored_chalkboard_becomes_black_on_white() {
+        let mut board = RgbImage::from_pixel(64, 40, image::Rgb([27, 67, 50]));
+        for y in 14..26 {
+            for x in 18..46 {
+                board.put_pixel(x, y, image::Rgb([255, 224, 102]));
+            }
+        }
+
+        let cleaned = clean_formula_image(&board);
+        assert_eq!(cleaned.get_pixel(0, 0), &image::Rgb([255, 255, 255]));
+        assert_eq!(cleaned.get_pixel(30, 20), &image::Rgb([0, 0, 0]));
+
+        let cropped = crop_margin(&cleaned);
+        assert_eq!(cropped.dimensions(), (40, 24));
+    }
+
+    #[test]
+    fn light_background_stays_clean_black_on_white() {
+        let mut light = RgbImage::from_pixel(64, 40, image::Rgb([255, 255, 255]));
+        for y in 14..26 {
+            for x in 18..46 {
+                light.put_pixel(x, y, image::Rgb([0, 0, 0]));
+            }
+        }
+
+        let cleaned = clean_formula_image(&light);
+        assert_eq!(cleaned.get_pixel(0, 0), &image::Rgb([255, 255, 255]));
+        assert_eq!(cleaned.get_pixel(30, 20), &image::Rgb([0, 0, 0]));
+
+        let cropped = crop_margin(&cleaned);
+        assert_eq!(cropped.dimensions(), (40, 24));
     }
 }

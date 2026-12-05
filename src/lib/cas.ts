@@ -1,10 +1,29 @@
 import {
   ComputeEngine,
   compile,
+  expandAll,
+  factor,
   isFunction,
   isSymbol,
   type Expression,
 } from "@cortex-js/compute-engine";
+
+export type CasAction =
+  | "simplify"
+  | "expand"
+  | "factor"
+  | "evaluate"
+  | "solve"
+  | "derivative";
+
+export interface CasActionResult {
+  cleanedLatex: string;
+  resultLatex: string | null;
+  numericLatex: string | null;
+  plotVariable: string | null;
+  plotFn: ((x: number) => number) | null;
+  error: string | null;
+}
 
 export interface CasEvaluation {
   cleanedLatex: string;
@@ -63,6 +82,7 @@ function formatCleanScalar(val: number): string | null {
 }
 
 function extractNumericValue(expr: Expression): number | null {
+  if (expr.freeVariables.length > 0) return null;
   try {
     const nExpr = expr.N();
     const rawVal = nExpr.value;
@@ -85,54 +105,89 @@ function buildPlotFn(
 ): ((x: number) => number) | null {
   try {
     const compiled = compile(targetExpr);
-    if (compiled && typeof compiled.run === "function") {
-      const testVal = compiled.run({ [variable]: 1 });
-      if (typeof testVal === "number") {
-        return (x: number) => {
-          try {
-            const v = compiled.run({ [variable]: x });
-            return typeof v === "number" && Number.isFinite(v) ? v : NaN;
-          } catch {
-            return NaN;
-          }
-        };
+    if (!compiled || typeof compiled.run !== "function") {
+      return null;
+    }
+    const probes = [-2, -0.5, 0.5, 1, 2];
+    const hasValidSample = probes.some((x) => {
+      try {
+        const v = compiled.run({ [variable]: x });
+        return typeof v === "number" && Number.isFinite(v);
+      } catch {
+        return false;
       }
-    }
-  } catch {
-    // Fall back to symbolic substitution
-  }
+    });
+    if (!hasValidSample) return null;
 
-  try {
-    const probeVal = extractNumericValue(targetExpr.subs({ [variable]: 1 }));
-    if (probeVal !== null) {
-      return (x: number) => {
-        try {
-          const val = extractNumericValue(targetExpr.subs({ [variable]: x }));
-          return val !== null && Number.isFinite(val) ? val : NaN;
-        } catch {
-          return NaN;
-        }
-      };
-    }
+    return (x: number) => {
+      try {
+        const v = compiled.run({ [variable]: x });
+        return typeof v === "number" && Number.isFinite(v) ? v : NaN;
+      } catch {
+        return NaN;
+      }
+    };
   } catch {
     return null;
   }
-
-  return null;
 }
 
-export function evaluateLatex(rawLatex: string): CasEvaluation {
+function resolvePlotTarget(
+  ce: ComputeEngine,
+  expr: Expression
+): { plotVariable: string | null; plotFn: ((x: number) => number) | null } {
+  if (isFunction(expr) && expr.operator === "Equal" && expr.op1 && expr.op2) {
+    const lhs = expr.op1;
+    const rhs = expr.op2;
+    const lhsVars = lhs.freeVariables;
+    const rhsVars = rhs.freeVariables;
+    if (
+      isSymbol(lhs) &&
+      (lhs.symbol === "y" || lhs.symbol === "f") &&
+      rhsVars.length === 1 &&
+      !rhsVars.includes("y")
+    ) {
+      const v = rhsVars[0];
+      return { plotVariable: v, plotFn: buildPlotFn(rhs, v) };
+    }
+    if (
+      isSymbol(rhs) &&
+      (rhs.symbol === "y" || rhs.symbol === "f") &&
+      lhsVars.length === 1 &&
+      !lhsVars.includes("y")
+    ) {
+      const v = lhsVars[0];
+      return { plotVariable: v, plotFn: buildPlotFn(lhs, v) };
+    }
+    if (expr.freeVariables.length === 1) {
+      const v = expr.freeVariables[0];
+      const diffExpr = ce.box(["Subtract", lhs, rhs]);
+      return { plotVariable: v, plotFn: buildPlotFn(diffExpr, v) };
+    }
+    return { plotVariable: null, plotFn: null };
+  }
+
+  if (expr.freeVariables.length === 1) {
+    const v = expr.freeVariables[0];
+    return { plotVariable: v, plotFn: buildPlotFn(expr, v) };
+  }
+
+  return { plotVariable: null, plotFn: null };
+}
+
+export function runCasAction(
+  rawLatex: string,
+  action: CasAction
+): CasActionResult {
   const cleanedLatex = cleanLatexForCas(rawLatex);
   if (!cleanedLatex) {
     return {
       cleanedLatex: "",
-      simplifiedLatex: null,
-      evaluatedLatex: null,
+      resultLatex: null,
       numericLatex: null,
-      solutionsLatex: null,
       plotVariable: null,
       plotFn: null,
-      error: "Nothing to evaluate yet.",
+      error: "Nothing to compute yet.",
     };
   }
 
@@ -142,127 +197,107 @@ export function evaluateLatex(rawLatex: string): CasEvaluation {
     if (!expr || !expr.isValid) {
       return {
         cleanedLatex,
-        simplifiedLatex: null,
-        evaluatedLatex: null,
+        resultLatex: null,
         numericLatex: null,
-        solutionsLatex: null,
         plotVariable: null,
         plotFn: null,
         error: "Could not parse expression with local CAS.",
       };
     }
 
-    let solutionsLatex: string[] | null = null;
-    let plotVariable: string | null = null;
-    let plotFn: ((x: number) => number) | null = null;
-
-    if (
+    const isEq =
+      isFunction(expr) && expr.operator === "Equal" && Boolean(expr.op1 && expr.op2);
+    const target =
+      isEq &&
       isFunction(expr) &&
-      expr.operator === "Equal" &&
       expr.op1 &&
-      expr.op2
-    ) {
-      const lhs = expr.op1;
-      const rhs = expr.op2;
-      const lhsVars = lhs.freeVariables;
-      const rhsVars = rhs.freeVariables;
+      expr.op2 &&
+      isSymbol(expr.op1) &&
+      (expr.op1.symbol === "y" || expr.op1.symbol === "f")
+        ? expr.op2
+        : expr;
 
-      if (
-        isSymbol(lhs) &&
-        (lhs.symbol === "y" || lhs.symbol === "f") &&
-        rhsVars.length === 1 &&
-        !rhsVars.includes("y")
-      ) {
-        const v = rhsVars[0];
-        plotVariable = v;
-        plotFn = buildPlotFn(rhs, v);
-      } else if (
-        isSymbol(rhs) &&
-        (rhs.symbol === "y" || rhs.symbol === "f") &&
-        lhsVars.length === 1 &&
-        !lhsVars.includes("y")
-      ) {
-        const v = lhsVars[0];
-        plotVariable = v;
-        plotFn = buildPlotFn(lhs, v);
-      } else if (expr.freeVariables.length === 1) {
-        const unknown = expr.freeVariables[0];
-        try {
-          const solved = expr.solve(unknown);
-          if (Array.isArray(solved) && solved.length > 0) {
-            const list = solved
-              .map((s) =>
-                s && typeof s === "object" && "latex" in s
-                  ? `${unknown} = ${String(s.latex)}`
-                  : null
-              )
-              .filter((item): item is string => item !== null);
-            if (list.length > 0) solutionsLatex = list;
-          }
-        } catch {
-          // Ignore unsolvable symbolic equations
-        }
-        const diffExpr = ce.box(["Subtract", lhs, rhs]);
-        plotVariable = unknown;
-        plotFn = buildPlotFn(diffExpr, unknown);
+    let resultExpr: Expression | null = null;
+    let solutionsStr: string | null = null;
+
+    switch (action) {
+      case "simplify": {
+        resultExpr = expr.simplify();
+        break;
       }
-
-      return {
-        cleanedLatex,
-        simplifiedLatex: null,
-        evaluatedLatex: solutionsLatex ? solutionsLatex.join(", \\quad ") : null,
-        numericLatex: null,
-        solutionsLatex,
-        plotVariable,
-        plotFn,
-        error:
-          solutionsLatex || plotFn
-            ? null
-            : "Equation parsed, but no single-variable solution or 2D plot was found.",
-      };
+      case "expand": {
+        resultExpr = expandAll(target);
+        break;
+      }
+      case "factor": {
+        resultExpr = factor(target);
+        break;
+      }
+      case "evaluate": {
+        resultExpr = expr.evaluate();
+        break;
+      }
+      case "solve": {
+        const eq = isEq ? expr : ce.box(["Equal", expr, 0]);
+        const vars = eq.freeVariables;
+        const unknown = vars.length === 1 ? vars[0] : vars[0] ?? "x";
+        const solved = eq.solve(unknown);
+        if (Array.isArray(solved) && solved.length > 0) {
+          const items = solved
+            .map((s) =>
+              s && typeof s === "object" && "latex" in s
+                ? `${unknown} = ${String(s.latex)}`
+                : null
+            )
+            .filter((item): item is string => item !== null);
+          if (items.length > 0) {
+            solutionsStr = items.join(", \\quad ");
+          }
+        }
+        if (!solutionsStr) {
+          return {
+            cleanedLatex,
+            resultLatex: null,
+            numericLatex: null,
+            ...resolvePlotTarget(ce, expr),
+            error: `No closed-form solution found for ${unknown}.`,
+          };
+        }
+        break;
+      }
+      case "derivative": {
+        const vars = target.freeVariables;
+        const v = vars.length >= 1 ? vars[0] : "x";
+        resultExpr = ce.box(["D", target, v]).evaluate().simplify();
+        break;
+      }
     }
 
-    const simplified = expr.simplify();
-    const evaluated = expr.evaluate();
-    const simplifiedLatex =
-      simplified.latex && simplified.latex !== expr.latex
-        ? simplified.latex
-        : null;
-    const evaluatedLatex = evaluated.latex || expr.latex;
-
-    const scalar =
-      evaluated.freeVariables.length === 0
-        ? extractNumericValue(evaluated)
-        : null;
+    const resultLatex =
+      solutionsStr ?? (resultExpr ? resultExpr.latex || expr.latex : null);
+    const scalar = resultExpr ? extractNumericValue(resultExpr) : null;
     const scalarStr = scalar !== null ? formatCleanScalar(scalar) : null;
     const numericLatex =
-      scalarStr && scalarStr !== evaluatedLatex && scalarStr !== simplifiedLatex
-        ? scalarStr
-        : null;
+      scalarStr && scalarStr !== resultLatex ? scalarStr : null;
 
-    if (evaluated.freeVariables.length === 1) {
-      const v = evaluated.freeVariables[0];
-      plotVariable = v;
-      plotFn = buildPlotFn(evaluated, v);
-    }
+    const plotInfo = resolvePlotTarget(
+      ce,
+      action === "derivative" && resultExpr ? resultExpr : expr
+    );
 
     return {
       cleanedLatex,
-      simplifiedLatex,
-      evaluatedLatex,
+      resultLatex,
       numericLatex,
-      solutionsLatex: null,
-      plotVariable,
-      plotFn,
+      plotVariable: plotInfo.plotVariable,
+      plotFn: plotInfo.plotFn,
       error: null,
     };
   } catch (err) {
     return {
       cleanedLatex,
-      simplifiedLatex: null,
-      evaluatedLatex: null,
+      resultLatex: null,
       numericLatex: null,
-      solutionsLatex: null,
       plotVariable: null,
       plotFn: null,
       error: err instanceof Error ? err.message : String(err),
@@ -270,11 +305,25 @@ export function evaluateLatex(rawLatex: string): CasEvaluation {
   }
 }
 
+export function evaluateLatex(rawLatex: string): CasEvaluation {
+  const res = runCasAction(rawLatex, "evaluate");
+  return {
+    cleanedLatex: res.cleanedLatex,
+    simplifiedLatex: res.resultLatex,
+    evaluatedLatex: res.resultLatex,
+    numericLatex: res.numericLatex,
+    solutionsLatex: null,
+    plotVariable: res.plotVariable,
+    plotFn: res.plotFn,
+    error: res.error,
+  };
+}
+
 export function samplePlotSegments(
   fn: (x: number) => number,
   xMin: number,
   xMax: number,
-  steps = 240
+  steps = 200
 ): SampledPlot {
   const raw: (PlotPoint | null)[] = [];
   const finiteYs: number[] = [];
