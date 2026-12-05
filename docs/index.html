@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SnipMath - Local Math OCR for every desktop</title>
-  <meta name="description" content="Snip any formula, proof, or table on macOS, Windows, and Linux and copy bare LaTeX, Typst, or SVG locally." />
+  <meta name="description" content="Drag a crosshair over any formula, proof, or table on macOS, Windows, or Linux to copy bare LaTeX, Typst, or SVG locally." />
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
   <style>
     :root {
       color-scheme: dark;
@@ -21,15 +21,16 @@
       --hairline-strong: rgba(255, 255, 255, 0.16);
       --ink-1: rgba(255, 255, 255, 0.92);
       --ink-2: rgba(255, 255, 255, 0.56);
-      --ink-3: rgba(255, 255, 255, 0.34);
+      --ink-3: rgba(255, 255, 255, 0.36);
       --accent: #2c46f5;
-      --accent-hover: #3851ff;
-      --accent-soft: #92a5ff;
+      --accent-hover: #3b53ff;
+      --accent-soft: #93a8ff;
       --offwhite: #eef0ff;
       --offwhite-ink: #0b0b0d;
       --green: #30d158;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
-      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      --serif: "Newsreader", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
       --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
     }
 
@@ -57,7 +58,7 @@
     }
 
     a { color: inherit; text-decoration: none; }
-    button { font-family: inherit; }
+    button, textarea { font-family: inherit; }
 
     :focus-visible {
       outline: 2px solid var(--accent-soft);
@@ -66,13 +67,13 @@
 
     .tabular { font-variant-numeric: tabular-nums; }
 
-    /* Quiet 48px Navigation */
+    /* 48px Quiet Navigation */
     .navbar {
       position: sticky;
       top: 0;
       z-index: 60;
       height: 48px;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.82);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--hairline);
@@ -165,9 +166,9 @@
       padding: 0 24px;
     }
 
-    /* Hero Composition */
+    /* Hero Section */
     .hero {
-      padding: 64px 0 0;
+      padding: 56px 0 0;
       text-align: center;
       display: flex;
       flex-direction: column;
@@ -176,11 +177,12 @@
 
     .hero h1 {
       margin: 0;
-      max-width: 680px;
-      font-size: clamp(36px, 5.4vw, 56px);
-      font-weight: 600;
-      line-height: 1.06;
-      letter-spacing: -0.035em;
+      max-width: 720px;
+      font-family: var(--serif);
+      font-size: clamp(40px, 6vw, 64px);
+      font-weight: 400;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
     }
 
     .hero h1 .accent-span {
@@ -189,10 +191,9 @@
 
     .hero-sub {
       margin: 16px auto 24px;
-      max-width: 520px;
+      max-width: 540px;
       font-size: 16px;
       color: var(--ink-2);
-      font-weight: 400;
     }
 
     .hero-actions {
@@ -245,13 +246,13 @@
     .hero-meta {
       font-size: 12px;
       color: var(--ink-3);
-      margin-bottom: 40px;
+      margin-bottom: 36px;
     }
 
-    /* Desktop Bezel Scene Rising From Hero */
-    .display-stage {
+    /* Interactive Desktop Display */
+    .display-bezel {
       width: 100%;
-      max-width: 1040px;
+      max-width: 1080px;
       border-radius: 20px;
       padding: 8px;
       background: #161619;
@@ -262,27 +263,30 @@
     .desktop-screen {
       position: relative;
       width: 100%;
-      min-height: 480px;
+      height: 516px;
       border-radius: 14px;
       overflow: hidden;
       background: #0c1ec9 url("hero-wallpaper.jpg") center / cover no-repeat;
       text-align: left;
+      user-select: none;
     }
 
     .desktop-menubar {
+      position: relative;
+      z-index: 30;
       height: 28px;
       padding: 0 16px;
-      background: rgba(0, 0, 0, 0.36);
+      background: rgba(0, 0, 0, 0.42);
       backdrop-filter: blur(12px);
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 12px;
       font-weight: 500;
-      color: rgba(255, 255, 255, 0.88);
+      color: rgba(255, 255, 255, 0.9);
     }
 
-    .desktop-menubar-meta {
+    .menubar-right {
       display: flex;
       align-items: center;
       gap: 16px;
@@ -291,14 +295,30 @@
       color: rgba(255, 255, 255, 0.72);
     }
 
-    /* Droppy Floating Top HUD Pill Inside Display */
+    .arm-snip-pill {
+      height: 20px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 10px;
+      cursor: pointer;
+      transition: background-color 0.16s var(--ease);
+    }
+
+    .arm-snip-pill:hover { background: rgba(255, 255, 255, 0.2); }
+    .arm-snip-pill.armed { background: var(--accent); border-color: transparent; }
+
+    /* Floating Droppy HUD Pill */
     .hud-pill {
       position: absolute;
       top: 36px;
       left: 50%;
       transform: translate(-50%, -64px);
       opacity: 0;
-      z-index: 20;
+      z-index: 45;
       pointer-events: none;
       display: inline-flex;
       align-items: center;
@@ -342,61 +362,57 @@
       color: var(--ink-2);
     }
 
-    /* Desktop Windows Grid Inside Display */
-    .desktop-workspace {
-      padding: 32px 24px 24px;
-      display: grid;
-      grid-template-columns: 1fr 420px;
-      gap: 24px;
-      align-items: start;
-    }
-
-    /* Research Paper Window on Desktop */
-    .paper-window {
+    /* Interactive Monograph Paper (Drag-to-Snip Target) */
+    .monograph-window {
+      position: absolute;
+      top: 48px;
+      left: 24px;
+      width: 500px;
       border-radius: 14px;
-      background: rgba(246, 247, 252, 0.96);
+      background: rgba(248, 248, 252, 0.97);
       color: #16171d;
-      padding: 20px;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.38);
+      padding: 20px 24px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.42);
+      cursor: crosshair;
+      z-index: 10;
     }
 
-    .paper-bar {
+    .monograph-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding-bottom: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-      font-size: 12px;
-      color: rgba(0, 0, 0, 0.56);
+      font-size: 11px;
+      font-family: var(--mono);
+      color: rgba(0, 0, 0, 0.52);
     }
 
-    .paper-heading {
-      font-size: 15px;
-      font-weight: 600;
+    .monograph-title {
       margin: 0 0 8px;
-      color: #111216;
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 500;
+      color: #101116;
     }
 
-    .paper-prose {
+    .monograph-body {
       margin: 0 0 12px;
-      font-size: 13px;
-      line-height: 1.5;
-      color: rgba(0, 0, 0, 0.68);
+      font-family: var(--serif);
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: rgba(0, 0, 0, 0.72);
     }
 
     .paper-eq {
       position: relative;
-      width: 100%;
-      margin: 8px 0;
-      padding: 12px 16px;
+      padding: 10px 12px;
+      margin: 6px 0;
       border-radius: 8px;
       border: 1px solid transparent;
-      background: transparent;
-      color: #111216;
       text-align: center;
-      cursor: crosshair;
-      display: block;
+      color: #101116;
       transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease);
     }
 
@@ -404,36 +420,51 @@
       background: rgba(44, 70, 245, 0.06);
     }
 
-    .paper-eq.captured {
-      border: 1.5px dashed #1c36eb;
+    .paper-eq.active-target {
       background: rgba(44, 70, 245, 0.08);
+      border-color: rgba(44, 70, 245, 0.45);
     }
 
-    .paper-dims {
+    .paper-eq .katex { font-size: 15px; }
+
+    /* Live Crosshair Selection Box */
+    .crop-rect {
+      position: absolute;
       display: none;
+      border: 1.5px solid #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    .crop-rect.active { display: block; }
+
+    .crop-dims {
       position: absolute;
       right: 0;
       bottom: -24px;
-      padding: 4px 8px;
+      padding: 2px 8px;
       border-radius: 6px;
-      background: #0c0c0e;
+      background: #000000;
       color: #ffffff;
       font-family: var(--mono);
       font-size: 10px;
-      z-index: 4;
+      white-space: nowrap;
     }
 
-    .paper-eq.captured .paper-dims {
-      display: inline-block;
-    }
-
-    /* Real SnipMath Window on Desktop */
+    /* Draggable SnipMath Window Inside Desktop */
     .snipmath-window {
+      position: absolute;
+      top: 64px;
+      right: 24px;
+      width: 440px;
       border-radius: 14px;
       background: #111114;
       border: 1px solid var(--hairline-strong);
-      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.58);
       overflow: hidden;
+      z-index: 25;
     }
 
     .sm-header {
@@ -443,7 +474,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      cursor: grab;
     }
+
+    .sm-header:active { cursor: grabbing; }
 
     .sm-dots {
       display: inline-flex;
@@ -454,16 +488,16 @@
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
     }
 
     .sm-model-tag {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      font-family: var(--mono);
       font-size: 11px;
       color: var(--ink-3);
-      font-family: var(--mono);
     }
 
     .status-dot {
@@ -486,15 +520,11 @@
       align-items: center;
       gap: 6px;
       cursor: pointer;
-      transition: opacity 0.16s var(--ease), transform 0.16s var(--ease);
     }
-
-    .sm-snip-btn:hover { opacity: 0.9; }
-    .sm-snip-btn:active { transform: scale(0.96); }
 
     .sm-stage {
       position: relative;
-      min-height: 136px;
+      min-height: 144px;
       padding: 20px;
       display: flex;
       align-items: center;
@@ -517,7 +547,7 @@
     }
 
     .sm-katex {
-      font-size: 18px;
+      font-size: 17px;
       color: var(--ink-1);
       max-width: 100%;
       overflow-x: auto;
@@ -532,6 +562,7 @@
       color: var(--ink-2);
       min-height: 64px;
       word-break: break-word;
+      user-select: text;
     }
 
     .sm-footer {
@@ -582,19 +613,123 @@
 
     .band-header h2 {
       margin: 0 0 8px;
-      font-size: clamp(28px, 3.6vw, 40px);
-      font-weight: 600;
-      line-height: 1.1;
-      letter-spacing: -0.03em;
+      font-family: var(--serif);
+      font-size: clamp(28px, 3.8vw, 40px);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
     }
 
     .band-header p {
       margin: 0;
-      max-width: 520px;
+      max-width: 540px;
       color: var(--ink-2);
     }
 
-    /* Section 2: Asymmetric Split for 3-Tier Models */
+    /* Section 2: Live LaTeX-to-Typst & SVG Workbench */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .workbench-panel {
+      border-radius: 14px;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .workbench-top {
+      height: 44px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .workbench-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+
+    .preset-tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12px;
+      cursor: pointer;
+      transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
+    }
+
+    .tab-btn:hover { background: var(--surface-2); color: var(--ink-1); }
+    .tab-btn.active { background: var(--surface-3); color: var(--ink-1); }
+
+    .sandbox-preview {
+      min-height: 120px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--hairline);
+      overflow-x: auto;
+    }
+
+    .sandbox-textarea {
+      width: 100%;
+      min-height: 108px;
+      flex: 1;
+      resize: none;
+      border: none;
+      outline: none;
+      padding: 16px;
+      background: transparent;
+      color: var(--ink-1);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .sandbox-output {
+      flex: 1;
+      margin: 0;
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--ink-1);
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+      background: #08080a;
+    }
+
+    .workbench-footer {
+      height: 44px;
+      padding: 0 16px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    /* Section 3: Autonomous Models + Real Metric Comparison Bars */
     .split-grid {
       display: grid;
       grid-template-columns: 5fr 7fr;
@@ -641,82 +776,83 @@
       color: var(--ink-2);
     }
 
-    .table-panel {
+    .bars-panel {
       border-radius: 14px;
+      padding: 24px;
       background: var(--surface-1);
       border: 1px solid var(--hairline);
-      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
 
-    .model-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    .model-table th {
-      padding: 12px 16px;
-      text-align: left;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--ink-3);
+    .model-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 16px;
       border-bottom: 1px solid var(--hairline);
     }
 
-    .model-table td {
-      padding: 16px;
-      border-bottom: 1px solid var(--hairline);
-      vertical-align: top;
-      font-size: 13px;
+    .model-bar-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
     }
 
-    .model-table tr:last-child td { border-bottom: none; }
-
-    .model-table tr.matched {
-      background: var(--surface-2);
+    .model-bar-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    .model-name {
+    .model-bar-name {
+      font-size: 14px;
       font-weight: 500;
       color: var(--ink-1);
-      margin-bottom: 4px;
     }
 
-    .model-desc {
-      font-size: 12px;
-      color: var(--ink-2);
-    }
-
-    .mono-cell {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--ink-2);
-      white-space: nowrap;
-    }
-
-    .match-indicator {
-      display: inline-block;
+    .model-bar-pick {
       margin-left: 8px;
       font-family: var(--mono);
       font-size: 11px;
-      color: var(--green);
+      color: var(--accent-soft);
     }
 
-    /* Section 3: Varied 2-Row Asymmetric Feature Layout */
-    .asymmetric-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+    .model-bar-meta {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-2);
     }
 
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.24);
+      transition: width 0.36s var(--ease), background-color 0.2s var(--ease);
+    }
+
+    .model-bar-row.matched .bar-fill {
+      background: var(--accent);
+    }
+
+    .model-bar-desc {
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+
+    /* Section 4: Interactive Keycap Deck + Platform Summary */
     .row-7-5 {
       display: grid;
       grid-template-columns: 7fr 5fr;
-      gap: 16px;
-    }
-
-    .row-5-7 {
-      display: grid;
-      grid-template-columns: 5fr 7fr;
       gap: 16px;
     }
 
@@ -731,22 +867,6 @@
       gap: 20px;
     }
 
-    .panel-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .panel-icon {
-      width: 24px;
-      height: 24px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--ink-2);
-      flex-shrink: 0;
-    }
-
     .panel h3 {
       margin: 0;
       font-size: 16px;
@@ -755,20 +875,102 @@
 
     .panel p {
       margin: 8px 0 0;
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--ink-2);
     }
 
-    .hud-demo-bar {
+    .deck-status {
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: #08080a;
+      border: 1px solid var(--hairline);
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 16px;
+      font-size: 13px;
+    }
+
+    .deck-status-action {
+      color: var(--ink-1);
+      font-weight: 500;
+    }
+
+    .deck-status-note {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-2);
+    }
+
+    .kbd-deck {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .key-tile {
+      padding: 12px;
       border-radius: 8px;
-      background: #000000;
       border: 1px solid var(--hairline);
+      border-bottom: 3px solid rgba(255, 255, 255, 0.14);
+      background: var(--surface-2);
+      color: var(--ink-1);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.12s var(--ease), background-color 0.16s var(--ease), border-color 0.16s var(--ease);
+    }
+
+    .key-tile:hover { background: var(--surface-3); }
+    .key-tile:active,
+    .key-tile.pressed {
+      transform: translateY(2px);
+      border-bottom-width: 1px;
+      border-color: var(--accent-soft);
+    }
+
+    .key-tile-label {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    kbd.keycap {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: #0c0c0e;
+      border: 1px solid var(--hairline-strong);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.16);
+      color: var(--ink-1);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .backend-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .backend-row {
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .backend-row:last-child { border-bottom: none; }
+    .backend-row span:first-child { color: var(--ink-1); }
+    .backend-row span:last-child {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-2);
     }
 
     .btn-control {
@@ -786,85 +988,7 @@
 
     .btn-control:hover { background: var(--surface-3); }
 
-    .delimiter-compare {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 12px;
-      border-radius: 8px;
-      background: #070709;
-      border: 1px solid var(--hairline);
-      font-family: var(--mono);
-      font-size: 12px;
-    }
-
-    .delimiter-line {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      color: var(--ink-2);
-    }
-
-    .delimiter-line strong {
-      font-weight: 500;
-      color: var(--ink-1);
-    }
-
-    .kbd-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px 24px;
-    }
-
-    .kbd-row {
-      height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      color: var(--ink-2);
-      border-bottom: 1px solid var(--hairline);
-    }
-
-    .kbd-row:nth-last-child(-n+2) { border-bottom: none; }
-
-    kbd.keycap {
-      display: inline-flex;
-      align-items: center;
-      height: 24px;
-      padding: 0 8px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      border-bottom: 2px solid rgba(255, 255, 255, 0.14);
-      color: var(--ink-1);
-      font-family: var(--mono);
-      font-size: 11px;
-    }
-
-    .backend-list {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .backend-row {
-      height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      border-bottom: 1px solid var(--hairline);
-    }
-
-    .backend-row:last-child { border-bottom: none; }
-    .backend-row span:first-child { color: var(--ink-1); }
-    .backend-row span:last-child {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--ink-2);
-    }
-
-    /* Section 4: Direct Downloads */
+    /* Section 5: Direct Downloads */
     .dl-columns {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -933,7 +1057,7 @@
       gap: 8px;
       padding: 8px 12px;
       border-radius: 8px;
-      background: #070709;
+      background: #08080a;
       border: 1px solid var(--hairline);
       font-family: var(--mono);
       font-size: 11px;
@@ -957,18 +1081,26 @@
     footer a { transition: color 0.16s var(--ease); }
     footer a:hover { color: var(--ink-1); }
 
-    @media (max-width: 900px) {
-      .desktop-workspace,
+    @media (max-width: 960px) {
+      .desktop-screen {
+        height: auto;
+        padding-bottom: 24px;
+      }
+      .monograph-window,
+      .snipmath-window {
+        position: static;
+        width: auto;
+        margin: 16px;
+      }
+      .sandbox-grid,
       .split-grid,
       .row-7-5,
-      .row-5-7,
       .dl-columns,
-      .kbd-grid {
+      .kbd-deck {
         grid-template-columns: 1fr;
       }
       .nav-links { display: none; }
       .nav-inner { grid-template-columns: 1fr auto; }
-      .paper-window { display: none; }
     }
   </style>
 </head>
@@ -981,8 +1113,9 @@
       </a>
 
       <nav class="nav-links">
+        <a href="#playground">Playground</a>
         <a href="#models">Models</a>
-        <a href="#workflow">Workflow</a>
+        <a href="#workflow">Shortcuts</a>
         <a href="#download">Download</a>
         <a href="https://github.com/escaperr94/snipmath" target="_blank" rel="noreferrer">GitHub</a>
       </nav>
@@ -1003,25 +1136,24 @@
   <main class="container">
     <!-- Hero Scene -->
     <section class="hero">
-      <h1>Local Math OCR<br /><span class="accent-span">for every desktop</span></h1>
-      <p class="hero-sub">Snip any formula, proof, or table on macOS, Windows, and Linux and copy bare LaTeX, Typst, or SVG locally</p>
+      <h1>Snip any equation<br /><span class="accent-span">typeset locally in 280 ms</span></h1>
+      <p class="hero-sub">Drag a crosshair over any formula, proof, or table on macOS, Windows, or Linux to copy bare LaTeX, Typst, or SVG</p>
 
       <div class="hero-actions">
         <a id="hero-primary-cta" href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.0" class="btn-accent">Download for macOS</a>
         <a href="#download" class="btn-light">All platforms</a>
       </div>
 
-      <div class="hero-meta tabular">v1.0.0 · Free and open source · Zero cloud</div>
+      <div class="hero-meta tabular">v1.0.0 · Drag across the paper below to test capture · Press S to arm crosshair</div>
 
-      <!-- Desktop Display Rising From Bottom Edge -->
-      <div class="display-stage">
-        <div class="desktop-screen">
+      <!-- Interactive Desktop Display -->
+      <div class="display-bezel">
+        <div id="desktop-screen" class="desktop-screen">
           <div class="desktop-menubar">
-            <span>SnipMath Workspace</span>
-            <div class="desktop-menubar-meta">
-              <span>GLM-OCR Q8_0</span>
-              <span>Metal</span>
-              <span class="tabular">⌘⌥⇧E</span>
+            <span>SnipMath Desktop</span>
+            <div class="menubar-right">
+              <button id="arm-snip-btn" class="arm-snip-pill" type="button">Snip crosshair (S)</button>
+              <span class="tabular">GLM-OCR Q8_0</span>
             </div>
           </div>
 
@@ -1034,55 +1166,50 @@
             <span id="hud-ms" class="hud-ms tabular">284 ms</span>
           </div>
 
-          <div class="desktop-workspace">
-            <!-- Plausible Academic Paper with Live Clickable Crop Regions -->
-            <div class="paper-window">
-              <div class="paper-bar">
-                <span>gaussian-kernels.pdf</span>
-                <span class="tabular">Click any formula to snip</span>
-              </div>
-              <h2 class="paper-heading">Spectral analysis of Gaussian kernels</h2>
-              <p class="paper-prose">For any real parameter with positive real part, the normalized Fourier kernel satisfies the following identity across the real line.</p>
-              <button class="paper-eq captured" data-idx="0" type="button">
-                <span id="paper-eq-0"></span>
-                <span class="paper-dims tabular">312 × 94</span>
-              </button>
-              <button class="paper-eq" data-idx="1" type="button">
-                <span id="paper-eq-1"></span>
-                <span class="paper-dims tabular">284 × 76</span>
-              </button>
-              <button class="paper-eq" data-idx="2" type="button">
-                <span id="paper-eq-2"></span>
-                <span class="paper-dims tabular">260 × 72</span>
+          <!-- Left Window: Real Drag-to-Snip Academic Monograph -->
+          <div id="monograph-window" class="monograph-window">
+            <div class="monograph-bar">
+              <span>harmonic-analysis.pdf</span>
+              <span>Drag or click an equation</span>
+            </div>
+            <h2 class="monograph-title">Gaussian kernels and Fourier duality</h2>
+            <p class="monograph-body">For every parameter with positive real part, the normalized integral converges uniformly and obeys the Maxwell and spectral eigenvalue identities below.</p>
+            <div class="paper-eq active-target" data-idx="0" id="paper-eq-0"></div>
+            <div class="paper-eq" data-idx="1" id="paper-eq-1"></div>
+            <div class="paper-eq" data-idx="2" id="paper-eq-2"></div>
+            <div class="paper-eq" data-idx="3" id="paper-eq-3"></div>
+          </div>
+
+          <!-- Real Live Crosshair Selection Box -->
+          <div id="crop-rect" class="crop-rect">
+            <div id="crop-dims" class="crop-dims tabular">312 × 94</div>
+          </div>
+
+          <!-- Right Window: Draggable SnipMath Floating Scratchpad -->
+          <div id="snipmath-window" class="snipmath-window">
+            <div id="sm-drag-bar" class="sm-header" title="Drag window across desktop">
+              <div class="sm-dots"><span></span><span></span><span></span></div>
+              <span class="sm-model-tag"><span class="status-dot"></span><span>GLM-OCR Q8_0</span></span>
+              <button id="sm-snip-trigger" class="sm-snip-btn" type="button">
+                <span>Snip</span>
+                <span class="tabular">⌘⌥⇧E</span>
               </button>
             </div>
 
-            <!-- Interactive SnipMath Window -->
-            <div class="snipmath-window">
-              <div class="sm-header">
-                <div class="sm-dots"><span></span><span></span><span></span></div>
-                <span class="sm-model-tag"><span class="status-dot"></span><span>GLM-OCR Q8_0</span></span>
-                <button id="sm-snip-trigger" class="sm-snip-btn" type="button">
-                  <span>Snip</span>
-                  <span class="tabular">⌘⌥⇧E</span>
-                </button>
-              </div>
+            <div id="sm-stage" class="sm-stage" title="Click to copy Bare LaTeX">
+              <div id="sm-katex" class="sm-katex"></div>
+            </div>
 
-              <div id="sm-stage" class="sm-stage" title="Click to copy Bare LaTeX">
-                <div id="sm-katex" class="sm-katex"></div>
-              </div>
+            <div id="sm-code" class="sm-code"></div>
 
-              <div id="sm-code" class="sm-code"></div>
-
-              <div class="sm-footer">
-                <span id="sm-ms" class="sm-ms tabular">284 ms</span>
-                <div class="fmt-row" id="fmt-row">
-                  <button class="fmt-btn" data-fmt="bare" type="button">Bare</button>
-                  <button class="fmt-btn" data-fmt="inline" type="button">$…$</button>
-                  <button class="fmt-btn" data-fmt="block" type="button">$$…$$</button>
-                  <button class="fmt-btn" data-fmt="align" type="button">align*</button>
-                  <button class="fmt-btn" data-fmt="typst" type="button">Typst</button>
-                </div>
+            <div class="sm-footer">
+              <span id="sm-ms" class="sm-ms tabular">284 ms</span>
+              <div class="fmt-row" id="fmt-row">
+                <button class="fmt-btn" data-fmt="bare" type="button">Bare</button>
+                <button class="fmt-btn" data-fmt="inline" type="button">$…$</button>
+                <button class="fmt-btn" data-fmt="block" type="button">$$…$$</button>
+                <button class="fmt-btn" data-fmt="align" type="button">align*</button>
+                <button class="fmt-btn" data-fmt="typst" type="button">Typst</button>
               </div>
             </div>
           </div>
@@ -1090,11 +1217,54 @@
       </div>
     </section>
 
-    <!-- Section 2: Autonomous 3-Tier Models -->
+    <!-- Section 2: Live Editable LaTeX-to-Typst & SVG Workbench -->
+    <section class="band" id="playground">
+      <div class="band-header">
+        <h2>Bare LaTeX first, convert on paste</h2>
+        <p>Edit any LaTeX expression on the left to inspect live KaTeX rendering, delimiter wrapping, Typst syntax, and MathML SVG</p>
+      </div>
+
+      <div class="sandbox-grid">
+        <div class="workbench-panel">
+          <div class="workbench-top">
+            <span class="workbench-label">LaTeX input</span>
+            <div class="preset-tabs" id="preset-tabs">
+              <button class="tab-btn active" data-preset="0" type="button">Gaussian</button>
+              <button class="tab-btn" data-preset="1" type="button">Euler</button>
+              <button class="tab-btn" data-preset="2" type="button">Navier-Stokes</button>
+              <button class="tab-btn" data-preset="3" type="button">Eigenvalue</button>
+            </div>
+          </div>
+          <div id="sandbox-katex" class="sandbox-preview"></div>
+          <textarea id="sandbox-input" class="sandbox-textarea" spellcheck="false" aria-label="LaTeX editor"></textarea>
+        </div>
+
+        <div class="workbench-panel">
+          <div class="workbench-top">
+            <span class="workbench-label">Formatted output</span>
+            <div class="preset-tabs" id="out-tabs">
+              <button class="tab-btn active" data-out="typst" type="button">Typst</button>
+              <button class="tab-btn" data-out="bare" type="button">Bare</button>
+              <button class="tab-btn" data-out="inline" type="button">$…$</button>
+              <button class="tab-btn" data-out="block" type="button">$$…$$</button>
+              <button class="tab-btn" data-out="align" type="button">align*</button>
+              <button class="tab-btn" data-out="svg" type="button">SVG</button>
+            </div>
+          </div>
+          <pre id="sandbox-output" class="sandbox-output"></pre>
+          <div class="workbench-footer">
+            <span>Strips $ and $$ automatically</span>
+            <button id="sandbox-copy-btn" class="btn-control" type="button">Copy output</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Autonomous 3-Tier Models with Real Metric Bars -->
     <section class="band" id="models">
       <div class="band-header">
-        <h2>Picks the right model for your hardware</h2>
-        <p>First launch reads your OS, GPU, and RAM to recommend one of three local engines</p>
+        <h2>Picks the right engine for your machine</h2>
+        <p>First launch reads your OS, GPU, and RAM to recommend one of three local runtimes</p>
       </div>
 
       <div class="split-grid">
@@ -1110,7 +1280,7 @@
           <button class="hw-row" data-model="glm-ocr-q4" type="button">
             <div>
               <div class="hw-row-title">8 GB RAM laptop or iGPU</div>
-              <div class="hw-row-sub">Cuts memory footprint by 30% with full Markdown OCR</div>
+              <div class="hw-row-sub">30% smaller weight footprint with full Markdown support</div>
             </div>
             <kbd class="keycap">Q4_K_M</kbd>
           </button>
@@ -1118,143 +1288,117 @@
           <button class="hw-row" data-model="pp-formulanet-s" type="button">
             <div>
               <div class="hw-row-title">CPU-only workstation</div>
-              <div class="hw-row-sub">Runs natively inside ONNX Runtime in under 1 second</div>
+              <div class="hw-row-sub">Native ONNX Runtime inference under 1 second</div>
             </div>
             <kbd class="keycap">ONNX</kbd>
           </button>
         </div>
 
-        <div class="table-panel">
-          <table class="model-table">
-            <thead>
-              <tr>
-                <th>Model</th>
-                <th>Engine</th>
-                <th>Size</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="matched" data-row="glm-ocr-q8">
-                <td>
-                  <div class="model-name">GLM-OCR Q8_0 <span class="match-indicator">Recommended</span></div>
-                  <div class="model-desc">Top accuracy for multi-line proofs, tables, and mixed prose</div>
-                </td>
-                <td class="mono-cell">llama.cpp</td>
-                <td class="mono-cell tabular">1.35 GB</td>
-              </tr>
-              <tr data-row="glm-ocr-q4">
-                <td>
-                  <div class="model-name">GLM-OCR Q4_K_M</div>
-                  <div class="model-desc">Quantized footprint for 8 GB unified memory and iGPUs</div>
-                </td>
-                <td class="mono-cell">llama.cpp</td>
-                <td class="mono-cell tabular">0.95 GB</td>
-              </tr>
-              <tr data-row="pp-formulanet-s">
-                <td>
-                  <div class="model-name">PP-FormulaNet-S</div>
-                  <div class="model-desc">Dedicated CPU formula recognition without a background server</div>
-                </td>
-                <td class="mono-cell">ONNX</td>
-                <td class="mono-cell tabular">224 MB</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="bars-panel" id="bars-panel">
+          <div class="model-bar-row matched" data-row="glm-ocr-q8">
+            <div class="model-bar-head">
+              <div>
+                <span class="model-bar-name">GLM-OCR Q8_0</span>
+                <span class="model-bar-pick">Recommended</span>
+              </div>
+              <span class="model-bar-meta tabular">280 ms · 1.35 GB</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width: 92%"></div></div>
+            <div class="model-bar-desc">Highest accuracy across multi-line proofs, tables, and mixed prose on Metal, CUDA, and Vulkan</div>
+          </div>
+
+          <div class="model-bar-row" data-row="glm-ocr-q4">
+            <div class="model-bar-head">
+              <div>
+                <span class="model-bar-name">GLM-OCR Q4_K_M</span>
+              </div>
+              <span class="model-bar-meta tabular">340 ms · 0.95 GB</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width: 72%"></div></div>
+            <div class="model-bar-desc">4-bit quantized memory footprint built for 8 GB laptops and integrated graphics</div>
+          </div>
+
+          <div class="model-bar-row" data-row="pp-formulanet-s">
+            <div class="model-bar-head">
+              <div>
+                <span class="model-bar-name">PP-FormulaNet-S (ONNX)</span>
+              </div>
+              <span class="model-bar-meta tabular">680 ms CPU · 224 MB</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width: 32%"></div></div>
+            <div class="model-bar-desc">Dedicated CPU-only formula model embedded via ONNX Runtime with zero background server</div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Section 3: Asymmetric Workflow & Craft -->
+    <!-- Section 4: Interactive Keycap Deck + Platform Native Backends -->
     <section class="band" id="workflow">
       <div class="band-header">
-        <h2>Quiet chrome, instant feedback</h2>
-        <p>Built to stay out of the way while you read papers, take notes, or typeset equations</p>
+        <h2>Keyboard-driven, custom on every OS</h2>
+        <p>Click any keycap to test what each remappable shortcut triggers inside SnipMath</p>
       </div>
 
-      <div class="asymmetric-stack">
-        <div class="row-7-5">
-          <div class="panel">
-            <div>
-              <div class="panel-head">
-                <span class="panel-icon">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>
-                </span>
-                <h3>Floating HUD notification across every OS</h3>
-              </div>
-              <p>Even with silent snip-to-copy enabled, a top-center pill and soft harmonic chime confirm your clipboard copy on macOS, Windows, and Linux</p>
-            </div>
-            <div class="hud-demo-bar">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <circle cx="8" cy="8" r="7" fill="rgba(48, 209, 88, 0.16)" />
-                  <path d="M4.8 8.2L7 10.4L11.4 5.8" stroke="#30d158" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span style="font-size:12px;font-weight:500;">Copied</span>
-                <span class="mono-cell tabular">284 ms</span>
-              </div>
-              <button id="preview-hud-btn" class="btn-control" type="button">Trigger HUD and chime</button>
-            </div>
+      <div class="row-7-5">
+        <div class="panel">
+          <div>
+            <h3>Interactive shortcut deck</h3>
+            <p>All 3 global hotkeys and 6 scratchpad actions record directly in Settings</p>
           </div>
 
-          <div class="panel">
-            <div>
-              <div class="panel-head">
-                <span class="panel-icon">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h16" /></svg>
-                </span>
-                <h3>Bare LaTeX first</h3>
-              </div>
-              <p>Strips enclosing delimiters on scan so you pick exact wrapping only when pasting</p>
-            </div>
-            <div class="delimiter-compare">
-              <div class="delimiter-line"><span>Raw output</span><span>$$\frac{1}{n}$$</span></div>
-              <div class="delimiter-line"><span>Default copy</span><strong>\frac{1}{n}</strong></div>
-            </div>
+          <div class="deck-status">
+            <span id="deck-action" class="deck-status-action">Snip screen region</span>
+            <span id="deck-note" class="deck-status-note">Opens crosshair overlay anywhere</span>
+          </div>
+
+          <div class="kbd-deck" id="kbd-deck">
+            <button class="key-tile pressed" data-title="Snip screen region" data-note="Opens crosshair overlay anywhere" type="button">
+              <kbd class="keycap">⌘ ⌥ ⇧ E</kbd>
+              <span class="key-tile-label">Snip screen</span>
+            </button>
+            <button class="key-tile" data-title="Command palette" data-note="Search pinned and recent snips" type="button">
+              <kbd class="keycap">⌘ K</kbd>
+              <span class="key-tile-label">History palette</span>
+            </button>
+            <button class="key-tile" data-title="Copy and hide" data-note="Copies formatted LaTeX and dismisses" type="button">
+              <kbd class="keycap">⌘ ↩</kbd>
+              <span class="key-tile-label">Copy and hide</span>
+            </button>
+            <button class="key-tile" data-title="Float on top" data-note="Pins window above PDFs and editors" type="button">
+              <kbd class="keycap">⌘ P</kbd>
+              <span class="key-tile-label">Float on top</span>
+            </button>
+            <button class="key-tile" data-title="New scratchpad" data-note="Clears stage for next equation" type="button">
+              <kbd class="keycap">⌘ N</kbd>
+              <span class="key-tile-label">New note</span>
+            </button>
+            <button class="key-tile" data-title="Step history" data-note="Cycles older and newer captures" type="button">
+              <kbd class="keycap">⌘ [ ]</kbd>
+              <span class="key-tile-label">Step notes</span>
+            </button>
           </div>
         </div>
 
-        <div class="row-5-7">
-          <div class="panel">
-            <div>
-              <div class="panel-head">
-                <span class="panel-icon">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="9" y="9" width="6" height="6" /></svg>
-                </span>
-                <h3>Native GPU backends and idle unload</h3>
-              </div>
-              <p>Zero manual CUDA setup on Windows, automatic Metal on Mac, and Ollama endpoint fallback</p>
-            </div>
-            <div class="backend-list">
-              <div class="backend-row"><span>macOS Apple Silicon</span><span>Metal</span></div>
-              <div class="backend-row"><span>Windows NVIDIA / AMD</span><span>CUDA 12.4 / Vulkan</span></div>
-              <div class="backend-row"><span>Linux desktop</span><span>Vulkan / ONNX CPU</span></div>
-            </div>
+        <div class="panel">
+          <div>
+            <h3>Native acceleration and HUD</h3>
+            <p>Auto-configured backends plus cross-platform floating HUD and harmonic chime</p>
           </div>
 
-          <div class="panel">
-            <div>
-              <div class="panel-head">
-                <span class="panel-icon">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 15h10" /></svg>
-                </span>
-                <h3>Remappable shortcuts</h3>
-              </div>
-              <p>Record any global hotkey or scratchpad shortcut directly inside Settings</p>
-            </div>
-            <div class="kbd-grid">
-              <div class="kbd-row"><span>Snip screen</span><kbd class="keycap">⌘ ⌥ ⇧ E</kbd></div>
-              <div class="kbd-row"><span>Command palette</span><kbd class="keycap">⌘ K</kbd></div>
-              <div class="kbd-row"><span>Copy and hide</span><kbd class="keycap">⌘ ↩</kbd></div>
-              <div class="kbd-row"><span>Float on top</span><kbd class="keycap">⌘ P</kbd></div>
-              <div class="kbd-row"><span>New scratchpad</span><kbd class="keycap">⌘ N</kbd></div>
-              <div class="kbd-row"><span>Step history</span><kbd class="keycap">⌘ [  ]</kbd></div>
-            </div>
+          <div class="backend-list">
+            <div class="backend-row"><span>macOS Apple Silicon</span><span>Metal</span></div>
+            <div class="backend-row"><span>Windows NVIDIA</span><span>Bundled CUDA 12.4</span></div>
+            <div class="backend-row"><span>Windows AMD / Intel</span><span>Vulkan / ONNX</span></div>
+            <div class="backend-row"><span>Linux desktop</span><span>Vulkan / ONNX</span></div>
+            <div class="backend-row"><span>External API</span><span>Ollama / OpenAI</span></div>
           </div>
+
+          <button id="test-hud-btn" class="btn-control" type="button" style="align-self: flex-start;">Trigger floating HUD and chime</button>
         </div>
       </div>
     </section>
 
-    <!-- Section 4: Direct Downloads -->
+    <!-- Section 5: Direct Downloads -->
     <section class="band" id="download">
       <div class="band-header">
         <h2>Download SnipMath v1.0.0</h2>
@@ -1355,25 +1499,80 @@
     const FORMULAS = [
       {
         latex: "\\int_{-\\infty}^{\\infty} e^{-\\alpha x^2} \\, dx = \\sqrt{\\frac{\\pi}{\\alpha}}, \\quad \\operatorname{Re}(\\alpha) > 0",
-        typst: "integral_(-infinity)^(infinity) e^(-alpha x^2) dx = sqrt((pi)/(alpha)), wide upright(\"Re\")(alpha) > 0",
         ms: 284
       },
       {
-        latex: "\\nabla \\times \\mathbf{E} = -\\frac{\\partial \\mathbf{B}}{\\partial t}, \\quad \\nabla \\cdot \\mathbf{B} = 0",
-        typst: "nabla times bold(E) = -(diff bold(B))/(diff t), wide nabla dot.op bold(B) = 0",
+        latex: "e^{i\\pi} + 1 = 0, \\quad \\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^s}",
+        ms: 248
+      },
+      {
+        latex: "\\rho \\left( \\frac{\\partial \\mathbf{u}}{\\partial t} + \\mathbf{u} \\cdot \\nabla \\mathbf{u} \\right) = -\\nabla p + \\mu \\nabla^2 \\mathbf{u}",
         ms: 312
       },
       {
         latex: "\\det(A - \\lambda I) = \\prod_{i=1}^{n} (\\lambda_i - \\lambda) = 0",
-        typst: "det(A - lambda I) = product_(i=1)^(n) (lambda_i - lambda) = 0",
-        ms: 245
+        ms: 262
       }
     ];
 
     let currentIdx = 0;
+    let activeOutFmt = "typst";
     let soundOn = true;
     let audioCtx = null;
     let hudTimer = null;
+
+    function latexToTypst(latex) {
+      let out = latex.trim();
+      const fracRe = /\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}/g;
+      for (let i = 0; i < 6; i++) {
+        const next = out.replace(fracRe, "($1)/($2)");
+        if (next === out) break;
+        out = next;
+      }
+      out = out.replace(/\\sqrt\[([^\]]+)\]\{([^{}]+)\}/g, "root($1, $2)");
+      out = out.replace(/\\sqrt\{([^{}]+)\}/g, "sqrt($1)");
+      out = out.replace(/\\text\{([^{}]*)\}/g, '"$1"');
+      out = out.replace(/\\operatorname\{([^{}]*)\}/g, 'upright("$1")');
+      out = out.replace(/\\mathbf\{([^{}]*)\}/g, "bold($1)");
+      out = out.replace(/\\left\(/g, "(").replace(/\\right\)/g, ")");
+
+      const pairs = [
+        [/\\infty/g, "infinity"],
+        [/\\cdot/g, "dot.op"],
+        [/\\times/g, "times"],
+        [/\\partial/g, "diff"],
+        [/\\nabla/g, "nabla"],
+        [/\\sum\b/g, "sum"],
+        [/\\prod\b/g, "product"],
+        [/\\int\b/g, "integral"],
+        [/\\alpha/g, "alpha"],
+        [/\\lambda/g, "lambda"],
+        [/\\mu/g, "mu"],
+        [/\\pi/g, "pi"],
+        [/\\rho/g, "rho"],
+        [/\\zeta/g, "zeta"],
+        [/\\quad/g, "quad"],
+        [/\\,|\\:|\\;/g, " "]
+      ];
+      for (const [re, sub] of pairs) out = out.replace(re, sub);
+      out = out.replace(/_\{([^{}]+)\}/g, "_($1)").replace(/\^\{([^{}]+)\}/g, "^($1)");
+      return out.replace(/\s{2,}/g, " ").trim();
+    }
+
+    function formatTex(tex, fmt) {
+      const clean = tex.trim();
+      if (fmt === "inline") return `$${clean}$`;
+      if (fmt === "block") return `$$\n${clean}\n$$`;
+      if (fmt === "align") return `\\begin{align*}\n${clean}\n\\end{align*}`;
+      if (fmt === "typst") return latexToTypst(clean);
+      if (fmt === "svg") {
+        const previewEl = document.getElementById("sandbox-katex");
+        const mathNode = previewEl ? previewEl.querySelector("math") : null;
+        const body = mathNode ? mathNode.outerHTML : "";
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="380" height="72" viewBox="0 0 380 72">\n  <foreignObject x="12" y="10" width="356" height="52">\n    ${body || clean}\n  </foreignObject>\n</svg>`;
+      }
+      return clean;
+    }
 
     function getAudio() {
       if (!soundOn) return null;
@@ -1436,11 +1635,22 @@
       hudTimer = setTimeout(() => pill.classList.remove("visible"), 2000);
     }
 
-    function selectFormula(idx, triggerEffect) {
+    function animateCounter(el, targetMs) {
+      const start = performance.now();
+      const dur = 240;
+      function frame(now) {
+        const t = Math.min(1, (now - start) / dur);
+        el.textContent = `${Math.round(targetMs * t)} ms`;
+        if (t < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function captureFormula(idx, triggerEffect) {
       currentIdx = idx;
       const item = FORMULAS[idx];
       document.querySelectorAll(".paper-eq").forEach((el, i) => {
-        el.classList.toggle("captured", i === idx);
+        el.classList.toggle("active-target", i === idx);
       });
 
       const target = document.getElementById("sm-katex");
@@ -1450,96 +1660,245 @@
         target.textContent = item.latex;
       }
       document.getElementById("sm-code").textContent = item.latex;
-      document.getElementById("sm-ms").textContent = `${item.ms} ms`;
 
       if (triggerEffect) {
         const stage = document.getElementById("sm-stage");
         stage.classList.remove("flash");
         void stage.offsetWidth;
         stage.classList.add("flash");
+        animateCounter(document.getElementById("sm-ms"), item.ms);
         if (navigator.clipboard) navigator.clipboard.writeText(item.latex).catch(() => {});
         showHud("Copied to clipboard", item.ms, true);
+      } else {
+        document.getElementById("sm-ms").textContent = `${item.ms} ms`;
       }
     }
 
-    function initPaperFormulas() {
-      FORMULAS.forEach((f, i) => {
-        const el = document.getElementById(`paper-eq-${i}`);
-        if (el && window.katex) {
-          window.katex.render(f.latex, el, { displayMode: true, throwOnError: false });
-        } else if (el) {
-          el.textContent = f.latex;
+    /* Real Drag-to-Snip Crosshair Over Academic Paper */
+    (function setupDragToSnip() {
+      const desktop = document.getElementById("desktop-screen");
+      const paper = document.getElementById("monograph-window");
+      const cropRect = document.getElementById("crop-rect");
+      const cropDims = document.getElementById("crop-dims");
+      const armBtn = document.getElementById("arm-snip-btn");
+      let dragging = false;
+      let armed = false;
+      let startX = 0;
+      let startY = 0;
+
+      function setArmed(val) {
+        armed = val;
+        armBtn.classList.toggle("armed", val);
+        desktop.style.cursor = val ? "crosshair" : "default";
+      }
+
+      armBtn.addEventListener("click", () => {
+        setArmed(!armed);
+        if (armed) showHud("Drag across any equation", null, false);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+        if (e.key.toLowerCase() === "s" && !e.metaKey && !e.ctrlKey) {
+          setArmed(true);
+          showHud("Drag across any equation", null, false);
         }
+        if (e.key === "Escape" && armed) setArmed(false);
       });
+
+      desktop.addEventListener("mousedown", (e) => {
+        const insidePaper = e.target.closest("#monograph-window");
+        if (!insidePaper && !armed) return;
+        if (e.target.closest("#sm-drag-bar, #snipmath-window")) return;
+
+        const rect = desktop.getBoundingClientRect();
+        dragging = true;
+        startX = e.clientX - rect.left;
+        startY = e.clientY - rect.top;
+        cropRect.style.left = `${startX}px`;
+        cropRect.style.top = `${startY}px`;
+        cropRect.style.width = "0px";
+        cropRect.style.height = "0px";
+        cropRect.classList.add("active");
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!dragging) return;
+        const rect = desktop.getBoundingClientRect();
+        const curX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+        const curY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+        const left = Math.min(startX, curX);
+        const top = Math.min(startY, curY);
+        const w = Math.abs(curX - startX);
+        const h = Math.abs(curY - startY);
+        cropRect.style.left = `${left}px`;
+        cropRect.style.top = `${top}px`;
+        cropRect.style.width = `${w}px`;
+        cropRect.style.height = `${h}px`;
+        cropDims.textContent = `${Math.round(w * 2)} × ${Math.round(h * 2)}`;
+      });
+
+      window.addEventListener("mouseup", (e) => {
+        if (!dragging) return;
+        dragging = false;
+        setArmed(false);
+        const box = cropRect.getBoundingClientRect();
+        cropRect.classList.remove("active");
+
+        if (box.width < 12 && box.height < 12) {
+          const directEq = e.target.closest(".paper-eq");
+          if (directEq) captureFormula(Number(directEq.dataset.idx), true);
+          return;
+        }
+
+        // Find equation with greatest overlap against user's drag rectangle
+        let bestIdx = currentIdx;
+        let bestOverlap = -1;
+        document.querySelectorAll(".paper-eq").forEach((eq) => {
+          const r = eq.getBoundingClientRect();
+          const ox = Math.max(0, Math.min(box.right, r.right) - Math.max(box.left, r.left));
+          const oy = Math.max(0, Math.min(box.bottom, r.bottom) - Math.max(box.top, r.top));
+          const area = ox * oy;
+          if (area > bestOverlap) {
+            bestOverlap = area;
+            bestIdx = Number(eq.dataset.idx);
+          }
+        });
+
+        captureFormula(bestIdx, true);
+      });
+    })();
+
+    /* Draggable SnipMath Floating Window */
+    (function setupDraggableApp() {
+      const desktop = document.getElementById("desktop-screen");
+      const win = document.getElementById("snipmath-window");
+      const bar = document.getElementById("sm-drag-bar");
+      let moving = false;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      bar.addEventListener("mousedown", (e) => {
+        if (e.target.closest("button")) return;
+        const winRect = win.getBoundingClientRect();
+        const deskRect = desktop.getBoundingClientRect();
+        moving = true;
+        win.style.right = "auto";
+        win.style.left = `${winRect.left - deskRect.left}px`;
+        win.style.top = `${winRect.top - deskRect.top}px`;
+        offsetX = e.clientX - winRect.left;
+        offsetY = e.clientY - winRect.top;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!moving) return;
+        const deskRect = desktop.getBoundingClientRect();
+        const winRect = win.getBoundingClientRect();
+        const x = Math.max(12, Math.min(deskRect.width - winRect.width - 12, e.clientX - deskRect.left - offsetX));
+        const y = Math.max(36, Math.min(deskRect.height - winRect.height - 12, e.clientY - deskRect.top - offsetY));
+        win.style.left = `${x}px`;
+        win.style.top = `${y}px`;
+      });
+
+      window.addEventListener("mouseup", () => { moving = false; });
+    })();
+
+    /* Live Editable Sandbox Workbench */
+    function updateSandbox() {
+      const input = document.getElementById("sandbox-input").value;
+      const preview = document.getElementById("sandbox-katex");
+      if (window.katex) {
+        try {
+          window.katex.render(input || " ", preview, { displayMode: true, throwOnError: false });
+        } catch (_) {}
+      }
+      document.getElementById("sandbox-output").textContent = formatTex(input, activeOutFmt);
     }
 
-    function detectPlatform() {
-      const ua = navigator.userAgent || "";
-      const plat = navigator.platform || "";
-      if (/Win/i.test(plat) || /Windows/i.test(ua)) return "win";
-      if (/Linux/i.test(plat) || /Linux/i.test(ua)) return "linux";
-      return "mac";
-    }
+    document.getElementById("sandbox-input").addEventListener("input", updateSandbox);
 
-    const osCfg = OS_DOWNLOADS[detectPlatform()];
-    document.getElementById("hero-primary-cta").textContent = osCfg.label;
-    document.getElementById("hero-primary-cta").href = osCfg.url;
-    document.getElementById("nav-dl").href = osCfg.url;
-
-    document.querySelectorAll(".paper-eq").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectFormula(Number(btn.dataset.idx), true);
-      });
+    document.getElementById("preset-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      document.querySelectorAll("#preset-tabs .tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      document.getElementById("sandbox-input").value = FORMULAS[Number(btn.dataset.preset)].latex;
+      updateSandbox();
+      playTick();
     });
 
+    document.getElementById("out-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      activeOutFmt = btn.dataset.out;
+      document.querySelectorAll("#out-tabs .tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      updateSandbox();
+      playTick();
+    });
+
+    document.getElementById("sandbox-copy-btn").addEventListener("click", (e) => {
+      const txt = document.getElementById("sandbox-output").textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      e.target.textContent = "Copied";
+      playTick();
+      setTimeout(() => { e.target.textContent = "Copy output"; }, 1000);
+    });
+
+    /* Hero App Controls */
     document.getElementById("sm-snip-trigger").addEventListener("click", () => {
-      selectFormula((currentIdx + 1) % FORMULAS.length, true);
+      captureFormula((currentIdx + 1) % FORMULAS.length, true);
     });
 
     document.getElementById("sm-stage").addEventListener("click", () => {
-      const item = FORMULAS[currentIdx];
-      if (navigator.clipboard) navigator.clipboard.writeText(item.latex).catch(() => {});
-      showHud("Copied Bare LaTeX", item.ms, false);
+      const tex = FORMULAS[currentIdx].latex;
+      if (navigator.clipboard) navigator.clipboard.writeText(tex).catch(() => {});
+      showHud("Copied Bare LaTeX", FORMULAS[currentIdx].ms, false);
     });
 
     document.getElementById("fmt-row").addEventListener("click", (e) => {
       const btn = e.target.closest(".fmt-btn");
       if (!btn) return;
-      const item = FORMULAS[currentIdx];
-      const fmt = btn.dataset.fmt;
-      let text = item.latex;
-      if (fmt === "inline") text = `$${item.latex}$`;
-      if (fmt === "block") text = `$$\n${item.latex}\n$$`;
-      if (fmt === "align") text = `\\begin{align*}\n${item.latex}\n\\end{align*}`;
-      if (fmt === "typst") text = item.typst;
-      if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+      const formatted = formatTex(FORMULAS[currentIdx].latex, btn.dataset.fmt);
+      if (navigator.clipboard) navigator.clipboard.writeText(formatted).catch(() => {});
       btn.classList.add("copied");
       setTimeout(() => btn.classList.remove("copied"), 900);
       showHud("Copied formatted output", null, false);
     });
 
+    /* Hardware Advisor Bars */
     document.getElementById("hw-list").addEventListener("click", (e) => {
       const row = e.target.closest(".hw-row");
       if (!row) return;
       const modelId = row.dataset.model;
       document.querySelectorAll(".hw-row").forEach((r) => r.classList.toggle("active", r === row));
-      document.querySelectorAll("[data-row]").forEach((tr) => {
-        const match = tr.dataset.row === modelId;
-        tr.classList.toggle("matched", match);
-        const ind = tr.querySelector(".match-indicator");
-        if (ind) ind.remove();
+      document.querySelectorAll("[data-row]").forEach((panel) => {
+        const match = panel.dataset.row === modelId;
+        panel.classList.toggle("matched", match);
+        const existing = panel.querySelector(".model-bar-pick");
+        if (existing) existing.remove();
         if (match) {
           const span = document.createElement("span");
-          span.className = "match-indicator";
+          span.className = "model-bar-pick";
           span.textContent = "Recommended";
-          tr.querySelector(".model-name").appendChild(span);
+          panel.querySelector(".model-bar-name").parentNode.appendChild(span);
         }
       });
+      playTick();
     });
 
-    document.getElementById("preview-hud-btn").addEventListener("click", () => {
+    /* Interactive Keycap Deck */
+    document.getElementById("kbd-deck").addEventListener("click", (e) => {
+      const tile = e.target.closest(".key-tile");
+      if (!tile) return;
+      document.querySelectorAll(".key-tile").forEach((t) => t.classList.remove("pressed"));
+      tile.classList.add("pressed");
+      document.getElementById("deck-action").textContent = tile.dataset.title;
+      document.getElementById("deck-note").textContent = tile.dataset.note;
+      playTick();
+    });
+
+    document.getElementById("test-hud-btn").addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
-      setTimeout(() => showHud("Copied to clipboard", FORMULAS[currentIdx].ms, true), 240);
+      setTimeout(() => showHud("Copied to clipboard", FORMULAS[currentIdx].ms, true), 260);
     });
 
     document.getElementById("mute-btn").addEventListener("click", () => {
@@ -1554,8 +1913,33 @@
       setTimeout(() => { e.target.textContent = "Copy"; }, 1000);
     });
 
-    initPaperFormulas();
-    selectFormula(0, false);
+    /* Auto-detect OS CTA + Initialize Renderers */
+    (function init() {
+      const ua = navigator.userAgent || "";
+      const plat = navigator.platform || "";
+      const key = (/Win/i.test(plat) || /Windows/i.test(ua))
+        ? "win"
+        : (/Linux/i.test(plat) || /Linux/i.test(ua))
+          ? "linux"
+          : "mac";
+      const cfg = OS_DOWNLOADS[key];
+      document.getElementById("hero-primary-cta").textContent = cfg.label;
+      document.getElementById("hero-primary-cta").href = cfg.url;
+      document.getElementById("nav-dl").href = cfg.url;
+
+      FORMULAS.forEach((f, i) => {
+        const el = document.getElementById(`paper-eq-${i}`);
+        if (el && window.katex) {
+          window.katex.render(f.latex, el, { displayMode: true, throwOnError: false });
+        } else if (el) {
+          el.textContent = f.latex;
+        }
+      });
+
+      captureFormula(0, false);
+      document.getElementById("sandbox-input").value = FORMULAS[0].latex;
+      updateSandbox();
+    })();
   </script>
 </body>
 </html>
