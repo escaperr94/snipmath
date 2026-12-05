@@ -3,43 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnipMath. Local Math OCR for macOS, Windows & Linux.</title>
-  <meta name="description" content="Fast, local, cross-platform Math OCR desktop app converting screen snips to LaTeX, Markdown, Typst, and SVG. Powered by GLM-OCR and PP-FormulaNet-S ONNX." />
+  <title>SnipMath - Local Math OCR for every desktop</title>
+  <meta name="description" content="Snip any formula, proof, or table on macOS, Windows, and Linux and copy bare LaTeX, Typst, or SVG locally." />
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       color-scheme: dark;
       --bg: #000000;
-      --bg-elev: #0b0b0d;
-      --surface: rgba(255, 255, 255, 0.045);
-      --surface-hover: rgba(255, 255, 255, 0.085);
-      --surface-strong: rgba(255, 255, 255, 0.14);
-      --hairline: rgba(255, 255, 255, 0.085);
-      --ink-1: rgba(255, 255, 255, 0.94);
-      --ink-2: rgba(255, 255, 255, 0.58);
+      --surface-1: #0c0c0e;
+      --surface-2: #141417;
+      --surface-3: #1c1c20;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.16);
+      --ink-1: rgba(255, 255, 255, 0.92);
+      --ink-2: rgba(255, 255, 255, 0.56);
       --ink-3: rgba(255, 255, 255, 0.34);
-      --pill-bg: #f5f5f7;
-      --pill-ink: #0b0b0d;
+      --accent: #2c46f5;
+      --accent-hover: #3851ff;
+      --accent-soft: #92a5ff;
+      --offwhite: #eef0ff;
+      --offwhite-ink: #0b0b0d;
       --green: #30d158;
-      --amber: #ffd60a;
-      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
       --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
     }
 
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
       background: var(--bg);
       color: var(--ink-1);
       font-family: var(--sans);
-      -webkit-font-smoothing: antialiased;
+      font-size: 15px;
+      font-weight: 400;
       line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
@@ -52,110 +57,50 @@
     }
 
     a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
 
-    /* Live Droppy-style Floating Top HUD Pill */
-    .live-hud-pill {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translate(-50%, -90px) scale(0.92);
-      opacity: 0;
-      z-index: 120;
-      pointer-events: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      height: 44px;
-      padding: 0 16px 0 12px;
-      border-radius: 999px;
-      background: #000000;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
-      transition: transform 0.38s var(--spring), opacity 0.24s var(--spring);
+    :focus-visible {
+      outline: 2px solid var(--accent-soft);
+      outline-offset: 2px;
     }
 
-    .live-hud-pill.visible {
-      transform: translate(-50%, 0) scale(1);
-      opacity: 1;
-    }
+    .tabular { font-variant-numeric: tabular-nums; }
 
-    .live-hud-check {
-      stroke-dasharray: 18;
-      stroke-dashoffset: 18;
-    }
-
-    .live-hud-pill.visible .live-hud-check {
-      animation: drawCheck 0.35s var(--spring) 0.08s forwards;
-    }
-
-    @keyframes drawCheck {
-      to { stroke-dashoffset: 0; }
-    }
-
-    .live-hud-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.15;
-    }
-
-    .live-hud-top {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .live-hud-ms {
-      font-family: var(--mono);
-      font-size: 10px;
-      color: var(--ink-2);
-    }
-
-    .live-hud-detail {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      color: var(--ink-2);
-      max-width: 240px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Sticky Glass Navbar */
+    /* Quiet 48px Navigation */
     .navbar {
       position: sticky;
       top: 0;
       z-index: 60;
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
-      background: rgba(0, 0, 0, 0.72);
+      height: 48px;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--hairline);
     }
 
     .nav-inner {
-      max-width: 1080px;
+      max-width: 1120px;
+      height: 100%;
       margin: 0 auto;
-      height: 58px;
       padding: 0 24px;
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
       gap: 16px;
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      font-weight: 600;
-      font-size: 15px;
-      letter-spacing: -0.02em;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      justify-self: start;
     }
 
     .brand img {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 6px;
     }
 
@@ -167,293 +112,390 @@
       color: var(--ink-2);
     }
 
+    .nav-links a {
+      transition: color 0.16s var(--ease);
+    }
+
     .nav-links a:hover { color: var(--ink-1); }
 
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .btn-primary {
+    .nav-right {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      height: 38px;
-      padding: 0 18px;
-      border-radius: 999px;
+      gap: 12px;
+      justify-self: end;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
       border: none;
-      background: var(--pill-bg);
-      color: var(--pill-ink);
-      font-family: var(--sans);
-      font-size: 13.5px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      cursor: pointer;
-      transition: transform 0.2s var(--spring), opacity 0.15s ease;
-    }
-
-    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
-    .btn-primary:active { transform: scale(0.96); }
-
-    .btn-secondary {
+      background: transparent;
+      color: var(--ink-2);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      height: 38px;
-      padding: 0 16px;
-      border-radius: 999px;
-      border: 1px solid var(--hairline);
-      background: var(--surface);
-      color: var(--ink-1);
-      font-family: var(--sans);
-      font-size: 13px;
-      font-weight: 500;
       cursor: pointer;
-      transition: transform 0.2s var(--spring), background-color 0.15s ease;
+      transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
     }
 
-    .btn-secondary:hover { background: var(--surface-hover); }
-    .btn-secondary:active { transform: scale(0.96); }
+    .icon-btn:hover {
+      background: var(--surface-2);
+      color: var(--ink-1);
+    }
 
-    .btn-sm {
-      height: 30px;
-      padding: 0 13px;
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--offwhite);
+      color: var(--offwhite-ink);
       font-size: 12px;
+      font-weight: 500;
+      transition: opacity 0.16s var(--ease);
     }
+
+    .nav-cta:hover { opacity: 0.9; }
 
     .container {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    /* Hero Section */
+    /* Hero Composition */
     .hero {
-      padding: 72px 0 56px;
+      padding: 64px 0 0;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
 
-    .hero-icon {
-      width: 96px;
-      height: 96px;
-      border-radius: 22px;
-      margin-bottom: 24px;
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.75);
-    }
-
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-2);
-      margin-bottom: 18px;
-    }
-
-    .hero-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--green);
-    }
-
     .hero h1 {
       margin: 0;
-      max-width: 760px;
-      font-size: clamp(36px, 6vw, 64px);
-      font-weight: 700;
-      line-height: 1.04;
-      letter-spacing: -0.04em;
+      max-width: 680px;
+      font-size: clamp(36px, 5.4vw, 56px);
+      font-weight: 600;
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+    }
+
+    .hero h1 .accent-span {
+      color: var(--accent-soft);
     }
 
     .hero-sub {
-      margin: 18px auto 28px;
-      max-width: 560px;
-      font-size: 17px;
+      margin: 16px auto 24px;
+      max-width: 520px;
+      font-size: 16px;
       color: var(--ink-2);
-      letter-spacing: -0.01em;
+      font-weight: 400;
     }
 
-    .hero-cta-row {
+    .hero-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 12px;
     }
 
-    .os-switcher {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 48px;
-    }
-
-    .os-chip {
-      height: 26px;
-      padding: 0 11px;
-      border-radius: 999px;
-      border: none;
-      background: transparent;
-      color: var(--ink-3);
-      font-family: var(--mono);
-      font-size: 11px;
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .os-chip:hover { color: var(--ink-1); background: var(--surface); }
-    .os-chip.active { color: var(--ink-1); background: var(--surface-hover); }
-
-    /* Interactive App Playground Window */
-    .playground-wrap {
-      width: 100%;
-      max-width: 720px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .sample-tabs {
+    .btn-accent {
       display: inline-flex;
-      flex-wrap: wrap;
+      align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 4px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-    }
-
-    .sample-tab {
-      height: 28px;
-      padding: 0 12px;
+      height: 40px;
+      padding: 0 20px;
       border-radius: 999px;
       border: none;
-      background: transparent;
-      color: var(--ink-2);
-      font-family: var(--sans);
-      font-size: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 14px;
       font-weight: 500;
       cursor: pointer;
-      transition: background-color 0.18s ease, color 0.18s ease;
+      transition: background-color 0.16s var(--ease), transform 0.16s var(--ease);
     }
 
-    .sample-tab:hover { color: var(--ink-1); }
-    .sample-tab.active { background: var(--surface-strong); color: var(--ink-1); }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-accent:active { transform: scale(0.97); }
 
-    .app-window {
-      width: 100%;
-      max-width: 600px;
-      border-radius: 16px;
-      background: #111113;
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      overflow: hidden;
-      text-align: left;
-      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85);
-    }
-
-    .win-header {
+    .btn-light {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       height: 40px;
-      padding: 0 12px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: none;
+      background: var(--offwhite);
+      color: var(--offwhite-ink);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.16s var(--ease), transform 0.16s var(--ease);
+    }
+
+    .btn-light:hover { opacity: 0.92; }
+    .btn-light:active { transform: scale(0.97); }
+
+    .hero-meta {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-bottom: 40px;
+    }
+
+    /* Desktop Bezel Scene Rising From Hero */
+    .display-stage {
+      width: 100%;
+      max-width: 1040px;
+      border-radius: 20px;
+      padding: 8px;
+      background: #161619;
+      border: 1px solid var(--hairline-strong);
+      overflow: hidden;
+    }
+
+    .desktop-screen {
+      position: relative;
+      width: 100%;
+      min-height: 480px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0c1ec9 url("hero-wallpaper.jpg") center / cover no-repeat;
+      text-align: left;
+    }
+
+    .desktop-menubar {
+      height: 28px;
+      padding: 0 16px;
+      background: rgba(0, 0, 0, 0.36);
+      backdrop-filter: blur(12px);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
     }
 
-    .win-left {
+    .desktop-menubar-meta {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.72);
     }
 
-    .traffic-lights {
+    /* Droppy Floating Top HUD Pill Inside Display */
+    .hud-pill {
+      position: absolute;
+      top: 36px;
+      left: 50%;
+      transform: translate(-50%, -64px);
+      opacity: 0;
+      z-index: 20;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px 0 12px;
+      border-radius: 999px;
+      background: #000000;
+      border: 1px solid var(--hairline-strong);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      transition: transform 0.32s var(--ease), opacity 0.24s var(--ease);
+    }
+
+    .hud-pill.visible {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    .hud-check-path {
+      stroke-dasharray: 18;
+      stroke-dashoffset: 18;
+    }
+
+    .hud-pill.visible .hud-check-path {
+      animation: drawHudCheck 0.32s var(--ease) 0.08s forwards;
+    }
+
+    @keyframes drawHudCheck {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .hud-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-1);
+    }
+
+    .hud-ms {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-2);
+    }
+
+    /* Desktop Windows Grid Inside Display */
+    .desktop-workspace {
+      padding: 32px 24px 24px;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Research Paper Window on Desktop */
+    .paper-window {
+      border-radius: 14px;
+      background: rgba(246, 247, 252, 0.96);
+      color: #16171d;
+      padding: 20px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.38);
+    }
+
+    .paper-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.56);
+    }
+
+    .paper-heading {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 8px;
+      color: #111216;
+    }
+
+    .paper-prose {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(0, 0, 0, 0.68);
+    }
+
+    .paper-eq {
+      position: relative;
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #111216;
+      text-align: center;
+      cursor: crosshair;
+      display: block;
+      transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease);
+    }
+
+    .paper-eq:hover {
+      background: rgba(44, 70, 245, 0.06);
+    }
+
+    .paper-eq.captured {
+      border: 1.5px dashed #1c36eb;
+      background: rgba(44, 70, 245, 0.08);
+    }
+
+    .paper-dims {
+      display: none;
+      position: absolute;
+      right: 0;
+      bottom: -24px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #0c0c0e;
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 10px;
+      z-index: 4;
+    }
+
+    .paper-eq.captured .paper-dims {
+      display: inline-block;
+    }
+
+    /* Real SnipMath Window on Desktop */
+    .snipmath-window {
+      border-radius: 14px;
+      background: #111114;
+      border: 1px solid var(--hairline-strong);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .sm-header {
+      height: 40px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sm-dots {
       display: inline-flex;
       gap: 6px;
     }
 
-    .traffic-lights span {
+    .sm-dots span {
       width: 10px;
       height: 10px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.14);
     }
 
-    .win-model-label {
+    .sm-model-tag {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       font-size: 11px;
       color: var(--ink-3);
-      font-weight: 500;
-    }
-
-    .win-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .win-icon-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: none;
-      background: transparent;
-      color: var(--ink-2);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .win-icon-btn:hover { background: var(--surface-hover); color: var(--ink-1); }
-
-    .win-snip-btn {
-      height: 26px;
-      padding: 0 11px;
-      border-radius: 999px;
-      border: none;
-      background: var(--pill-bg);
-      color: var(--pill-ink);
-      font-family: var(--sans);
-      font-size: 11.5px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: transform 0.2s var(--spring);
-    }
-
-    .win-snip-btn:active { transform: scale(0.94); }
-    .win-snip-btn kbd {
       font-family: var(--mono);
-      font-size: 10px;
-      opacity: 0.55;
     }
 
-    .win-stage {
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .sm-snip-btn {
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: none;
+      background: var(--offwhite);
+      color: var(--offwhite-ink);
+      font-size: 11px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: opacity 0.16s var(--ease), transform 0.16s var(--ease);
+    }
+
+    .sm-snip-btn:hover { opacity: 0.9; }
+    .sm-snip-btn:active { transform: scale(0.96); }
+
+    .sm-stage {
       position: relative;
-      min-height: 170px;
-      padding: 26px 24px;
+      min-height: 136px;
+      padding: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -461,640 +503,823 @@
       cursor: pointer;
     }
 
-    .win-stage.flash::after {
+    .sm-stage.flash::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.09) 50%, transparent 80%);
-      animation: sweep 0.55s var(--spring) forwards;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.08) 50%, transparent 80%);
+      animation: stageSweep 0.45s var(--ease) forwards;
     }
 
-    @keyframes sweep {
+    @keyframes stageSweep {
       from { transform: translateX(-100%); }
       to { transform: translateX(100%); }
     }
 
-    .win-katex {
-      font-size: 20px;
+    .sm-katex {
+      font-size: 18px;
       color: var(--ink-1);
       max-width: 100%;
       overflow-x: auto;
     }
 
-    .win-editor {
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      padding: 12px 18px;
+    .sm-code {
+      padding: 12px 16px;
+      border-top: 1px solid var(--hairline);
       font-family: var(--mono);
-      font-size: 12px;
-      line-height: 1.6;
+      font-size: 11.5px;
+      line-height: 1.55;
       color: var(--ink-2);
-      white-space: pre-wrap;
+      min-height: 64px;
       word-break: break-word;
-      min-height: 76px;
     }
 
-    .win-footer {
-      height: 38px;
+    .sm-footer {
+      height: 40px;
       padding: 0 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid var(--hairline);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    .win-metric {
+    .sm-ms {
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 11px;
       color: var(--ink-3);
     }
 
-    .copy-pills {
+    .fmt-row {
       display: flex;
-      flex-wrap: wrap;
       gap: 4px;
     }
 
-    .copy-pill {
+    .fmt-btn {
       height: 24px;
-      padding: 0 9px;
-      border-radius: 999px;
+      padding: 0 8px;
+      border-radius: 6px;
       border: none;
-      background: var(--surface);
-      color: var(--ink-1);
+      background: var(--surface-2);
+      color: var(--ink-2);
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 11px;
       cursor: pointer;
-      transition: background-color 0.14s ease, color 0.14s ease, transform 0.15s var(--spring);
+      transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
     }
 
-    .copy-pill:hover { background: var(--surface-hover); }
-    .copy-pill:active { transform: scale(0.93); }
-    .copy-pill.copied { background: var(--green); color: #041d0b; }
+    .fmt-btn:hover { background: var(--surface-3); color: var(--ink-1); }
+    .fmt-btn.copied { background: var(--green); color: #041d0b; }
 
-    /* Section Layout */
-    section.block {
-      padding: 80px 0 20px;
+    /* Sections */
+    section.band {
+      padding: 96px 0 0;
     }
 
-    .section-head {
-      max-width: 640px;
-      margin: 0 auto 38px;
-      text-align: center;
+    .band-header {
+      margin-bottom: 32px;
     }
 
-    .section-head h2 {
-      margin: 0 0 10px;
-      font-size: clamp(26px, 4vw, 40px);
-      font-weight: 700;
-      letter-spacing: -0.03em;
+    .band-header h2 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 3.6vw, 40px);
+      font-weight: 600;
       line-height: 1.1;
+      letter-spacing: -0.03em;
     }
 
-    .section-head p {
+    .band-header p {
       margin: 0;
-      font-size: 15.5px;
+      max-width: 520px;
       color: var(--ink-2);
     }
 
-    /* Autonomous 3-Tier Model Section */
-    .hw-pills {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 24px;
-    }
-
-    .hw-pill {
-      height: 32px;
-      padding: 0 14px;
-      border-radius: 999px;
-      border: 1px solid var(--hairline);
-      background: var(--surface);
-      color: var(--ink-2);
-      font-size: 12.5px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
-    }
-
-    .hw-pill:hover { color: var(--ink-1); background: var(--surface-hover); }
-    .hw-pill.active {
-      background: var(--pill-bg);
-      color: var(--pill-ink);
-      border-color: transparent;
-    }
-
-    .models-grid {
+    /* Section 2: Asymmetric Split for 3-Tier Models */
+    .split-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      grid-template-columns: 5fr 7fr;
+      gap: 24px;
+      align-items: start;
     }
 
-    .model-card {
-      padding: 22px;
-      border-radius: 16px;
-      background: var(--bg-elev);
+    .hw-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hw-row {
+      width: 100%;
+      padding: 16px;
+      border-radius: 8px;
       border: 1px solid var(--hairline);
-      transition: transform 0.28s var(--spring), border-color 0.2s ease, background-color 0.2s ease;
-    }
-
-    .model-card.active {
-      background: #141417;
-      border-color: rgba(48, 209, 88, 0.55);
-      transform: translateY(-2px);
-    }
-
-    .model-card-top {
+      background: var(--surface-1);
+      color: var(--ink-1);
+      text-align: left;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 12px;
+      transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease);
     }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      height: 22px;
-      padding: 0 9px;
-      border-radius: 999px;
-      background: var(--surface);
-      color: var(--ink-2);
-      font-family: var(--mono);
-      font-size: 10.5px;
+    .hw-row:hover { background: var(--surface-2); }
+    .hw-row.active {
+      background: var(--surface-2);
+      border-color: var(--hairline-strong);
+    }
+
+    .hw-row-title {
+      font-size: 14px;
       font-weight: 500;
+      margin-bottom: 2px;
     }
 
-    .model-card.active .badge.pick {
-      background: rgba(48, 209, 88, 0.16);
+    .hw-row-sub {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .table-panel {
+      border-radius: 14px;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+    }
+
+    .model-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .model-table th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-3);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .model-table td {
+      padding: 16px;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    .model-table tr:last-child td { border-bottom: none; }
+
+    .model-table tr.matched {
+      background: var(--surface-2);
+    }
+
+    .model-name {
+      font-weight: 500;
+      color: var(--ink-1);
+      margin-bottom: 4px;
+    }
+
+    .model-desc {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .mono-cell {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .match-indicator {
+      display: inline-block;
+      margin-left: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
       color: var(--green);
     }
 
-    .model-card h3 {
-      margin: 0 0 6px;
-      font-size: 18px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
+    /* Section 3: Varied 2-Row Asymmetric Feature Layout */
+    .asymmetric-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    .model-size {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--ink-3);
-      margin-bottom: 10px;
-    }
-
-    .model-card p {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--ink-2);
-    }
-
-    /* Bento Features */
-    .bento-grid {
+    .row-7-5 {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      grid-template-columns: 7fr 5fr;
+      gap: 16px;
     }
 
-    .bento-card {
-      padding: 22px;
-      border-radius: 16px;
-      background: var(--bg-elev);
+    .row-5-7 {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 16px;
+    }
+
+    .panel {
+      border-radius: 14px;
+      padding: 24px;
+      background: var(--surface-1);
       border: 1px solid var(--hairline);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
+      gap: 20px;
     }
 
-    .bento-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--surface);
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-icon {
+      width: 24px;
+      height: 24px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--ink-1);
+      color: var(--ink-2);
+      flex-shrink: 0;
     }
 
-    .bento-card h3 {
-      margin: 0 0 6px;
+    .panel h3 {
+      margin: 0;
       font-size: 16px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
+      font-weight: 500;
     }
 
-    .bento-card p {
-      margin: 0;
-      font-size: 13.5px;
+    .panel p {
+      margin: 8px 0 0;
+      font-size: 14px;
       color: var(--ink-2);
     }
 
-    /* Downloads Grid */
-    .downloads-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .dl-card {
-      padding: 22px;
-      border-radius: 16px;
-      background: var(--bg-elev);
-      border: 1px solid var(--hairline);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .dl-card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .dl-card h3 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
-
-    .dl-links {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .dl-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: var(--surface);
-      font-size: 13px;
-      transition: background-color 0.15s ease, transform 0.18s var(--spring);
-    }
-
-    .dl-row:hover {
-      background: var(--surface-hover);
-      transform: translateX(2px);
-    }
-
-    .dl-row span.meta {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-3);
-    }
-
-    .dl-note {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.03);
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-2);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .dl-note button {
-      border: none;
-      background: var(--surface);
-      color: var(--ink-1);
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-family: var(--mono);
-      font-size: 10px;
-      cursor: pointer;
-    }
-
-    footer {
-      max-width: 1080px;
-      margin: 72px auto 0;
-      padding: 28px 24px 48px;
-      border-top: 1px solid var(--hairline);
+    .hud-demo-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      font-size: 12.5px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: #000000;
+      border: 1px solid var(--hairline);
+    }
+
+    .btn-control {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-2);
+      color: var(--ink-1);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.16s var(--ease);
+    }
+
+    .btn-control:hover { background: var(--surface-3); }
+
+    .delimiter-compare {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #070709;
+      border: 1px solid var(--hairline);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .delimiter-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--ink-2);
+    }
+
+    .delimiter-line strong {
+      font-weight: 500;
+      color: var(--ink-1);
+    }
+
+    .kbd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 24px;
+    }
+
+    .kbd-row {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--ink-2);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .kbd-row:nth-last-child(-n+2) { border-bottom: none; }
+
+    kbd.keycap {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+      color: var(--ink-1);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .backend-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .backend-row {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .backend-row:last-child { border-bottom: none; }
+    .backend-row span:first-child { color: var(--ink-1); }
+    .backend-row span:last-child {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    /* Section 4: Direct Downloads */
+    .dl-columns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .dl-panel {
+      border-radius: 14px;
+      padding: 24px;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .dl-panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .dl-panel h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .dl-arch {
+      font-family: var(--mono);
+      font-size: 11px;
       color: var(--ink-3);
     }
 
+    .dl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dl-link {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      transition: background-color 0.16s var(--ease);
+    }
+
+    .dl-link:hover { background: var(--surface-3); }
+
+    .dl-size {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .dl-cmd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #070709;
+      border: 1px solid var(--hairline);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-2);
+    }
+
+    footer {
+      max-width: 1120px;
+      margin: 96px auto 0;
+      padding: 24px 24px 48px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    footer a { transition: color 0.16s var(--ease); }
     footer a:hover { color: var(--ink-1); }
 
-    @media (max-width: 860px) {
-      .models-grid, .bento-grid, .downloads-grid {
+    @media (max-width: 900px) {
+      .desktop-workspace,
+      .split-grid,
+      .row-7-5,
+      .row-5-7,
+      .dl-columns,
+      .kbd-grid {
         grid-template-columns: 1fr;
       }
       .nav-links { display: none; }
+      .nav-inner { grid-template-columns: 1fr auto; }
+      .paper-window { display: none; }
     }
   </style>
 </head>
 <body>
-  <!-- Real Droppy-Style Floating Top HUD Pill -->
-  <div id="live-hud" class="live-hud-pill" aria-live="polite">
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-      <circle cx="8" cy="8" r="7" fill="rgba(48, 209, 88, 0.16)" />
-      <path class="live-hud-check" d="M4.8 8.2L7 10.4L11.4 5.8" stroke="#30d158" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-    <div class="live-hud-text">
-      <div class="live-hud-top">
-        <span id="hud-title">Copied</span>
-        <span id="hud-ms" class="live-hud-ms">280ms</span>
-      </div>
-      <div id="hud-detail" class="live-hud-detail"></div>
-    </div>
-  </div>
-
-  <!-- Navbar -->
   <header class="navbar">
     <div class="nav-inner">
       <a href="#" class="brand">
         <img src="icon.png" alt="SnipMath" />
         <span>SnipMath</span>
       </a>
+
       <nav class="nav-links">
-        <a href="#demo">Demo</a>
         <a href="#models">Models</a>
-        <a href="#features">Features</a>
+        <a href="#workflow">Workflow</a>
         <a href="#download">Download</a>
         <a href="https://github.com/escaperr94/snipmath" target="_blank" rel="noreferrer">GitHub</a>
       </nav>
-      <div class="nav-actions">
-        <button id="mute-btn" class="btn-secondary btn-sm" title="Toggle sound preview">Sound On</button>
-        <a id="nav-download" href="#download" class="btn-primary btn-sm">Download v1.0.0</a>
+
+      <div class="nav-right">
+        <button id="mute-btn" class="icon-btn" title="Toggle chime sound" aria-label="Toggle chime sound">
+          <svg id="sound-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+        </button>
+        <a id="nav-dl" href="#download" class="nav-cta">Download</a>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Hero -->
-    <section class="hero" id="demo">
-      <img src="icon.png" alt="SnipMath Icon" class="hero-icon" />
-      <div class="hero-eyebrow">
-        <span class="hero-dot"></span>
-        <span>v1.0.0 · Local AI · macOS, Windows & Linux</span>
-      </div>
-      <h1>Math OCR that feels native.<br />Local on every desktop.</h1>
-      <p class="hero-sub">
-        Snip any formula, table, or markdown block and copy clean bare LaTeX, Typst, or MathML SVG in milliseconds. No subscriptions. No cloud uploads.
-      </p>
+    <!-- Hero Scene -->
+    <section class="hero">
+      <h1>Local Math OCR<br /><span class="accent-span">for every desktop</span></h1>
+      <p class="hero-sub">Snip any formula, proof, or table on macOS, Windows, and Linux and copy bare LaTeX, Typst, or SVG locally</p>
 
-      <div class="hero-cta-row">
-        <a id="hero-primary-btn" href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.0" class="btn-primary">
-          Download for your OS
-        </a>
-        <a href="https://github.com/escaperr94/snipmath" target="_blank" rel="noreferrer" class="btn-secondary">
-          Star on GitHub
-        </a>
+      <div class="hero-actions">
+        <a id="hero-primary-cta" href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.0" class="btn-accent">Download for macOS</a>
+        <a href="#download" class="btn-light">All platforms</a>
       </div>
 
-      <div class="os-switcher" id="os-switcher">
-        <button class="os-chip" data-os="mac-arm">macOS Apple Silicon</button>
-        <button class="os-chip" data-os="mac-x64">macOS Intel</button>
-        <button class="os-chip" data-os="win">Windows x64</button>
-        <button class="os-chip" data-os="linux">Linux AppImage</button>
-      </div>
+      <div class="hero-meta tabular">v1.0.0 · Free and open source · Zero cloud</div>
 
-      <!-- Live Interactive SnipMath Playground -->
-      <div class="playground-wrap">
-        <div class="sample-tabs" id="sample-tabs">
-          <button class="sample-tab active" data-sample="0">Gaussian Integral</button>
-          <button class="sample-tab" data-sample="1">Maxwell Equations</button>
-          <button class="sample-tab" data-sample="2">Matrix Eigenvalue</button>
-          <button class="sample-tab" data-sample="3">Fourier Transform</button>
-        </div>
-
-        <div class="app-window">
-          <div class="win-header">
-            <div class="win-left">
-              <div class="traffic-lights"><span></span><span></span><span></span></div>
-              <div class="win-model-label">
-                <span class="hero-dot"></span>
-                <span>GLM-OCR Q8_0</span>
-              </div>
+      <!-- Desktop Display Rising From Bottom Edge -->
+      <div class="display-stage">
+        <div class="desktop-screen">
+          <div class="desktop-menubar">
+            <span>SnipMath Workspace</span>
+            <div class="desktop-menubar-meta">
+              <span>GLM-OCR Q8_0</span>
+              <span>Metal</span>
+              <span class="tabular">⌘⌥⇧E</span>
             </div>
-            <div class="win-right">
-              <button id="simulate-snip" class="win-snip-btn" title="Simulate snip capture + HUD chime">
-                <span>Simulate Snip</span>
-                <kbd>⌘⌥⇧E</kbd>
+          </div>
+
+          <div id="hud-pill" class="hud-pill" aria-live="polite">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="7" fill="rgba(48, 209, 88, 0.16)" />
+              <path class="hud-check-path" d="M4.8 8.2L7 10.4L11.4 5.8" stroke="#30d158" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span id="hud-title" class="hud-title">Copied to clipboard</span>
+            <span id="hud-ms" class="hud-ms tabular">284 ms</span>
+          </div>
+
+          <div class="desktop-workspace">
+            <!-- Plausible Academic Paper with Live Clickable Crop Regions -->
+            <div class="paper-window">
+              <div class="paper-bar">
+                <span>gaussian-kernels.pdf</span>
+                <span class="tabular">Click any formula to snip</span>
+              </div>
+              <h2 class="paper-heading">Spectral analysis of Gaussian kernels</h2>
+              <p class="paper-prose">For any real parameter with positive real part, the normalized Fourier kernel satisfies the following identity across the real line.</p>
+              <button class="paper-eq captured" data-idx="0" type="button">
+                <span id="paper-eq-0"></span>
+                <span class="paper-dims tabular">312 × 94</span>
+              </button>
+              <button class="paper-eq" data-idx="1" type="button">
+                <span id="paper-eq-1"></span>
+                <span class="paper-dims tabular">284 × 76</span>
+              </button>
+              <button class="paper-eq" data-idx="2" type="button">
+                <span id="paper-eq-2"></span>
+                <span class="paper-dims tabular">260 × 72</span>
               </button>
             </div>
-          </div>
 
-          <div id="win-stage" class="win-stage" title="Click to copy Bare LaTeX">
-            <div id="win-katex" class="win-katex"></div>
-          </div>
+            <!-- Interactive SnipMath Window -->
+            <div class="snipmath-window">
+              <div class="sm-header">
+                <div class="sm-dots"><span></span><span></span><span></span></div>
+                <span class="sm-model-tag"><span class="status-dot"></span><span>GLM-OCR Q8_0</span></span>
+                <button id="sm-snip-trigger" class="sm-snip-btn" type="button">
+                  <span>Snip</span>
+                  <span class="tabular">⌘⌥⇧E</span>
+                </button>
+              </div>
 
-          <div id="win-editor" class="win-editor"></div>
+              <div id="sm-stage" class="sm-stage" title="Click to copy Bare LaTeX">
+                <div id="sm-katex" class="sm-katex"></div>
+              </div>
 
-          <div class="win-footer">
-            <span id="win-metric" class="win-metric">284ms · 1/4</span>
-            <div class="copy-pills" id="copy-pills">
-              <button class="copy-pill" data-fmt="bare">Bare</button>
-              <button class="copy-pill" data-fmt="inline">$…$</button>
-              <button class="copy-pill" data-fmt="block">$$…$$</button>
-              <button class="copy-pill" data-fmt="align">align*</button>
-              <button class="copy-pill" data-fmt="typst">Typst</button>
+              <div id="sm-code" class="sm-code"></div>
+
+              <div class="sm-footer">
+                <span id="sm-ms" class="sm-ms tabular">284 ms</span>
+                <div class="fmt-row" id="fmt-row">
+                  <button class="fmt-btn" data-fmt="bare" type="button">Bare</button>
+                  <button class="fmt-btn" data-fmt="inline" type="button">$…$</button>
+                  <button class="fmt-btn" data-fmt="block" type="button">$$…$$</button>
+                  <button class="fmt-btn" data-fmt="align" type="button">align*</button>
+                  <button class="fmt-btn" data-fmt="typst" type="button">Typst</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Autonomous 3-Tier Models -->
-    <section class="block" id="models">
-      <div class="section-head">
-        <h2>Picks the right engine for your machine.</h2>
-        <p>Select your hardware profile to preview what SnipMath auto-recommends on first launch.</p>
+    <!-- Section 2: Autonomous 3-Tier Models -->
+    <section class="band" id="models">
+      <div class="band-header">
+        <h2>Picks the right model for your hardware</h2>
+        <p>First launch reads your OS, GPU, and RAM to recommend one of three local engines</p>
       </div>
 
-      <div class="hw-pills" id="hw-pills">
-        <button class="hw-pill active" data-pick="glm-ocr-q8">Apple Silicon / Discrete GPU</button>
-        <button class="hw-pill" data-pick="glm-ocr-q4">8 GB RAM / Integrated GPU</button>
-        <button class="hw-pill" data-pick="pp-formulanet-s">CPU-Only Laptop</button>
-      </div>
-
-      <div class="models-grid">
-        <div class="model-card active" data-model="glm-ocr-q8">
-          <div class="model-card-top">
-            <span class="badge pick">Best Choice</span>
-            <span class="badge">llama.cpp</span>
-          </div>
-          <h3>GLM-OCR Q8_0</h3>
-          <div class="model-size">~1.35 GB · Metal / CUDA / Vulkan</div>
-          <p>Highest accuracy across dense equations, multi-line proofs, Markdown notes, and tables on Apple Silicon and GPUs.</p>
-        </div>
-
-        <div class="model-card" data-model="glm-ocr-q4">
-          <div class="model-card-top">
-            <span class="badge pick">Light RAM</span>
-            <span class="badge">llama.cpp</span>
-          </div>
-          <h3>GLM-OCR Q4_K_M</h3>
-          <div class="model-size">~0.95 GB · ~30% less memory</div>
-          <p>Full GLM-OCR layout and text recognition tuned for 8 GB laptops and integrated GPUs without memory pressure.</p>
-        </div>
-
-        <div class="model-card" data-model="pp-formulanet-s">
-          <div class="model-card-top">
-            <span class="badge pick">CPU &lt;= 1s</span>
-            <span class="badge">ONNX Runtime</span>
-          </div>
-          <h3>PP-FormulaNet-S</h3>
-          <div class="model-size">224 MB · Zero GPU required</div>
-          <p>Built-in native ONNX formula model. Runs directly inside the app in under a second on any CPU-only PC.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Bento Feature Grid -->
-    <section class="block" id="features">
-      <div class="section-head">
-        <h2>Quiet restraint. Native speed.</h2>
-        <p>Every detail tuned for fast research, writing, and cross-platform consistency.</p>
-      </div>
-
-      <div class="bento-grid">
-        <div class="bento-card">
-          <div>
-            <div class="bento-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <div class="split-grid">
+        <div class="hw-list" id="hw-list">
+          <button class="hw-row active" data-model="glm-ocr-q8" type="button">
+            <div>
+              <div class="hw-row-title">Apple Silicon or discrete GPU</div>
+              <div class="hw-row-sub">Metal, NVIDIA CUDA 12.4, or Vulkan with 12 GB+ RAM</div>
             </div>
-            <h3 style="margin-top:12px;">Floating HUD & Chime</h3>
-            <p>Even in silent background snip mode, a top-center pill and harmonic chime confirm copy across macOS, Windows, and Linux.</p>
-          </div>
-          <button id="test-hud-btn" class="btn-secondary btn-sm" style="align-self:flex-start;">Test Floating HUD</button>
+            <kbd class="keycap">Q8_0</kbd>
+          </button>
+
+          <button class="hw-row" data-model="glm-ocr-q4" type="button">
+            <div>
+              <div class="hw-row-title">8 GB RAM laptop or iGPU</div>
+              <div class="hw-row-sub">Cuts memory footprint by 30% with full Markdown OCR</div>
+            </div>
+            <kbd class="keycap">Q4_K_M</kbd>
+          </button>
+
+          <button class="hw-row" data-model="pp-formulanet-s" type="button">
+            <div>
+              <div class="hw-row-title">CPU-only workstation</div>
+              <div class="hw-row-sub">Runs natively inside ONNX Runtime in under 1 second</div>
+            </div>
+            <kbd class="keycap">ONNX</kbd>
+          </button>
         </div>
 
-        <div class="bento-card">
-          <div>
-            <div class="bento-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h10"/></svg>
-            </div>
-            <h3 style="margin-top:12px;">Interactive Shortcut Recorder</h3>
-            <p>Click any shortcut pill in Settings and press keys to remap global snip hotkeys, copy-and-hide, or history navigation.</p>
-          </div>
-        </div>
-
-        <div class="bento-card">
-          <div>
-            <div class="bento-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h16"/></svg>
-            </div>
-            <h3 style="margin-top:12px;">Bare LaTeX First</h3>
-            <p>Delimiters are stripped cleanly by default. Wrap in <code>$...$</code>, <code>$$...$$</code>, <code>align*</code>, Typst, or MathML SVG with one click.</p>
-          </div>
-        </div>
-
-        <div class="bento-card">
-          <div>
-            <div class="bento-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-            </div>
-            <h3 style="margin-top:12px;">Zero-Setup Windows CUDA</h3>
-            <p>NVIDIA users get bundled CUDA 12.4 libraries automatically. AMD and Intel iGPUs use Vulkan with zero terminal commands.</p>
-          </div>
-        </div>
-
-        <div class="bento-card">
-          <div>
-            <div class="bento-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-            </div>
-            <h3 style="margin-top:12px;">Idle RAM Auto-Unload</h3>
-            <p>Keeps local weights warm during active study, then automatically frees RAM after inactivity.</p>
-          </div>
-        </div>
-
-        <div class="bento-card">
-          <div>
-            <div class="bento-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            </div>
-            <h3 style="margin-top:12px;">Bring Your Own Endpoint</h3>
-            <p>Switch effortlessly to Ollama, LM Studio, vLLM, or any OpenAI-compatible vision API whenever you prefer remote inference.</p>
-          </div>
+        <div class="table-panel">
+          <table class="model-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Engine</th>
+                <th>Size</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="matched" data-row="glm-ocr-q8">
+                <td>
+                  <div class="model-name">GLM-OCR Q8_0 <span class="match-indicator">Recommended</span></div>
+                  <div class="model-desc">Top accuracy for multi-line proofs, tables, and mixed prose</div>
+                </td>
+                <td class="mono-cell">llama.cpp</td>
+                <td class="mono-cell tabular">1.35 GB</td>
+              </tr>
+              <tr data-row="glm-ocr-q4">
+                <td>
+                  <div class="model-name">GLM-OCR Q4_K_M</div>
+                  <div class="model-desc">Quantized footprint for 8 GB unified memory and iGPUs</div>
+                </td>
+                <td class="mono-cell">llama.cpp</td>
+                <td class="mono-cell tabular">0.95 GB</td>
+              </tr>
+              <tr data-row="pp-formulanet-s">
+                <td>
+                  <div class="model-name">PP-FormulaNet-S</div>
+                  <div class="model-desc">Dedicated CPU formula recognition without a background server</div>
+                </td>
+                <td class="mono-cell">ONNX</td>
+                <td class="mono-cell tabular">224 MB</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <!-- Direct Download Section -->
-    <section class="block" id="download">
-      <div class="section-head">
+    <!-- Section 3: Asymmetric Workflow & Craft -->
+    <section class="band" id="workflow">
+      <div class="band-header">
+        <h2>Quiet chrome, instant feedback</h2>
+        <p>Built to stay out of the way while you read papers, take notes, or typeset equations</p>
+      </div>
+
+      <div class="asymmetric-stack">
+        <div class="row-7-5">
+          <div class="panel">
+            <div>
+              <div class="panel-head">
+                <span class="panel-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>
+                </span>
+                <h3>Floating HUD notification across every OS</h3>
+              </div>
+              <p>Even with silent snip-to-copy enabled, a top-center pill and soft harmonic chime confirm your clipboard copy on macOS, Windows, and Linux</p>
+            </div>
+            <div class="hud-demo-bar">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <circle cx="8" cy="8" r="7" fill="rgba(48, 209, 88, 0.16)" />
+                  <path d="M4.8 8.2L7 10.4L11.4 5.8" stroke="#30d158" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span style="font-size:12px;font-weight:500;">Copied</span>
+                <span class="mono-cell tabular">284 ms</span>
+              </div>
+              <button id="preview-hud-btn" class="btn-control" type="button">Trigger HUD and chime</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div>
+              <div class="panel-head">
+                <span class="panel-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h16" /></svg>
+                </span>
+                <h3>Bare LaTeX first</h3>
+              </div>
+              <p>Strips enclosing delimiters on scan so you pick exact wrapping only when pasting</p>
+            </div>
+            <div class="delimiter-compare">
+              <div class="delimiter-line"><span>Raw output</span><span>$$\frac{1}{n}$$</span></div>
+              <div class="delimiter-line"><span>Default copy</span><strong>\frac{1}{n}</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-5-7">
+          <div class="panel">
+            <div>
+              <div class="panel-head">
+                <span class="panel-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="9" y="9" width="6" height="6" /></svg>
+                </span>
+                <h3>Native GPU backends and idle unload</h3>
+              </div>
+              <p>Zero manual CUDA setup on Windows, automatic Metal on Mac, and Ollama endpoint fallback</p>
+            </div>
+            <div class="backend-list">
+              <div class="backend-row"><span>macOS Apple Silicon</span><span>Metal</span></div>
+              <div class="backend-row"><span>Windows NVIDIA / AMD</span><span>CUDA 12.4 / Vulkan</span></div>
+              <div class="backend-row"><span>Linux desktop</span><span>Vulkan / ONNX CPU</span></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div>
+              <div class="panel-head">
+                <span class="panel-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 15h10" /></svg>
+                </span>
+                <h3>Remappable shortcuts</h3>
+              </div>
+              <p>Record any global hotkey or scratchpad shortcut directly inside Settings</p>
+            </div>
+            <div class="kbd-grid">
+              <div class="kbd-row"><span>Snip screen</span><kbd class="keycap">⌘ ⌥ ⇧ E</kbd></div>
+              <div class="kbd-row"><span>Command palette</span><kbd class="keycap">⌘ K</kbd></div>
+              <div class="kbd-row"><span>Copy and hide</span><kbd class="keycap">⌘ ↩</kbd></div>
+              <div class="kbd-row"><span>Float on top</span><kbd class="keycap">⌘ P</kbd></div>
+              <div class="kbd-row"><span>New scratchpad</span><kbd class="keycap">⌘ N</kbd></div>
+              <div class="kbd-row"><span>Step history</span><kbd class="keycap">⌘ [  ]</kbd></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Direct Downloads -->
+    <section class="band" id="download">
+      <div class="band-header">
         <h2>Download SnipMath v1.0.0</h2>
-        <p>Direct installers built cleanly for every major desktop platform.</p>
+        <p>Built from tagged source on GitHub Actions for macOS, Windows, and Linux</p>
       </div>
 
-      <div class="downloads-grid">
-        <div class="dl-card">
-          <div class="dl-card-head">
+      <div class="dl-columns">
+        <div class="dl-panel">
+          <div class="dl-panel-head">
             <h3>macOS</h3>
-            <span class="badge">12.0+</span>
+            <span class="dl-arch">12.0+</span>
           </div>
-          <div class="dl-links">
-            <a class="dl-row" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_aarch64.dmg">
+          <div class="dl-list">
+            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_aarch64.dmg">
               <span>Apple Silicon (.dmg)</span>
-              <span class="meta">16.5 MB</span>
+              <span class="dl-size tabular">16.5 MB</span>
             </a>
-            <a class="dl-row" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_x64.dmg">
+            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_x64.dmg">
               <span>Intel Mac (.dmg)</span>
-              <span class="meta">17.8 MB</span>
+              <span class="dl-size tabular">17.8 MB</span>
             </a>
           </div>
-          <div class="dl-note">
+          <div class="dl-cmd">
             <span>xattr -cr /Applications/SnipMath.app</span>
-            <button id="copy-xattr">Copy</button>
+            <button id="copy-xattr" class="fmt-btn" type="button">Copy</button>
           </div>
         </div>
 
-        <div class="dl-card">
-          <div class="dl-card-head">
+        <div class="dl-panel">
+          <div class="dl-panel-head">
             <h3>Windows</h3>
-            <span class="badge">x64</span>
+            <span class="dl-arch">x64</span>
           </div>
-          <div class="dl-links">
-            <a class="dl-row" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_x64-setup.exe">
+          <div class="dl-list">
+            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_x64-setup.exe">
               <span>Installer (.exe)</span>
-              <span class="meta">9.1 MB</span>
+              <span class="dl-size tabular">9.1 MB</span>
             </a>
-            <a class="dl-row" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_x64_en-US.msi">
-              <span>Windows MSI (.msi)</span>
-              <span class="meta">21.7 MB</span>
+            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_x64_en-US.msi">
+              <span>Windows Installer (.msi)</span>
+              <span class="dl-size tabular">21.7 MB</span>
             </a>
           </div>
-          <div class="dl-note">
-            <span>Auto CUDA 12.4 / Vulkan / ONNX CPU</span>
+          <div class="dl-cmd">
+            <span>Auto CUDA 12.4, Vulkan, or ONNX CPU</span>
           </div>
         </div>
 
-        <div class="dl-card">
-          <div class="dl-card-head">
+        <div class="dl-panel">
+          <div class="dl-panel-head">
             <h3>Linux</h3>
-            <span class="badge">x86_64</span>
+            <span class="dl-arch">x86_64</span>
           </div>
-          <div class="dl-links">
-            <a class="dl-row" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_amd64.AppImage">
+          <div class="dl-list">
+            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_amd64.AppImage">
               <span>AppImage (.AppImage)</span>
-              <span class="meta">91.0 MB</span>
+              <span class="dl-size tabular">91.0 MB</span>
             </a>
-            <a class="dl-row" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_amd64.deb">
+            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_amd64.deb">
               <span>Debian / Ubuntu (.deb)</span>
-              <span class="meta">18.0 MB</span>
+              <span class="dl-size tabular">18.0 MB</span>
             </a>
-            <a class="dl-row" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath-1.0.0-1.x86_64.rpm">
+            <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath-1.0.0-1.x86_64.rpm">
               <span>Fedora / RHEL (.rpm)</span>
-              <span class="meta">18.0 MB</span>
+              <span class="dl-size tabular">18.0 MB</span>
             </a>
           </div>
         </div>
@@ -1103,42 +1328,38 @@
   </main>
 
   <footer>
-    <span>SnipMath v1.0.0 · Open Source MIT License</span>
-    <div style="display:flex;gap:18px;">
+    <span>SnipMath v1.0.0 · MIT License</span>
+    <div style="display:flex;gap:24px;">
       <a href="https://github.com/escaperr94/snipmath" target="_blank" rel="noreferrer">GitHub Repository</a>
-      <a href="https://github.com/escaperr94/snipmath/releases" target="_blank" rel="noreferrer">All Releases</a>
+      <a href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.0" target="_blank" rel="noreferrer">Release v1.0.0</a>
     </div>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script>
-    const DOWNLOADS = {
-      "mac-arm": {
-        label: "Download for macOS Apple Silicon",
+    const OS_DOWNLOADS = {
+      mac: {
+        label: "Download for macOS",
         url: "https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_aarch64.dmg"
       },
-      "mac-x64": {
-        label: "Download for Intel Mac (.dmg)",
-        url: "https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_x64.dmg"
-      },
-      "win": {
-        label: "Download for Windows (.exe)",
+      win: {
+        label: "Download for Windows",
         url: "https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_x64-setup.exe"
       },
-      "linux": {
-        label: "Download for Linux (.AppImage)",
+      linux: {
+        label: "Download for Linux",
         url: "https://github.com/escaperr94/snipmath/releases/download/v1.0.0/SnipMath_1.0.0_amd64.AppImage"
       }
     };
 
-    const SAMPLES = [
+    const FORMULAS = [
       {
         latex: "\\int_{-\\infty}^{\\infty} e^{-\\alpha x^2} \\, dx = \\sqrt{\\frac{\\pi}{\\alpha}}, \\quad \\operatorname{Re}(\\alpha) > 0",
         typst: "integral_(-infinity)^(infinity) e^(-alpha x^2) dx = sqrt((pi)/(alpha)), wide upright(\"Re\")(alpha) > 0",
         ms: 284
       },
       {
-        latex: "\\nabla \\times \\mathbf{E} = -\\frac{\\partial \\mathbf{B}}{\\partial t}, \\qquad \\nabla \\cdot \\mathbf{B} = 0",
+        latex: "\\nabla \\times \\mathbf{E} = -\\frac{\\partial \\mathbf{B}}{\\partial t}, \\quad \\nabla \\cdot \\mathbf{B} = 0",
         typst: "nabla times bold(E) = -(diff bold(B))/(diff t), wide nabla dot.op bold(B) = 0",
         ms: 312
       },
@@ -1146,20 +1367,15 @@
         latex: "\\det(A - \\lambda I) = \\prod_{i=1}^{n} (\\lambda_i - \\lambda) = 0",
         typst: "det(A - lambda I) = product_(i=1)^(n) (lambda_i - lambda) = 0",
         ms: 245
-      },
-      {
-        latex: "\\hat{f}(\\xi) = \\int_{-\\infty}^{\\infty} f(x) \\, e^{-2\\pi i x \\xi} \\, dx",
-        typst: "hat(f)(xi) = integral_(-infinity)^(infinity) f(x) e^(-2 pi i x xi) dx",
-        ms: 268
       }
     ];
 
+    let currentIdx = 0;
     let soundOn = true;
-    let activeSample = 0;
     let audioCtx = null;
     let hudTimer = null;
 
-    function getCtx() {
+    function getAudio() {
       if (!soundOn) return null;
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
@@ -1169,7 +1385,7 @@
     }
 
     function playChime() {
-      const ctx = getCtx();
+      const ctx = getAudio();
       if (!ctx) return;
       try {
         const now = ctx.currentTime;
@@ -1185,23 +1401,11 @@
         pg.connect(ctx.destination);
         p.start(now);
         p.stop(now + 0.23);
-
-        const s = ctx.createOscillator();
-        const sg = ctx.createGain();
-        s.type = "sine";
-        s.frequency.setValueAtTime(1760, now + 0.065);
-        sg.gain.setValueAtTime(0.0001, now);
-        sg.gain.setValueAtTime(0.02, now + 0.068);
-        sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.21);
-        s.connect(sg);
-        sg.connect(ctx.destination);
-        s.start(now + 0.065);
-        s.stop(now + 0.22);
       } catch (_) {}
     }
 
     function playTick() {
-      const ctx = getCtx();
+      const ctx = getAudio();
       if (!ctx) return;
       try {
         const now = ctx.currentTime;
@@ -1219,87 +1423,89 @@
       } catch (_) {}
     }
 
-    function showHud(title, detail, ms, chime) {
-      const hud = document.getElementById("live-hud");
+    function showHud(title, ms, isScan) {
+      const pill = document.getElementById("hud-pill");
       document.getElementById("hud-title").textContent = title;
-      document.getElementById("hud-detail").textContent = detail;
-      document.getElementById("hud-ms").textContent = ms ? `${ms}ms` : "";
-      hud.classList.remove("visible");
-      void hud.offsetWidth;
-      hud.classList.add("visible");
-      if (chime) playChime();
+      document.getElementById("hud-ms").textContent = ms ? `${ms} ms` : "";
+      pill.classList.remove("visible");
+      void pill.offsetWidth;
+      pill.classList.add("visible");
+      if (isScan) playChime();
       else playTick();
       if (hudTimer) clearTimeout(hudTimer);
-      hudTimer = setTimeout(() => hud.classList.remove("visible"), 2200);
+      hudTimer = setTimeout(() => pill.classList.remove("visible"), 2000);
     }
 
-    function renderSample(idx, triggerEffects) {
-      activeSample = idx;
-      const item = SAMPLES[idx];
-      document.querySelectorAll(".sample-tab").forEach((el, i) => {
-        el.classList.toggle("active", i === idx);
+    function selectFormula(idx, triggerEffect) {
+      currentIdx = idx;
+      const item = FORMULAS[idx];
+      document.querySelectorAll(".paper-eq").forEach((el, i) => {
+        el.classList.toggle("captured", i === idx);
       });
-      const katexEl = document.getElementById("win-katex");
-      if (window.katex) {
-        window.katex.render(item.latex, katexEl, { displayMode: true, throwOnError: false });
-      } else {
-        katexEl.textContent = item.latex;
-      }
-      document.getElementById("win-editor").textContent = item.latex;
-      document.getElementById("win-metric").textContent = `${item.ms}ms · ${idx + 1}/4`;
 
-      if (triggerEffects) {
-        const stage = document.getElementById("win-stage");
+      const target = document.getElementById("sm-katex");
+      if (window.katex) {
+        window.katex.render(item.latex, target, { displayMode: true, throwOnError: false });
+      } else {
+        target.textContent = item.latex;
+      }
+      document.getElementById("sm-code").textContent = item.latex;
+      document.getElementById("sm-ms").textContent = `${item.ms} ms`;
+
+      if (triggerEffect) {
+        const stage = document.getElementById("sm-stage");
         stage.classList.remove("flash");
         void stage.offsetWidth;
         stage.classList.add("flash");
-        showHud("Copied", item.latex, item.ms, true);
+        if (navigator.clipboard) navigator.clipboard.writeText(item.latex).catch(() => {});
+        showHud("Copied to clipboard", item.ms, true);
       }
     }
 
-    function selectOs(osKey) {
-      const cfg = DOWNLOADS[osKey] || DOWNLOADS["mac-arm"];
-      const btn = document.getElementById("hero-primary-btn");
-      btn.textContent = cfg.label;
-      btn.href = cfg.url;
-      document.getElementById("nav-download").href = cfg.url;
-      document.querySelectorAll(".os-chip").forEach((c) => {
-        c.classList.toggle("active", c.dataset.os === osKey);
+    function initPaperFormulas() {
+      FORMULAS.forEach((f, i) => {
+        const el = document.getElementById(`paper-eq-${i}`);
+        if (el && window.katex) {
+          window.katex.render(f.latex, el, { displayMode: true, throwOnError: false });
+        } else if (el) {
+          el.textContent = f.latex;
+        }
       });
     }
 
-    function detectOs() {
+    function detectPlatform() {
       const ua = navigator.userAgent || "";
       const plat = navigator.platform || "";
       if (/Win/i.test(plat) || /Windows/i.test(ua)) return "win";
       if (/Linux/i.test(plat) || /Linux/i.test(ua)) return "linux";
-      return "mac-arm";
+      return "mac";
     }
 
-    document.getElementById("os-switcher").addEventListener("click", (e) => {
-      const btn = e.target.closest(".os-chip");
-      if (btn) selectOs(btn.dataset.os);
+    const osCfg = OS_DOWNLOADS[detectPlatform()];
+    document.getElementById("hero-primary-cta").textContent = osCfg.label;
+    document.getElementById("hero-primary-cta").href = osCfg.url;
+    document.getElementById("nav-dl").href = osCfg.url;
+
+    document.querySelectorAll(".paper-eq").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectFormula(Number(btn.dataset.idx), true);
+      });
     });
 
-    document.getElementById("sample-tabs").addEventListener("click", (e) => {
-      const btn = e.target.closest(".sample-tab");
-      if (btn) renderSample(Number(btn.dataset.sample), true);
+    document.getElementById("sm-snip-trigger").addEventListener("click", () => {
+      selectFormula((currentIdx + 1) % FORMULAS.length, true);
     });
 
-    document.getElementById("simulate-snip").addEventListener("click", () => {
-      renderSample((activeSample + 1) % SAMPLES.length, true);
+    document.getElementById("sm-stage").addEventListener("click", () => {
+      const item = FORMULAS[currentIdx];
+      if (navigator.clipboard) navigator.clipboard.writeText(item.latex).catch(() => {});
+      showHud("Copied Bare LaTeX", item.ms, false);
     });
 
-    document.getElementById("win-stage").addEventListener("click", () => {
-      const tex = SAMPLES[activeSample].latex;
-      if (navigator.clipboard) navigator.clipboard.writeText(tex).catch(() => {});
-      showHud("Copied Bare", tex, SAMPLES[activeSample].ms, false);
-    });
-
-    document.getElementById("copy-pills").addEventListener("click", (e) => {
-      const btn = e.target.closest(".copy-pill");
+    document.getElementById("fmt-row").addEventListener("click", (e) => {
+      const btn = e.target.closest(".fmt-btn");
       if (!btn) return;
-      const item = SAMPLES[activeSample];
+      const item = FORMULAS[currentIdx];
       const fmt = btn.dataset.fmt;
       let text = item.latex;
       if (fmt === "inline") text = `$${item.latex}$`;
@@ -1309,36 +1515,47 @@
       if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
       btn.classList.add("copied");
       setTimeout(() => btn.classList.remove("copied"), 900);
-      showHud("Copied", text, null, false);
+      showHud("Copied formatted output", null, false);
     });
 
-    document.getElementById("hw-pills").addEventListener("click", (e) => {
-      const pill = e.target.closest(".hw-pill");
-      if (!pill) return;
-      const pick = pill.dataset.pick;
-      document.querySelectorAll(".hw-pill").forEach((p) => p.classList.toggle("active", p === pill));
-      document.querySelectorAll(".model-card").forEach((c) => c.classList.toggle("active", c.dataset.model === pick));
+    document.getElementById("hw-list").addEventListener("click", (e) => {
+      const row = e.target.closest(".hw-row");
+      if (!row) return;
+      const modelId = row.dataset.model;
+      document.querySelectorAll(".hw-row").forEach((r) => r.classList.toggle("active", r === row));
+      document.querySelectorAll("[data-row]").forEach((tr) => {
+        const match = tr.dataset.row === modelId;
+        tr.classList.toggle("matched", match);
+        const ind = tr.querySelector(".match-indicator");
+        if (ind) ind.remove();
+        if (match) {
+          const span = document.createElement("span");
+          span.className = "match-indicator";
+          span.textContent = "Recommended";
+          tr.querySelector(".model-name").appendChild(span);
+        }
+      });
     });
 
-    document.getElementById("test-hud-btn").addEventListener("click", () => {
-      showHud("Copied", SAMPLES[activeSample].latex, 284, true);
+    document.getElementById("preview-hud-btn").addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(() => showHud("Copied to clipboard", FORMULAS[currentIdx].ms, true), 240);
     });
 
-    document.getElementById("mute-btn").addEventListener("click", (e) => {
+    document.getElementById("mute-btn").addEventListener("click", () => {
       soundOn = !soundOn;
-      e.target.textContent = soundOn ? "Sound On" : "Muted";
+      document.getElementById("sound-icon").style.opacity = soundOn ? "1" : "0.35";
     });
 
     document.getElementById("copy-xattr").addEventListener("click", (e) => {
-      const cmd = "xattr -cr /Applications/SnipMath.app";
-      if (navigator.clipboard) navigator.clipboard.writeText(cmd).catch(() => {});
+      if (navigator.clipboard) navigator.clipboard.writeText("xattr -cr /Applications/SnipMath.app").catch(() => {});
       e.target.textContent = "Copied";
       playTick();
       setTimeout(() => { e.target.textContent = "Copy"; }, 1000);
     });
 
-    selectOs(detectOs());
-    renderSample(0, false);
+    initPaperFormulas();
+    selectFormula(0, false);
   </script>
 </body>
 </html>
