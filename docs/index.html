@@ -1215,6 +1215,25 @@
       color: var(--ink-2);
     }
 
+    .dl-note {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .dl-note-text {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink-2);
+    }
+
+    .dl-note-text strong {
+      color: var(--ink-1);
+      font-weight: 500;
+    }
+
     footer {
       max-width: 1120px;
       margin: 96px auto 0;
@@ -1665,9 +1684,14 @@
               <span class="dl-size tabular">17.8 MB</span>
             </a>
           </div>
-          <div class="dl-cmd">
-            <span>xattr -cr /Applications/SnipMath.app</span>
-            <button id="copy-xattr" class="fmt-btn" type="button">Copy</button>
+          <div class="dl-note">
+            <p class="dl-note-text">
+              <strong>Required on macOS (unsigned build):</strong> After dragging SnipMath.app into Applications, run this once in Terminal so macOS does not show "SnipMath is damaged and can't be opened".
+            </p>
+            <div class="dl-cmd">
+              <span>xattr -cr /Applications/SnipMath.app</span>
+              <button id="copy-xattr" class="fmt-btn" type="button">Copy</button>
+            </div>
           </div>
         </div>
 
