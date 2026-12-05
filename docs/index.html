@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       color-scheme: dark;
@@ -18,8 +18,8 @@
       --surface-2: #141417;
       --surface-3: #1c1c20;
       --hairline: rgba(255, 255, 255, 0.08);
-      --hairline-strong: rgba(255, 255, 255, 0.16);
-      --ink-1: rgba(255, 255, 255, 0.92);
+      --hairline-strong: rgba(255, 255, 255, 0.14);
+      --ink-1: rgba(255, 255, 255, 0.94);
       --ink-2: rgba(255, 255, 255, 0.56);
       --ink-3: rgba(255, 255, 255, 0.36);
       --accent: #2c46f5;
@@ -29,9 +29,9 @@
       --offwhite-ink: #0b0b0d;
       --green: #30d158;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
-      --serif: "Newsreader", Georgia, serif;
-      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
       --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+      --paper: Georgia, "Times New Roman", serif;
     }
 
     * { box-sizing: border-box; }
@@ -67,26 +67,30 @@
 
     .tabular { font-variant-numeric: tabular-nums; }
 
-    /* 48px Quiet Navigation */
-    .navbar {
+    /* Modern Floating Curved Pill Navbar (Cluely / Droppy style) */
+    .nav-wrap {
       position: sticky;
-      top: 0;
+      top: 16px;
       z-index: 60;
-      height: 48px;
-      background: rgba(0, 0, 0, 0.82);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--hairline);
+      padding: 0 24px;
+      pointer-events: none;
     }
 
-    .nav-inner {
-      max-width: 1120px;
-      height: 100%;
+    .navbar {
+      pointer-events: auto;
+      max-width: 760px;
+      height: 48px;
       margin: 0 auto;
-      padding: 0 24px;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      padding: 0 8px 0 16px;
+      border-radius: 999px;
+      background: rgba(16, 16, 20, 0.76);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+      display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 16px;
     }
 
@@ -96,7 +100,8 @@
       gap: 8px;
       font-size: 14px;
       font-weight: 500;
-      justify-self: start;
+      letter-spacing: -0.015em;
+      flex-shrink: 0;
     }
 
     .brand img {
@@ -108,8 +113,9 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 20px;
       font-size: 13px;
+      font-weight: 400;
       color: var(--ink-2);
     }
 
@@ -122,14 +128,14 @@
     .nav-right {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      justify-self: end;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
       width: 32px;
       height: 32px;
-      border-radius: 8px;
+      border-radius: 999px;
       border: none;
       background: transparent;
       color: var(--ink-2);
@@ -141,19 +147,19 @@
     }
 
     .icon-btn:hover {
-      background: var(--surface-2);
+      background: rgba(255, 255, 255, 0.08);
       color: var(--ink-1);
     }
 
     .nav-cta {
       display: inline-flex;
       align-items: center;
-      height: 28px;
-      padding: 0 12px;
+      height: 32px;
+      padding: 0 16px;
       border-radius: 999px;
       background: var(--offwhite);
       color: var(--offwhite-ink);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 500;
       transition: opacity 0.16s var(--ease);
     }
@@ -166,7 +172,7 @@
       padding: 0 24px;
     }
 
-    /* Hero Section */
+    /* Hero Composition (Droppy Display Typography) */
     .hero {
       padding: 56px 0 0;
       text-align: center;
@@ -177,12 +183,12 @@
 
     .hero h1 {
       margin: 0;
-      max-width: 720px;
-      font-family: var(--serif);
-      font-size: clamp(40px, 6vw, 64px);
-      font-weight: 400;
+      max-width: 780px;
+      font-family: var(--sans);
+      font-size: clamp(40px, 6.2vw, 68px);
+      font-weight: 600;
       line-height: 1.04;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.04em;
     }
 
     .hero h1 .accent-span {
@@ -246,7 +252,7 @@
     .hero-meta {
       font-size: 12px;
       color: var(--ink-3);
-      margin-bottom: 36px;
+      margin-bottom: 40px;
     }
 
     /* Interactive Desktop Display */
@@ -263,7 +269,7 @@
     .desktop-screen {
       position: relative;
       width: 100%;
-      height: 516px;
+      height: 520px;
       border-radius: 14px;
       overflow: hidden;
       background: #0c1ec9 url("hero-wallpaper.jpg") center / cover no-repeat;
@@ -289,18 +295,18 @@
     .menubar-right {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
       font-family: var(--mono);
       font-size: 11px;
-      color: rgba(255, 255, 255, 0.72);
+      color: rgba(255, 255, 255, 0.76);
     }
 
     .arm-snip-pill {
       height: 20px;
       padding: 0 8px;
       border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
       font-family: var(--mono);
       font-size: 10px;
@@ -308,7 +314,7 @@
       transition: background-color 0.16s var(--ease);
     }
 
-    .arm-snip-pill:hover { background: rgba(255, 255, 255, 0.2); }
+    .arm-snip-pill:hover { background: rgba(255, 255, 255, 0.22); }
     .arm-snip-pill.armed { background: var(--accent); border-color: transparent; }
 
     /* Floating Droppy HUD Pill */
@@ -327,8 +333,8 @@
       padding: 0 16px 0 12px;
       border-radius: 999px;
       background: #000000;
-      border: 1px solid var(--hairline-strong);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
       transition: transform 0.32s var(--ease), opacity 0.24s var(--ease);
     }
 
@@ -362,15 +368,25 @@
       color: var(--ink-2);
     }
 
-    /* Interactive Monograph Paper (Drag-to-Snip Target) */
+    /* Flow Connector SVG Overlay */
+    .flow-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 28;
+    }
+
+    /* Open Academic PDF Paper */
     .monograph-window {
       position: absolute;
-      top: 48px;
+      top: 56px;
       left: 24px;
-      width: 500px;
+      width: 492px;
       border-radius: 14px;
-      background: rgba(248, 248, 252, 0.97);
-      color: #16171d;
+      background: rgba(248, 249, 253, 0.97);
+      color: #14151a;
       padding: 20px 24px;
       box-shadow: 0 24px 48px rgba(0, 0, 0, 0.42);
       cursor: crosshair;
@@ -391,72 +407,98 @@
 
     .monograph-title {
       margin: 0 0 8px;
-      font-family: var(--serif);
-      font-size: 19px;
-      font-weight: 500;
+      font-family: var(--paper);
+      font-size: 18px;
+      font-weight: 600;
       color: #101116;
     }
 
     .monograph-body {
       margin: 0 0 12px;
-      font-family: var(--serif);
-      font-size: 13.5px;
-      line-height: 1.48;
+      font-family: var(--paper);
+      font-size: 13px;
+      line-height: 1.5;
       color: rgba(0, 0, 0, 0.72);
     }
 
     .paper-eq {
       position: relative;
-      padding: 10px 12px;
-      margin: 6px 0;
+      padding: 12px 16px;
+      margin: 8px 0;
       border-radius: 8px;
-      border: 1px solid transparent;
       text-align: center;
       color: #101116;
-      transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease);
+      transition: background-color 0.16s var(--ease);
     }
 
     .paper-eq:hover {
       background: rgba(44, 70, 245, 0.06);
     }
 
-    .paper-eq.active-target {
-      background: rgba(44, 70, 245, 0.08);
-      border-color: rgba(44, 70, 245, 0.45);
-    }
-
     .paper-eq .katex { font-size: 15px; }
 
-    /* Live Crosshair Selection Box */
+    /* Explicit Crosshair Snip Selection Frame with Handles & Cursor */
     .crop-rect {
       position: absolute;
       display: none;
       border: 1.5px solid #ffffff;
-      background: rgba(255, 255, 255, 0.12);
-      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+      outline: 1px solid rgba(0, 0, 0, 0.45);
+      background: rgba(44, 70, 245, 0.16);
       pointer-events: none;
       z-index: 35;
+      transition: left 0.24s var(--ease), top 0.24s var(--ease), width 0.24s var(--ease), height 0.24s var(--ease);
     }
 
     .crop-rect.active { display: block; }
 
-    .crop-dims {
+    .crop-rect.dragging {
+      transition: none;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.44);
+    }
+
+    .crop-handle {
       position: absolute;
-      right: 0;
-      bottom: -24px;
+      width: 6px;
+      height: 6px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.5);
+    }
+
+    .crop-handle.tl { left: -4px; top: -4px; }
+    .crop-handle.tr { right: -4px; top: -4px; }
+    .crop-handle.bl { left: -4px; bottom: -4px; }
+    .crop-handle.br { right: -4px; bottom: -4px; }
+
+    .crop-cursor-tag {
+      position: absolute;
+      right: -4px;
+      bottom: -32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transform: translateX(100%);
+    }
+
+    .crop-crosshair-svg {
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+    }
+
+    .crop-dims {
       padding: 2px 8px;
       border-radius: 6px;
       background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.2);
       color: #ffffff;
       font-family: var(--mono);
       font-size: 10px;
       white-space: nowrap;
     }
 
-    /* Draggable SnipMath Window Inside Desktop */
+    /* SnipMath Output Floating Window */
     .snipmath-window {
       position: absolute;
-      top: 64px;
+      top: 84px;
       right: 24px;
       width: 440px;
       border-radius: 14px;
@@ -602,7 +644,7 @@
     .fmt-btn:hover { background: var(--surface-3); color: var(--ink-1); }
     .fmt-btn.copied { background: var(--green); color: #041d0b; }
 
-    /* Sections */
+    /* Sections (Droppy Hierarchy) */
     section.band {
       padding: 96px 0 0;
     }
@@ -613,11 +655,11 @@
 
     .band-header h2 {
       margin: 0 0 8px;
-      font-family: var(--serif);
-      font-size: clamp(28px, 3.8vw, 40px);
-      font-weight: 400;
+      font-family: var(--sans);
+      font-size: clamp(28px, 3.8vw, 42px);
+      font-weight: 600;
       line-height: 1.08;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.03em;
     }
 
     .band-header p {
@@ -729,7 +771,7 @@
       color: var(--ink-3);
     }
 
-    /* Section 3: Autonomous Models + Real Metric Comparison Bars */
+    /* Section 3: Autonomous Models + Real Metric Bars */
     .split-grid {
       display: grid;
       grid-template-columns: 5fr 7fr;
@@ -849,7 +891,7 @@
       color: var(--ink-2);
     }
 
-    /* Section 4: Interactive Keycap Deck + Platform Summary */
+    /* Section 4: Interactive Keycap Deck + Platform Native Backends */
     .row-7-5 {
       display: grid;
       grid-template-columns: 7fr 5fr;
@@ -1092,6 +1134,8 @@
         width: auto;
         margin: 16px;
       }
+      .crop-rect,
+      .flow-svg { display: none !important; }
       .sandbox-grid,
       .split-grid,
       .row-7-5,
@@ -1100,13 +1144,12 @@
         grid-template-columns: 1fr;
       }
       .nav-links { display: none; }
-      .nav-inner { grid-template-columns: 1fr auto; }
     }
   </style>
 </head>
 <body>
-  <header class="navbar">
-    <div class="nav-inner">
+  <div class="nav-wrap">
+    <header class="navbar">
       <a href="#" class="brand">
         <img src="icon.png" alt="SnipMath" />
         <span>SnipMath</span>
@@ -1130,13 +1173,13 @@
         </button>
         <a id="nav-dl" href="#download" class="nav-cta">Download</a>
       </div>
-    </div>
-  </header>
+    </header>
+  </div>
 
   <main class="container">
     <!-- Hero Scene -->
     <section class="hero">
-      <h1>Snip any equation<br /><span class="accent-span">typeset locally in 280 ms</span></h1>
+      <h1>Local Math OCR<br /><span class="accent-span">for every desktop</span></h1>
       <p class="hero-sub">Drag a crosshair over any formula, proof, or table on macOS, Windows, or Linux to copy bare LaTeX, Typst, or SVG</p>
 
       <div class="hero-actions">
@@ -1144,7 +1187,7 @@
         <a href="#download" class="btn-light">All platforms</a>
       </div>
 
-      <div class="hero-meta tabular">v1.0.0 · Drag across the paper below to test capture · Press S to arm crosshair</div>
+      <div class="hero-meta tabular">v1.0.0 · Drag or click any formula on the page below · Press S for crosshair</div>
 
       <!-- Interactive Desktop Display -->
       <div class="display-bezel">
@@ -1152,7 +1195,7 @@
           <div class="desktop-menubar">
             <span>SnipMath Desktop</span>
             <div class="menubar-right">
-              <button id="arm-snip-btn" class="arm-snip-pill" type="button">Snip crosshair (S)</button>
+              <button id="arm-snip-btn" class="arm-snip-pill" type="button">Crosshair (S)</button>
               <span class="tabular">GLM-OCR Q8_0</span>
             </div>
           </div>
@@ -1166,23 +1209,45 @@
             <span id="hud-ms" class="hud-ms tabular">284 ms</span>
           </div>
 
+          <!-- Dynamic Dashed Flow Arrow Connecting Selection -> SnipMath -->
+          <svg id="flow-svg" class="flow-svg" aria-hidden="true">
+            <defs>
+              <marker id="flow-head" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.4" />
+              </marker>
+            </defs>
+            <path id="flow-path" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#flow-head)" />
+          </svg>
+
           <!-- Left Window: Real Drag-to-Snip Academic Monograph -->
           <div id="monograph-window" class="monograph-window">
             <div class="monograph-bar">
               <span>harmonic-analysis.pdf</span>
-              <span>Drag or click an equation</span>
+              <span>Drag to select region</span>
             </div>
             <h2 class="monograph-title">Gaussian kernels and Fourier duality</h2>
-            <p class="monograph-body">For every parameter with positive real part, the normalized integral converges uniformly and obeys the Maxwell and spectral eigenvalue identities below.</p>
-            <div class="paper-eq active-target" data-idx="0" id="paper-eq-0"></div>
+            <p class="monograph-body">For every parameter with positive real part, the normalized integral converges uniformly and obeys the spectral and fluid identities below.</p>
+            <div class="paper-eq" data-idx="0" id="paper-eq-0"></div>
             <div class="paper-eq" data-idx="1" id="paper-eq-1"></div>
             <div class="paper-eq" data-idx="2" id="paper-eq-2"></div>
             <div class="paper-eq" data-idx="3" id="paper-eq-3"></div>
           </div>
 
-          <!-- Real Live Crosshair Selection Box -->
-          <div id="crop-rect" class="crop-rect">
-            <div id="crop-dims" class="crop-dims tabular">312 × 94</div>
+          <!-- Real Visible Crosshair Snip Selection Frame -->
+          <div id="crop-rect" class="crop-rect active">
+            <span class="crop-handle tl"></span>
+            <span class="crop-handle tr"></span>
+            <span class="crop-handle bl"></span>
+            <span class="crop-handle br"></span>
+            <div class="crop-cursor-tag">
+              <svg class="crop-crosshair-svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <line x1="12" y1="2" x2="12" y2="22" stroke="#000000" stroke-width="3" />
+                <line x1="2" y1="12" x2="22" y2="12" stroke="#000000" stroke-width="3" />
+                <line x1="12" y1="2" x2="12" y2="22" stroke="#ffffff" stroke-width="1.5" />
+                <line x1="2" y1="12" x2="22" y2="12" stroke="#ffffff" stroke-width="1.5" />
+              </svg>
+              <span id="crop-dims" class="crop-dims tabular">312 × 94</span>
+            </div>
           </div>
 
           <!-- Right Window: Draggable SnipMath Floating Scratchpad -->
@@ -1622,17 +1687,19 @@
       } catch (_) {}
     }
 
-    function showHud(title, ms, isScan) {
+    function showHud(title, ms, chime, persist) {
       const pill = document.getElementById("hud-pill");
       document.getElementById("hud-title").textContent = title;
       document.getElementById("hud-ms").textContent = ms ? `${ms} ms` : "";
       pill.classList.remove("visible");
       void pill.offsetWidth;
       pill.classList.add("visible");
-      if (isScan) playChime();
-      else playTick();
+      if (chime) playChime();
+      else if (chime === false) playTick();
       if (hudTimer) clearTimeout(hudTimer);
-      hudTimer = setTimeout(() => pill.classList.remove("visible"), 2000);
+      if (!persist) {
+        hudTimer = setTimeout(() => pill.classList.remove("visible"), 2200);
+      }
     }
 
     function animateCounter(el, targetMs) {
@@ -1646,12 +1713,57 @@
       requestAnimationFrame(frame);
     }
 
+    function updateFlowArrow() {
+      const desktop = document.getElementById("desktop-screen");
+      const crop = document.getElementById("crop-rect");
+      const win = document.getElementById("snipmath-window");
+      const flowPath = document.getElementById("flow-path");
+      if (!desktop || !crop || !win || !flowPath) return;
+      if (window.innerWidth <= 960) return;
+
+      const dRect = desktop.getBoundingClientRect();
+      const cRect = crop.getBoundingClientRect();
+      const wRect = win.getBoundingClientRect();
+
+      const x1 = cRect.right - dRect.left + 4;
+      const y1 = cRect.top + cRect.height / 2 - dRect.top;
+      const x2 = wRect.left - dRect.left - 8;
+      const y2 = wRect.top + 88 - dRect.top;
+
+      if (x2 <= x1 + 8) {
+        flowPath.setAttribute("d", "");
+        return;
+      }
+
+      const cx = (x1 + x2) / 2;
+      flowPath.setAttribute("d", `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`);
+    }
+
+    function positionCropOverFormula(idx) {
+      const desktop = document.getElementById("desktop-screen");
+      const eq = document.getElementById(`paper-eq-${idx}`);
+      const crop = document.getElementById("crop-rect");
+      const dims = document.getElementById("crop-dims");
+      if (!desktop || !eq || !crop || window.innerWidth <= 960) return;
+
+      const dRect = desktop.getBoundingClientRect();
+      const eRect = eq.getBoundingClientRect();
+      const left = eRect.left - dRect.left;
+      const top = eRect.top - dRect.top;
+      crop.style.left = `${left}px`;
+      crop.style.top = `${top}px`;
+      crop.style.width = `${eRect.width}px`;
+      crop.style.height = `${eRect.height}px`;
+      crop.classList.remove("dragging");
+      crop.classList.add("active");
+      dims.textContent = `${Math.round(eRect.width * 2)} × ${Math.round(eRect.height * 2)}`;
+      setTimeout(updateFlowArrow, 260);
+    }
+
     function captureFormula(idx, triggerEffect) {
       currentIdx = idx;
       const item = FORMULAS[idx];
-      document.querySelectorAll(".paper-eq").forEach((el, i) => {
-        el.classList.toggle("active-target", i === idx);
-      });
+      positionCropOverFormula(idx);
 
       const target = document.getElementById("sm-katex");
       if (window.katex) {
@@ -1668,7 +1780,7 @@
         stage.classList.add("flash");
         animateCounter(document.getElementById("sm-ms"), item.ms);
         if (navigator.clipboard) navigator.clipboard.writeText(item.latex).catch(() => {});
-        showHud("Copied to clipboard", item.ms, true);
+        showHud("Copied to clipboard", item.ms, true, false);
       } else {
         document.getElementById("sm-ms").textContent = `${item.ms} ms`;
       }
@@ -1677,7 +1789,6 @@
     /* Real Drag-to-Snip Crosshair Over Academic Paper */
     (function setupDragToSnip() {
       const desktop = document.getElementById("desktop-screen");
-      const paper = document.getElementById("monograph-window");
       const cropRect = document.getElementById("crop-rect");
       const cropDims = document.getElementById("crop-dims");
       const armBtn = document.getElementById("arm-snip-btn");
@@ -1694,14 +1805,14 @@
 
       armBtn.addEventListener("click", () => {
         setArmed(!armed);
-        if (armed) showHud("Drag across any equation", null, false);
+        if (armed) showHud("Drag across any equation", null, false, false);
       });
 
       document.addEventListener("keydown", (e) => {
         if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
         if (e.key.toLowerCase() === "s" && !e.metaKey && !e.ctrlKey) {
           setArmed(true);
-          showHud("Drag across any equation", null, false);
+          showHud("Drag across any equation", null, false, false);
         }
         if (e.key === "Escape" && armed) setArmed(false);
       });
@@ -1715,11 +1826,12 @@
         dragging = true;
         startX = e.clientX - rect.left;
         startY = e.clientY - rect.top;
+        cropRect.classList.add("active", "dragging");
         cropRect.style.left = `${startX}px`;
         cropRect.style.top = `${startY}px`;
         cropRect.style.width = "0px";
         cropRect.style.height = "0px";
-        cropRect.classList.add("active");
+        document.getElementById("flow-path").setAttribute("d", "");
       });
 
       window.addEventListener("mousemove", (e) => {
@@ -1743,15 +1855,18 @@
         dragging = false;
         setArmed(false);
         const box = cropRect.getBoundingClientRect();
-        cropRect.classList.remove("active");
+        cropRect.classList.remove("dragging");
 
         if (box.width < 12 && box.height < 12) {
           const directEq = e.target.closest(".paper-eq");
-          if (directEq) captureFormula(Number(directEq.dataset.idx), true);
+          if (directEq) {
+            captureFormula(Number(directEq.dataset.idx), true);
+          } else {
+            positionCropOverFormula(currentIdx);
+          }
           return;
         }
 
-        // Find equation with greatest overlap against user's drag rectangle
         let bestIdx = currentIdx;
         let bestOverlap = -1;
         document.querySelectorAll(".paper-eq").forEach((eq) => {
@@ -1798,9 +1913,11 @@
         const y = Math.max(36, Math.min(deskRect.height - winRect.height - 12, e.clientY - deskRect.top - offsetY));
         win.style.left = `${x}px`;
         win.style.top = `${y}px`;
+        updateFlowArrow();
       });
 
       window.addEventListener("mouseup", () => { moving = false; });
+      window.addEventListener("resize", () => positionCropOverFormula(currentIdx));
     })();
 
     /* Live Editable Sandbox Workbench */
@@ -1851,7 +1968,7 @@
     document.getElementById("sm-stage").addEventListener("click", () => {
       const tex = FORMULAS[currentIdx].latex;
       if (navigator.clipboard) navigator.clipboard.writeText(tex).catch(() => {});
-      showHud("Copied Bare LaTeX", FORMULAS[currentIdx].ms, false);
+      showHud("Copied Bare LaTeX", FORMULAS[currentIdx].ms, false, false);
     });
 
     document.getElementById("fmt-row").addEventListener("click", (e) => {
@@ -1861,7 +1978,7 @@
       if (navigator.clipboard) navigator.clipboard.writeText(formatted).catch(() => {});
       btn.classList.add("copied");
       setTimeout(() => btn.classList.remove("copied"), 900);
-      showHud("Copied formatted output", null, false);
+      showHud("Copied formatted output", null, false, false);
     });
 
     /* Hardware Advisor Bars */
@@ -1898,7 +2015,7 @@
 
     document.getElementById("test-hud-btn").addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
-      setTimeout(() => showHud("Copied to clipboard", FORMULAS[currentIdx].ms, true), 260);
+      setTimeout(() => showHud("Copied to clipboard", FORMULAS[currentIdx].ms, true, false), 260);
     });
 
     document.getElementById("mute-btn").addEventListener("click", () => {
@@ -1939,6 +2056,11 @@
       captureFormula(0, false);
       document.getElementById("sandbox-input").value = FORMULAS[0].latex;
       updateSandbox();
+
+      setTimeout(() => {
+        positionCropOverFormula(0);
+        showHud("Copied to clipboard", FORMULAS[0].ms, null, true);
+      }, 350);
     })();
   </script>
 </body>
