@@ -30,7 +30,7 @@ import type {
 const DEFAULT_SETTINGS: AppSettings = {
   default_mode: "markdown",
   default_copy_format: "bare",
-  model_id: "glm-ocr-q8",
+  model_id: "pp-formulanet-s",
   use_custom_endpoint: false,
   custom_endpoint_url: "http://127.0.0.1:11434/v1/chat/completions",
   custom_model_name: "glm-ocr",
@@ -76,7 +76,7 @@ export function App() {
   const [status, setStatus] = useState<EngineStatus>({
     running: false,
     installed: false,
-    active_model_id: "glm-ocr-q8",
+    active_model_id: "pp-formulanet-s",
     port: 47835,
     backend: "Local",
   });

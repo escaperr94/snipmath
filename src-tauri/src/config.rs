@@ -67,7 +67,7 @@ impl Default for AppSettings {
         Self {
             default_mode: "markdown".to_string(),
             default_copy_format: "bare".to_string(),
-            model_id: "glm-ocr-q8".to_string(),
+            model_id: "pp-formulanet-s".to_string(),
             use_custom_endpoint: false,
             custom_endpoint_url: "http://127.0.0.1:11434/v1/chat/completions".to_string(),
             custom_model_name: "glm-ocr".to_string(),

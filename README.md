@@ -12,8 +12,8 @@ Snip any formula, table, or Markdown block on screen and copy clean **LaTeX**, *
   <a href="https://escaperr94.github.io/snipmath/">
     <img src="https://img.shields.io/badge/Launch_Page-get_SnipMath-000000?style=for-the-badge&logo=safari&logoColor=white" alt="Launch Page" />
   </a>
-  <a href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.1">
-    <img src="https://img.shields.io/badge/Release-v1.0.1-30d158?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0.1" />
+  <a href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.2">
+    <img src="https://img.shields.io/badge/Release-v1.0.2-30d158?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0.2" />
   </a>
   <img src="https://img.shields.io/badge/OS-macOS_%7C_Windows_%7C_Linux-222226?style=for-the-badge" alt="macOS Windows Linux" />
   <a href="LICENSE">
@@ -35,17 +35,17 @@ Snip any formula, table, or Markdown block on screen and copy clean **LaTeX**, *
 
 ## Download
 
-Get the installer for your platform on the [**SnipMath Launch Page**](https://escaperr94.github.io/snipmath/) or download directly from [`v1.0.1`](https://github.com/escaperr94/snipmath/releases/tag/v1.0.1):
+Get the installer for your platform on the [**SnipMath Launch Page**](https://escaperr94.github.io/snipmath/) or download directly from [`v1.0.2`](https://github.com/escaperr94/snipmath/releases/tag/v1.0.2):
 
 | Platform | Architecture | Direct Installer | Size |
 | --- | --- | --- | --- |
-| **macOS** | Apple Silicon (`aarch64`) | [`SnipMath_1.0.1_aarch64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.1/SnipMath_1.0.1_aarch64.dmg) | 16.5 MB |
-| **macOS** | Intel (`x86_64`) | [`SnipMath_1.0.1_x64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.1/SnipMath_1.0.1_x64.dmg) | 17.8 MB |
-| **Windows** | `x64` (NSIS) | [`SnipMath_1.0.1_x64-setup.exe`](https://github.com/escaperr94/snipmath/releases/download/v1.0.1/SnipMath_1.0.1_x64-setup.exe) | 9.1 MB |
-| **Windows** | `x64` (MSI) | [`SnipMath_1.0.1_x64_en-US.msi`](https://github.com/escaperr94/snipmath/releases/download/v1.0.1/SnipMath_1.0.1_x64_en-US.msi) | 21.7 MB |
-| **Linux** | `x86_64` (Portable) | [`SnipMath_1.0.1_amd64.AppImage`](https://github.com/escaperr94/snipmath/releases/download/v1.0.1/SnipMath_1.0.1_amd64.AppImage) | 91.0 MB |
-| **Linux** | Debian / Ubuntu | [`SnipMath_1.0.1_amd64.deb`](https://github.com/escaperr94/snipmath/releases/download/v1.0.1/SnipMath_1.0.1_amd64.deb) | 18.0 MB |
-| **Linux** | Fedora / RHEL | [`SnipMath-1.0.1-1.x86_64.rpm`](https://github.com/escaperr94/snipmath/releases/download/v1.0.1/SnipMath-1.0.1-1.x86_64.rpm) | 18.0 MB |
+| **macOS** | Apple Silicon (`aarch64`) | [`SnipMath_1.0.2_aarch64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_aarch64.dmg) | 16.5 MB |
+| **macOS** | Intel (`x86_64`) | [`SnipMath_1.0.2_x64.dmg`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_x64.dmg) | 17.8 MB |
+| **Windows** | `x64` (NSIS) | [`SnipMath_1.0.2_x64-setup.exe`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_x64-setup.exe) | 9.1 MB |
+| **Windows** | `x64` (MSI) | [`SnipMath_1.0.2_x64_en-US.msi`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_x64_en-US.msi) | 21.7 MB |
+| **Linux** | `x86_64` (Portable) | [`SnipMath_1.0.2_amd64.AppImage`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_amd64.AppImage) | 91.0 MB |
+| **Linux** | Debian / Ubuntu | [`SnipMath_1.0.2_amd64.deb`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath_1.0.2_amd64.deb) | 18.0 MB |
+| **Linux** | Fedora / RHEL | [`SnipMath-1.0.2-1.x86_64.rpm`](https://github.com/escaperr94/snipmath/releases/download/v1.0.2/SnipMath-1.0.2-1.x86_64.rpm) | 18.0 MB |
 
 ---
 
@@ -55,9 +55,9 @@ On first launch, SnipMath detects your OS, GPU, and RAM automatically, recommend
 
 | Model | Tier | Size | Engine | Recommended Hardware |
 | --- | --- | --- | --- | --- |
-| **GLM-OCR Q8_0** | `Best Choice` | ~1.35 GB | `llama.cpp` (Metal / CUDA / Vulkan) | Apple Silicon Macs (`> 8 GB` RAM) & Windows/Linux GPUs (`>= 12 GB` RAM). Top accuracy for LaTeX, Markdown, tables, and text. |
-| **GLM-OCR Q4_K_M** | `Light RAM` | ~0.95 GB | `llama.cpp` (Metal / CUDA / Vulkan) | 8 GB RAM laptops & integrated GPUs. Saves ~30% memory footprint. |
-| **PP-FormulaNet-S** | `CPU <= 1s` | ~224 MB | Built-in ONNX Runtime | CPU-only machines & Intel Macs without discrete GPUs. Sub-second formula recognition with no background server. |
+| **PP-FormulaNet-S** | `Default · CPU <= 1s` | ~224 MB | Built-in ONNX Runtime | Selected by default across all platforms. Fast, lightweight sub-second formula OCR on CPU with no background server. |
+| **GLM-OCR Q8_0** | `Full OCR` | ~1.35 GB | `llama.cpp` (Metal / CUDA / Vulkan) | Apple Silicon Macs (`> 8 GB` RAM) & Windows/Linux GPUs (`>= 12 GB` RAM). Full-page Markdown, tables, and prose. |
+| **GLM-OCR Q4_K_M** | `Light RAM` | ~0.95 GB | `llama.cpp` (Metal / CUDA / Vulkan) | 8 GB RAM laptops & integrated GPUs. Saves ~30% memory footprint with full Markdown support. |
 
 Prefer an external server? Toggle **Custom Endpoint** in Settings to connect **Ollama**, **LM Studio**, **vLLM**, or any OpenAI-compatible vision API.
 

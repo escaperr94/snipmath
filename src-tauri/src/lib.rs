@@ -841,7 +841,7 @@ async fn show_floating_hud(app: &AppHandle, payload: HudNotificationPayload) {
     if let Ok(win) = WebviewWindowBuilder::new(
         app,
         "hud",
-        WebviewUrl::App("index.html?hud=1".into()),
+        WebviewUrl::App("index.html".into()),
     )
     .title("SnipMath HUD")
     .decorations(false)
@@ -970,7 +970,7 @@ async fn perform_snip(
         let overlay = match WebviewWindowBuilder::new(
             app,
             "overlay",
-            WebviewUrl::App("index.html?overlay=1".into()),
+            WebviewUrl::App("index.html".into()),
         )
         .title("SnipMath Capture")
         .fullscreen(true)

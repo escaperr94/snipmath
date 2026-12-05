@@ -34,10 +34,26 @@ pub struct ModelPreset {
 pub fn all_model_presets() -> Vec<ModelPreset> {
     vec![
         ModelPreset {
+            id: "pp-formulanet-s".to_string(),
+            name: "PP-FormulaNet-S (ONNX)".to_string(),
+            engine: "onnx".to_string(),
+            tier_badge: "Default · ≤ 1s".to_string(),
+            size_label: "224 MB".to_string(),
+            description: "Ultra-fast CPU ≤ 1s — no GPU required".to_string(),
+            repo: "PaddlePaddle/PP-FormulaNet_plus-S".to_string(),
+            model_file: "pp-formulanet_plus-s.onnx".to_string(),
+            model_url: "https://github.com/GreatV/oar-ocr/releases/download/v0.3.0/pp-formulanet_plus-s.onnx".to_string(),
+            aux_file: "pp-formulanet-tokenizer.json".to_string(),
+            aux_url: "https://www.modelscope.cn/models/greatv/oar-ocr/resolve/master/pp-formulanet-tokenizer.json".to_string(),
+            aux_fallback_url: Some("https://huggingface.co/ningpp/PP-FormulaNet-L-ONNX/resolve/main/tokenizer.json".to_string()),
+            uses_raw_template: false,
+            best_for: "Instant CPU-only LaTeX formula recognition on any PC".to_string(),
+        },
+        ModelPreset {
             id: "glm-ocr-q8".to_string(),
             name: "GLM-OCR Q8_0".to_string(),
             engine: "llama".to_string(),
-            tier_badge: "Best Choice".to_string(),
+            tier_badge: "Full OCR".to_string(),
             size_label: "1.35 GB".to_string(),
             description: "Apple Silicon (Metal), Windows/Linux GPU (CUDA / Vulkan / iGPU)".to_string(),
             repo: "ggml-org/GLM-OCR-GGUF".to_string(),
@@ -64,22 +80,6 @@ pub fn all_model_presets() -> Vec<ModelPreset> {
             aux_fallback_url: None,
             uses_raw_template: true,
             best_for: "Full GLM-OCR versatility with smaller memory footprint".to_string(),
-        },
-        ModelPreset {
-            id: "pp-formulanet-s".to_string(),
-            name: "PP-FormulaNet-S (ONNX)".to_string(),
-            engine: "onnx".to_string(),
-            tier_badge: "CPU ≤ 1s".to_string(),
-            size_label: "224 MB".to_string(),
-            description: "Ultra-fast CPU ≤ 1s — no GPU required".to_string(),
-            repo: "PaddlePaddle/PP-FormulaNet_plus-S".to_string(),
-            model_file: "pp-formulanet_plus-s.onnx".to_string(),
-            model_url: "https://github.com/GreatV/oar-ocr/releases/download/v0.3.0/pp-formulanet_plus-s.onnx".to_string(),
-            aux_file: "pp-formulanet-tokenizer.json".to_string(),
-            aux_url: "https://www.modelscope.cn/models/greatv/oar-ocr/resolve/master/pp-formulanet-tokenizer.json".to_string(),
-            aux_fallback_url: Some("https://huggingface.co/ningpp/PP-FormulaNet-L-ONNX/resolve/main/tokenizer.json".to_string()),
-            uses_raw_template: false,
-            best_for: "Instant CPU-only LaTeX formula recognition on any PC".to_string(),
         },
     ]
 }
@@ -118,25 +118,11 @@ pub fn detect_hardware_profile() -> HardwareProfile {
         let is_arm = arch == "aarch64";
         let gpu_vendor = if is_arm { "apple" } else { "cpu" }.to_string();
 
-        let (recommended_backend, recommended_model_id, recommendation_tip) = if is_arm && ram_gb > 8 {
-            (
-                "Apple Silicon Metal",
-                "glm-ocr-q8",
-                format!("{brand} ({ram_gb} GB) — GLM-OCR Q8_0 on Metal GPU is the best pick."),
-            )
-        } else if is_arm {
-            (
-                "Apple Silicon Metal",
-                "glm-ocr-q4",
-                format!("{brand} ({ram_gb} GB) — GLM-OCR Q4_K_M saves ~30% unified RAM on 8 GB Macs."),
-            )
-        } else {
-            (
-                "ONNX CPU (≤ 1s)",
-                "pp-formulanet-s",
-                format!("{brand} (Intel Mac) — PP-FormulaNet-S ONNX runs LaTeX OCR in ≤ 1s on CPU."),
-            )
-        };
+        let recommended_backend = "ONNX Runtime (≤ 1s)";
+        let recommended_model_id = "pp-formulanet-s";
+        let recommendation_tip = format!(
+            "{brand} ({ram_gb} GB) — PP-FormulaNet-S (224 MB) is selected by default for fast, lightweight formula OCR; GLM-OCR Q8_0 / Q4_K_M remain available for full Markdown & tables."
+        );
 
         return HardwareProfile {
             os,
@@ -204,28 +190,11 @@ pub fn detect_hardware_profile() -> HardwareProfile {
             }
         }
 
-        let (recommended_backend, recommended_model_id, recommendation_tip) = match gpu_vendor.as_str() {
-            "nvidia" if ram_gb >= 12 => (
-                "NVIDIA CUDA 12.4",
-                "glm-ocr-q8",
-                format!("{gpu_name} ({ram_gb} GB) — GLM-OCR Q8_0 on CUDA is auto-picked as Best Choice."),
-            ),
-            "amd" if ram_gb >= 12 => (
-                "Windows Vulkan GPU",
-                "glm-ocr-q8",
-                format!("{gpu_name} ({ram_gb} GB) — GLM-OCR Q8_0 on Vulkan GPU is auto-picked as Best Choice."),
-            ),
-            "nvidia" | "amd" | "intel" => (
-                if gpu_vendor == "nvidia" { "NVIDIA CUDA 12.4" } else { "Windows Vulkan GPU" },
-                "glm-ocr-q4",
-                format!("{gpu_name} ({ram_gb} GB) — GLM-OCR Q4_K_M saves ~30% RAM; or pick PP-FormulaNet-S for instant CPU math."),
-            ),
-            _ => (
-                "ONNX CPU (≤ 1s)",
-                "pp-formulanet-s",
-                "No GPU detected — PP-FormulaNet-S (224 MB ONNX) is auto-picked for ≤ 1s CPU LaTeX OCR.".to_string(),
-            ),
-        };
+        let recommended_backend = "ONNX Runtime (≤ 1s)";
+        let recommended_model_id = "pp-formulanet-s";
+        let recommendation_tip = format!(
+            "{gpu_name} ({ram_gb} GB) — PP-FormulaNet-S (224 MB) is selected by default for fast, lightweight formula OCR; GLM-OCR Q8_0 / Q4_K_M remain available for full Markdown & tables."
+        );
 
         return HardwareProfile {
             os,
@@ -289,23 +258,11 @@ pub fn detect_hardware_profile() -> HardwareProfile {
             }
         }
 
-        let (recommended_backend, recommended_model_id, recommendation_tip) = match gpu_vendor.as_str() {
-            "nvidia" | "amd" if ram_gb >= 12 => (
-                "Linux Vulkan GPU",
-                "glm-ocr-q8",
-                format!("{gpu_name} ({ram_gb} GB) — GLM-OCR Q8_0 on Vulkan GPU is auto-picked as Best Choice."),
-            ),
-            "nvidia" | "amd" | "intel" => (
-                "Linux Vulkan GPU",
-                "glm-ocr-q4",
-                format!("{gpu_name} ({ram_gb} GB) — GLM-OCR Q4_K_M saves ~30% RAM; or pick PP-FormulaNet-S for instant CPU math."),
-            ),
-            _ => (
-                "ONNX CPU (≤ 1s)",
-                "pp-formulanet-s",
-                "No GPU detected — PP-FormulaNet-S (224 MB ONNX) is auto-picked for ≤ 1s CPU LaTeX OCR.".to_string(),
-            ),
-        };
+        let recommended_backend = "ONNX Runtime (≤ 1s)";
+        let recommended_model_id = "pp-formulanet-s";
+        let recommendation_tip = format!(
+            "{gpu_name} ({ram_gb} GB) — PP-FormulaNet-S (224 MB) is selected by default for fast, lightweight formula OCR; GLM-OCR Q8_0 / Q4_K_M remain available for full Markdown & tables."
+        );
 
         HardwareProfile {
             os,
