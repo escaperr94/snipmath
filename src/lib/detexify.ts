@@ -1,3 +1,5 @@
+import { SYMBOL_STROKES } from "./symbolStrokes";
+
 export interface SymbolSpec {
   latex: string;
   glyph: string;
@@ -112,6 +114,11 @@ export const MATH_SYMBOLS: SymbolSpec[] = [
   { latex: "\\downarrow", glyph: "↓", label: "downarrow", keywords: ["down arrow"] },
 
   // Operators & number sets
+  { latex: "=", glyph: "=", label: "equals", keywords: ["equal"] },
+  { latex: "+", glyph: "+", label: "plus", keywords: ["addition"] },
+  { latex: "-", glyph: "−", label: "minus", keywords: ["subtraction"] },
+  { latex: "<", glyph: "<", label: "less than", keywords: ["comparison"] },
+  { latex: ">", glyph: ">", label: "greater than", keywords: ["comparison"] },
   { latex: "\\pm", glyph: "±", label: "pm", keywords: ["plus minus"] },
   { latex: "\\mp", glyph: "∓", label: "mp", keywords: ["minus plus"] },
   { latex: "\\times", glyph: "×", label: "times", keywords: ["multiply", "cross"] },
@@ -133,184 +140,203 @@ export const MATH_SYMBOLS: SymbolSpec[] = [
   { latex: "\\degree", glyph: "°", label: "degree", keywords: ["circle", "temp"] },
 ];
 
-const GRID = 24;
-const VEC_LEN = GRID * GRID;
-let cachedTemplates: Float32Array[] | null = null;
+const GRID = 32;
+const SIZE = GRID * GRID;
+const MARGIN = 6;
+const FONTS = [
+  '"Times New Roman", Georgia, serif',
+  'Arial, "DejaVu Sans", sans-serif',
+];
+const MAX_DISTANCE = 6;
+const DIAGONAL = Math.SQRT2;
 
-function blurAndNormalize(alphaData: Uint8ClampedArray): Float32Array {
-  const blurred = new Float32Array(VEC_LEN);
-  for (let y = 0; y < GRID; y++) {
-    for (let x = 0; x < GRID; x++) {
-      let sum = 0;
-      let count = 0;
-      for (let dy = -1; dy <= 1; dy++) {
-        const ny = y + dy;
-        if (ny < 0 || ny >= GRID) continue;
-        for (let dx = -1; dx <= 1; dx++) {
-          const nx = x + dx;
-          if (nx < 0 || nx >= GRID) continue;
-          const idx = (ny * GRID + nx) * 4 + 3;
-          const w = dx === 0 && dy === 0 ? 2 : 1;
-          sum += (alphaData[idx] / 255) * w;
-          count += w;
-        }
-      }
-      blurred[y * GRID + x] = sum / Math.max(count, 1);
-    }
-  }
-
-  let normSq = 0;
-  for (let i = 0; i < VEC_LEN; i++) {
-    normSq += blurred[i] * blurred[i];
-  }
-  const norm = Math.sqrt(normSq);
-  if (norm > 1e-6) {
-    for (let i = 0; i < VEC_LEN; i++) {
-      blurred[i] /= norm;
-    }
-  }
-  return blurred;
+interface Shape {
+  ink: number[];
+  distance: Float32Array;
 }
 
-function rasterizeGlyphVector(glyph: string): Float32Array {
-  const hiSize = 64;
-  const hiCanvas = document.createElement("canvas");
-  hiCanvas.width = hiSize;
-  hiCanvas.height = hiSize;
-  const hiCtx = hiCanvas.getContext("2d");
-  if (!hiCtx) return new Float32Array(VEC_LEN);
+let cachedTemplates: Shape[][] | undefined;
 
-  hiCtx.clearRect(0, 0, hiSize, hiSize);
-  hiCtx.fillStyle = "#000000";
-  hiCtx.font = '44px "Times New Roman", "STIXGeneral", Georgia, serif';
-  hiCtx.textAlign = "center";
-  hiCtx.textBaseline = "middle";
-  hiCtx.fillText(glyph, hiSize / 2, hiSize / 2);
-
-  const imgData = hiCtx.getImageData(0, 0, hiSize, hiSize).data;
-  let minX = hiSize;
-  let minY = hiSize;
-  let maxX = 0;
-  let maxY = 0;
-  let hasInk = false;
-
-  for (let y = 0; y < hiSize; y++) {
-    for (let x = 0; x < hiSize; x++) {
-      if (imgData[(y * hiSize + x) * 4 + 3] > 20) {
-        hasInk = true;
-        if (x < minX) minX = x;
-        if (y < minY) minY = y;
-        if (x > maxX) maxX = x;
-        if (y > maxY) maxY = y;
-      }
-    }
-  }
-
-  const outCanvas = document.createElement("canvas");
-  outCanvas.width = GRID;
-  outCanvas.height = GRID;
-  const outCtx = outCanvas.getContext("2d");
-  if (!outCtx || !hasInk) return new Float32Array(VEC_LEN);
-
-  const bw = Math.max(maxX - minX + 1, 1);
-  const bh = Math.max(maxY - minY + 1, 1);
-  const scale = (GRID - 4) / Math.max(bw, bh);
-  const dw = bw * scale;
-  const dh = bh * scale;
-  const dx = (GRID - dw) / 2;
-  const dy = (GRID - dh) / 2;
-
-  outCtx.drawImage(hiCanvas, minX, minY, bw, bh, dx, dy, dw, dh);
-  return blurAndNormalize(outCtx.getImageData(0, 0, GRID, GRID).data);
-}
-
-function getTemplates(): Float32Array[] {
-  if (!cachedTemplates) {
-    cachedTemplates = MATH_SYMBOLS.map((sym) => rasterizeGlyphVector(sym.glyph));
-  }
-  return cachedTemplates;
-}
-
-function rasterizeSketch(strokes: SketchStroke[]): Float32Array {
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-
-  for (const s of strokes) {
-    for (const p of s.points) {
-      if (p.x < minX) minX = p.x;
-      if (p.y < minY) minY = p.y;
-      if (p.x > maxX) maxX = p.x;
-      if (p.y > maxY) maxY = p.y;
-    }
-  }
-
+function canvasContext(size: number) {
   const canvas = document.createElement("canvas");
-  canvas.width = GRID;
-  canvas.height = GRID;
-  const ctx = canvas.getContext("2d");
-  if (!ctx || !Number.isFinite(minX)) return new Float32Array(VEC_LEN);
+  canvas.width = size;
+  canvas.height = size;
+  return canvas.getContext("2d", { willReadFrequently: true });
+}
 
-  const bw = Math.max(maxX - minX, 12);
-  const bh = Math.max(maxY - minY, 12);
-  const scale = (GRID - 4) / Math.max(bw, bh);
-  const offsetX = (GRID - (maxX - minX) * scale) / 2 - minX * scale;
-  const offsetY = (GRID - (maxY - minY) * scale) / 2 - minY * scale;
+function readShape(ctx: CanvasRenderingContext2D): Shape | undefined {
+  const pixels = ctx.getImageData(0, 0, GRID, GRID).data;
+  const ink: number[] = [];
+  const distance = new Float32Array(SIZE).fill(MAX_DISTANCE);
+  for (let i = 0; i < SIZE; i++) {
+    if (pixels[i * 4 + 3] >= 80) {
+      ink.push(i);
+      distance[i] = 0;
+    }
+  }
+  if (ink.length === 0) return undefined;
+
+  // Two passes propagate the distance to the nearest ink pixel.
+  for (const direction of [1, -1]) {
+    const start = direction === 1 ? 0 : SIZE - 1;
+    for (let i = start; i >= 0 && i < SIZE; i += direction) {
+      const x = i % GRID;
+      const row = i - direction * GRID;
+      const hasPreviousColumn = direction === 1 ? x > 0 : x < GRID - 1;
+      const hasNextColumn = direction === 1 ? x < GRID - 1 : x > 0;
+      let best = distance[i];
+      if (hasPreviousColumn) best = Math.min(best, distance[i - direction] + 1);
+      if (row >= 0 && row < SIZE) {
+        best = Math.min(best, distance[row] + 1);
+        if (hasPreviousColumn) best = Math.min(best, distance[row - direction] + DIAGONAL);
+        if (hasNextColumn) best = Math.min(best, distance[row + direction] + DIAGONAL);
+      }
+      distance[i] = best;
+    }
+  }
+  return { ink, distance };
+}
+
+function rasterizeGlyph(
+  glyph: string,
+  font: string,
+  source: CanvasRenderingContext2D,
+  output: CanvasRenderingContext2D
+): Shape | undefined {
+  const size = source.canvas.width;
+  source.clearRect(0, 0, size, size);
+  source.font = `48px ${font}`;
+  source.textAlign = "center";
+  source.textBaseline = "middle";
+  source.fillText(glyph, size / 2, size / 2);
+
+  const pixels = source.getImageData(0, 0, size, size).data;
+  let minX = size, minY = size, maxX = -1, maxY = -1;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (pixels[(y * size + x) * 4 + 3] < 48) continue;
+      minX = Math.min(x, minX);
+      minY = Math.min(y, minY);
+      maxX = Math.max(x, maxX);
+      maxY = Math.max(y, maxY);
+    }
+  }
+  if (maxX < 0) return undefined;
+  const width = maxX - minX + 1;
+  const height = maxY - minY + 1;
+  const scale = (GRID - MARGIN) / Math.max(width, height, 8);
+  output.clearRect(0, 0, GRID, GRID);
+  output.drawImage(source.canvas, minX, minY, width, height,
+    (GRID - width * scale) / 2, (GRID - height * scale) / 2,
+    width * scale, height * scale);
+  return readShape(output);
+}
+
+function rasterizeSketch(
+  strokes: SketchStroke[],
+  ctx: CanvasRenderingContext2D,
+  stretch = 1
+): Shape | undefined {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
+  for (const { points } of strokes) {
+    for (const { x, y } of points) {
+      minX = Math.min(x, minX);
+      minY = Math.min(y, minY);
+      maxX = Math.max(x, maxX);
+      maxY = Math.max(y, maxY);
+    }
+  }
+  if (!Number.isFinite(minX)) return undefined;
+
+  const width = (maxX - minX) * stretch;
+  const height = maxY - minY;
+  const scale = (GRID - MARGIN) / Math.max(width, height, Number.EPSILON);
+  const x = (value: number) => (GRID - width * scale) / 2 + (value - minX) * stretch * scale;
+  const y = (value: number) => (GRID - height * scale) / 2 + (value - minY) * scale;
 
   ctx.clearRect(0, 0, GRID, GRID);
-  ctx.strokeStyle = "#000000";
-  ctx.fillStyle = "#000000";
-  ctx.lineWidth = 2.0;
+  ctx.lineWidth = 1.8;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  for (const s of strokes) {
-    const pts = s.points;
-    if (pts.length === 0) continue;
-    if (pts.length === 1) {
-      ctx.beginPath();
-      ctx.arc(
-        pts[0].x * scale + offsetX,
-        pts[0].y * scale + offsetY,
-        1.1,
-        0,
-        Math.PI * 2
-      );
-      ctx.fill();
-      continue;
-    }
+  for (const { points } of strokes) {
+    const first = points[0];
+    if (!first) continue;
     ctx.beginPath();
-    ctx.moveTo(pts[0].x * scale + offsetX, pts[0].y * scale + offsetY);
-    for (let i = 1; i < pts.length; i++) {
-      ctx.lineTo(pts[i].x * scale + offsetX, pts[i].y * scale + offsetY);
+    if (points.length === 1 || points.every((p) => p.x === first.x && p.y === first.y)) {
+      ctx.arc(x(first.x), y(first.y), 1.05, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.moveTo(x(first.x), y(first.y));
+      for (const p of points.slice(1)) ctx.lineTo(x(p.x), y(p.y));
+      ctx.stroke();
     }
-    ctx.stroke();
   }
+  return readShape(ctx);
+}
 
-  return blurAndNormalize(ctx.getImageData(0, 0, GRID, GRID).data);
+function getTemplates(output: CanvasRenderingContext2D): Shape[][] {
+  if (cachedTemplates) return cachedTemplates;
+  const source = canvasContext(80);
+  cachedTemplates = MATH_SYMBOLS.map(({ glyph }) => {
+    const templates: Shape[] = [];
+    if (source) {
+      for (const font of FONTS) {
+        const template = rasterizeGlyph(glyph, font, source, output);
+        if (template) templates.push(template);
+      }
+    }
+    for (const drawing of SYMBOL_STROKES[glyph] ?? []) {
+      const strokes = drawing.map((path) => {
+        const points = [];
+        for (let i = 0; i < path.length; i += 2) {
+          points.push({ x: path[i], y: path[i + 1] });
+        }
+        return { points };
+      });
+      const shape = rasterizeSketch(strokes, output);
+      if (shape) templates.push(shape);
+    }
+    return templates;
+  });
+  return cachedTemplates;
+}
+
+function missingInk(from: Shape, to: Shape): number {
+  let cost = 0;
+  for (const pixel of from.ink) cost += to.distance[pixel] ** 2;
+  return cost / from.ink.length;
 }
 
 export function matchSymbolStrokes(
   strokes: SketchStroke[],
   limit = 8
 ): SymbolSpec[] {
-  if (strokes.length === 0) {
-    return MATH_SYMBOLS.slice(0, limit);
-  }
-  const sketchVec = rasterizeSketch(strokes);
-  const templates = getTemplates();
-  const scored = MATH_SYMBOLS.map((sym, idx) => {
-    const tpl = templates[idx];
-    let dot = 0;
-    for (let i = 0; i < VEC_LEN; i++) {
-      dot += sketchVec[i] * tpl[i];
+  if (!strokes.some(({ points }) => points.length > 0)) return MATH_SYMBOLS.slice(0, limit);
+  const ctx = canvasContext(GRID);
+  if (!ctx) return MATH_SYMBOLS.slice(0, limit);
+
+  const sketches = [1, 0.8, 1.25].map((stretch) => ({
+    shape: rasterizeSketch(strokes, ctx, stretch),
+    penalty: stretch === 1 ? 0 : 0.35,
+  }));
+  const templates = getTemplates(ctx);
+  const scored = MATH_SYMBOLS.map((sym, index) => {
+    let score = Infinity;
+    for (const template of templates[index]) {
+      for (const { shape, penalty } of sketches) {
+        if (!shape) continue;
+        // Both directions matter: a missing slash or accent should affect the rank.
+        const cost = (missingInk(shape, template) + missingInk(template, shape)) / 2;
+        score = Math.min(score, cost + penalty);
+      }
     }
-    return { sym, score: dot };
+    return { sym, score };
   });
 
-  scored.sort((a, b) => b.score - a.score);
-  return scored.slice(0, limit).map((item) => item.sym);
+  scored.sort((a, b) => a.score - b.score);
+  return scored.slice(0, limit).map(({ sym }) => sym);
 }
 
 export function searchSymbols(query: string, limit = 16): SymbolSpec[] {

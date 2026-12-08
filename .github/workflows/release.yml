@@ -49,6 +49,11 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
+      - name: Check release version
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./src-tauri/tauri.conf.json").version')"
+
       - name: Build Tauri bundle
         uses: tauri-apps/tauri-action@v0
         env:
@@ -57,6 +62,35 @@ jobs:
           tagName: v__VERSION__
           releaseName: "SnipMath v__VERSION__"
           releaseBody: "Cross-platform local Math OCR for macOS (.dmg), Windows (.exe / .msi), and Linux (.AppImage / .deb) powered by GLM-OCR (llama.cpp) and PP-FormulaNet-S (ONNX Runtime)."
-          releaseDraft: false
+          releaseDraft: true
           prerelease: false
           args: --target ${{ matrix.target }}
+
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish after all platform builds pass
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(node -p 'require("./src-tauri/tauri.conf.json").version')
+          tag="v$version"
+          assets=$(gh release view "$tag" --json assets --jq '.assets[].name')
+          for name in \
+            "SnipMath_${version}_aarch64.dmg" \
+            "SnipMath_${version}_x64.dmg" \
+            "SnipMath_${version}_x64-setup.exe" \
+            "SnipMath_${version}_x64_en-US.msi" \
+            "SnipMath_${version}_amd64.AppImage" \
+            "SnipMath_${version}_amd64.deb" \
+            "SnipMath-${version}-1.x86_64.rpm"; do
+            if ! grep -Fxq "$name" <<< "$assets"; then
+              printf 'Missing release asset %s\n' "$name" >&2
+              exit 1
+            fi
+          done
+          gh release edit "$tag" --draft=false

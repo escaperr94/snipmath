@@ -84,6 +84,7 @@ export function HandwritingPad({
   const [strokes, setStrokes] = useState<InkStroke[]>([]);
   const strokesRef = useRef<InkStroke[]>([]);
   const activeStrokeRef = useRef<InkStroke | null>(null);
+  const activePointerRef = useRef<number | null>(null);
   const [tool, setTool] = useState<"pen" | "eraser">("pen");
   const [symQuery, setSymQuery] = useState("");
   const [pickedSymbol, setPickedSymbol] = useState<string | null>(null);
@@ -175,8 +176,7 @@ export function HandwritingPad({
     });
   };
 
-  const toLocalPoint = (e: React.PointerEvent<HTMLCanvasElement>): InkPoint => {
-    const rect = e.currentTarget.getBoundingClientRect();
+  const toLocalPoint = (e: PointerEvent, rect: DOMRect): InkPoint => {
     return {
       x: e.clientX - rect.left,
       y: e.clientY - rect.top,
@@ -262,9 +262,10 @@ export function HandwritingPad({
             ref={canvasRef}
             className="handwriting-canvas"
             onPointerDown={(e) => {
-              if (e.button !== 0 && e.pointerType === "mouse") return;
+              if (activePointerRef.current !== null || (e.button !== 0 && e.pointerType === "mouse")) return;
+              activePointerRef.current = e.pointerId;
               e.currentTarget.setPointerCapture(e.pointerId);
-              const pt = toLocalPoint(e);
+              const pt = toLocalPoint(e.nativeEvent, e.currentTarget.getBoundingClientRect());
               if (tool === "eraser") {
                 eraseAt(pt.x, pt.y);
                 return;
@@ -274,23 +275,35 @@ export function HandwritingPad({
               redraw(strokesRef.current, nextStroke);
             }}
             onPointerMove={(e) => {
-              const pt = toLocalPoint(e);
+              if (e.pointerId !== activePointerRef.current) return;
+              const rect = e.currentTarget.getBoundingClientRect();
               if (tool === "eraser") {
+                const pt = toLocalPoint(e.nativeEvent, rect);
                 if (e.buttons > 0) eraseAt(pt.x, pt.y);
                 return;
               }
               const draft = activeStrokeRef.current;
               if (!draft) return;
-              draft.points.push(pt);
+              const samples = e.nativeEvent.getCoalescedEvents?.();
+              for (const point of samples?.length ? samples : [e.nativeEvent]) {
+                draft.points.push(toLocalPoint(point, rect));
+              }
               redraw(strokesRef.current, draft);
             }}
-            onPointerUp={() => {
+            onPointerUp={(e) => {
+              if (e.pointerId !== activePointerRef.current) return;
+              activePointerRef.current = null;
               const draft = activeStrokeRef.current;
               if (!draft) return;
+              const last = draft.points[draft.points.length - 1];
+              const end = toLocalPoint(e.nativeEvent, e.currentTarget.getBoundingClientRect());
+              if (end.x !== last.x || end.y !== last.y) draft.points.push(end);
               activeStrokeRef.current = null;
               setStrokes((prev) => [...prev, draft]);
             }}
-            onPointerCancel={() => {
+            onLostPointerCapture={(e) => {
+              if (e.pointerId !== activePointerRef.current) return;
+              activePointerRef.current = null;
               activeStrokeRef.current = null;
               redraw(strokesRef.current, null);
             }}

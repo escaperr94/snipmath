@@ -2,990 +2,207 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnipMath v1.0.6 | Math scratchpad for desktop</title>
-  <meta name="description" content="Snip, sketch, simplify, and plot LaTeX locally. Free, offline, zero subscription." />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>SnipMath — Capture equations, copy LaTeX</title>
+  <meta name="description" content="Turn equations from screenshots into editable LaTeX. SnipMath runs locally on macOS, Windows, and Linux." />
   <link rel="icon" type="image/png" href="favicon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="launch.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <style>
-    :root {
-      --bg: #0a0a0c;
-      --surface-1: #131316;
-      --surface-2: #1b1b20;
-      --hairline: rgba(255, 255, 255, 0.08);
-      --hairline-strong: rgba(255, 255, 255, 0.16);
-      --ink-1: #f5f5f7;
-      --ink-2: #a1a1aa;
-      --ink-3: #686872;
-      --pill-bg: #f5f5f7;
-      --pill-ink: #0a0a0c;
-      --green: #30d158;
-      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
-      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink-1);
-      font-family: var(--sans);
-      font-size: 15px;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    a { color: inherit; text-decoration: none; }
-    button { font: inherit; color: inherit; }
-    .tabular { font-variant-numeric: tabular-nums; }
-
-    /* Floating Pill Navbar */
-    .nav-wrap {
-      position: fixed;
-      top: 18px;
-      left: 0;
-      right: 0;
-      z-index: 80;
-      display: flex;
-      justify-content: center;
-      padding: 0 16px;
-      pointer-events: none;
-    }
-
-    .nav-pill {
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      height: 44px;
-      padding: 0 7px 0 12px;
-      border-radius: 999px;
-      background: rgba(19, 19, 22, 0.84);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--hairline);
-    }
-
-    .nav-brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .nav-brand img {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      font-size: 13px;
-      color: var(--ink-2);
-    }
-
-    .nav-links a { transition: color 0.16s var(--ease); }
-    .nav-links a:hover { color: var(--ink-1); }
-
-    .nav-cta {
-      height: 30px;
-      padding: 0 14px;
-      border-radius: 999px;
-      background: var(--pill-bg);
-      color: var(--pill-ink);
-      font-size: 12.5px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      transition: transform 0.18s var(--ease), opacity 0.18s var(--ease);
-    }
-
-    .nav-cta:hover { opacity: 0.92; }
-    .nav-cta:active { transform: scale(0.96); }
-
-    /* Container & Sections */
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    .hero {
-      padding-top: 126px;
-      text-align: center;
-    }
-
-    .hero h1 {
-      margin: 0 auto;
-      max-width: 18ch;
-      font-size: clamp(36px, 5.4vw, 58px);
-      font-weight: 600;
-      letter-spacing: -0.035em;
-      line-height: 1.06;
-    }
-
-    .hero-sub {
-      margin: 16px auto 0;
-      max-width: 46ch;
-      font-size: 16.5px;
-      color: var(--ink-2);
-      letter-spacing: -0.01em;
-    }
-
-    .hero-actions {
-      margin-top: 26px;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .btn-primary {
-      height: 40px;
-      padding: 0 20px;
-      border-radius: 999px;
-      background: var(--pill-bg);
-      color: var(--pill-ink);
-      font-size: 14px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      transition: transform 0.18s var(--ease), opacity 0.18s var(--ease);
-    }
-
-    .btn-primary:hover { opacity: 0.92; }
-    .btn-primary:active { transform: scale(0.97); }
-
-    .btn-secondary {
-      height: 40px;
-      padding: 0 18px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      color: var(--ink-1);
-      font-size: 14px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      transition: background-color 0.16s var(--ease), transform 0.18s var(--ease);
-    }
-
-    .btn-secondary:hover { background: #232329; }
-    .btn-secondary:active { transform: scale(0.97); }
-
-    .hero-meta {
-      margin-top: 14px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--ink-3);
-    }
-
-    /* Interactive App Window Centerpiece */
-    .app-stage-wrap {
-      margin-top: 44px;
-    }
-
-    .app-window {
-      max-width: 780px;
-      margin: 0 auto;
-      border-radius: 16px;
-      background: var(--surface-1);
-      border: 1px solid var(--hairline-strong);
-      overflow: hidden;
-      text-align: left;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
-    }
-
-    .win-chrome {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 11px 16px;
-      border-bottom: 1px solid var(--hairline);
-      background: rgba(255, 255, 255, 0.015);
-      flex-wrap: wrap;
-    }
-
-    .win-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .traffic-dots {
-      display: inline-flex;
-      gap: 6px;
-    }
-
-    .traffic-dots span {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.14);
-    }
-
-    .model-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-2);
-    }
-
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--green);
-    }
-
-    .win-tabs {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px;
-      border-radius: 999px;
-      background: #0d0d10;
-      border: 1px solid var(--hairline);
-    }
-
-    .win-tab {
-      border: none;
-      background: transparent;
-      color: var(--ink-2);
-      font-size: 12px;
-      font-weight: 500;
-      padding: 5px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
-    }
-
-    .win-tab:hover { color: var(--ink-1); }
-    .win-tab.active {
-      background: var(--surface-2);
-      color: var(--ink-1);
-    }
-
-    .win-pane {
-      display: none;
-      padding: 20px;
-      min-height: 290px;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .win-pane.active { display: flex; }
-
-    .pane-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .chip-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .chip {
-      border: 1px solid var(--hairline);
-      background: var(--surface-2);
-      color: var(--ink-2);
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 11.5px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
-    }
-
-    .chip:hover { color: var(--ink-1); }
-    .chip.active {
-      background: var(--pill-bg);
-      color: var(--pill-ink);
-      border-color: var(--pill-bg);
-    }
-
-    .snip-compare {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      flex: 1;
-      align-items: stretch;
-    }
-
-    .snip-card {
-      border-radius: 10px;
-      border: 1px solid var(--hairline);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 158px;
-    }
-
-    .snip-card-tag {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      color: var(--ink-3);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .snip-render {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex: 1;
-      padding: 10px 4px;
-      font-size: 18px;
-    }
-
-    .code-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: #0d0d10;
-      border: 1px solid var(--hairline);
-      flex-wrap: wrap;
-    }
-
-    .code-out {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--ink-1);
-      overflow-x: auto;
-      white-space: nowrap;
-      flex: 1;
-    }
-
-    /* CAS Tab */
-    .cas-body {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      flex: 1;
-    }
-
-    .cas-box {
-      border-radius: 10px;
-      border: 1px solid var(--hairline);
-      background: #0d0d10;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .cas-result {
-      font-size: 20px;
-      color: var(--ink-1);
-      padding: 8px 0;
-    }
-
-    .cas-plot-svg {
-      width: 100%;
-      height: 132px;
-      display: block;
-      cursor: crosshair;
-    }
-
-    .cas-axis {
-      stroke: rgba(255, 255, 255, 0.16);
-      stroke-width: 1;
-      stroke-dasharray: 2 3;
-    }
-
-    .cas-curve {
-      fill: none;
-      stroke: var(--green);
-      stroke-width: 2;
-      stroke-linecap: round;
-    }
-
-    /* Detexify & Draw Tab */
-    .draw-split {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 14px;
-      flex: 1;
-    }
-
-    .draw-canvas-box {
-      position: relative;
-      border-radius: 10px;
-      border: 1px solid var(--hairline);
-      background-color: #0d0d10;
-      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
-      background-size: 18px 18px;
-      min-height: 196px;
-      overflow: hidden;
-    }
-
-    .draw-canvas-box canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: crosshair;
-      touch-action: none;
-    }
-
-    .draw-hint {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      color: var(--ink-3);
-      pointer-events: none;
-    }
-
-    .symbol-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-      align-content: start;
-    }
-
-    .symbol-btn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--hairline);
-      background: #0d0d10;
-      cursor: pointer;
-      text-align: left;
-      transition: background-color 0.14s var(--ease), border-color 0.14s var(--ease);
-    }
-
-    .symbol-btn:hover { background: var(--surface-2); }
-    .symbol-btn.copied { border-color: var(--green); }
-
-    .symbol-glyph {
-      width: 22px;
-      text-align: center;
-      font-size: 15px;
-      flex-shrink: 0;
-    }
-
-    .symbol-tex {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-2);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    /* Section Headings */
-    .band {
-      margin-top: 96px;
-    }
-
-    .band-head {
-      text-align: center;
-      margin-bottom: 32px;
-    }
-
-    .band-head h2 {
-      margin: 0;
-      font-size: clamp(24px, 3vw, 32px);
-      font-weight: 600;
-      letter-spacing: -0.025em;
-    }
-
-    .band-head p {
-      margin: 8px auto 0;
-      max-width: 44ch;
-      font-size: 14.5px;
-      color: var(--ink-2);
-    }
-
-    /* Antinote Minimal Bento Grid */
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .bento-card {
-      border-radius: 14px;
-      padding: 20px;
-      background: var(--surface-1);
-      border: 1px solid var(--hairline);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .bento-kbd {
-      align-self: flex-start;
-      font-family: var(--mono);
-      font-size: 10.5px;
-      color: var(--ink-2);
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      margin-bottom: 4px;
-    }
-
-    .bento-card h3 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-    }
-
-    .bento-card p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--ink-2);
-      line-height: 1.5;
-    }
-
-    /* Compact Video Frame */
-    .video-wrap {
-      max-width: 820px;
-      margin: 0 auto;
-    }
-
-    .video-frame {
-      border-radius: 14px;
-      overflow: hidden;
-      background: #000000;
-      border: 1px solid var(--hairline-strong);
-      aspect-ratio: 16 / 9;
-    }
-
-    .video-frame video {
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: cover;
-    }
-
-    .chapter-bar {
-      margin-top: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .chapter-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--hairline);
-      background: var(--surface-1);
-      color: var(--ink-2);
-      font-size: 12px;
-      cursor: pointer;
-      transition: background-color 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
-    }
-
-    .chapter-btn:hover {
-      background: var(--surface-2);
-      color: var(--ink-1);
-    }
-
-    .chapter-btn.active {
-      background: var(--pill-bg);
-      color: var(--pill-ink);
-      border-color: var(--pill-bg);
-    }
-
-    .chapter-btn .ts {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      opacity: 0.72;
-    }
-
-    /* Download Columns */
-    .dl-columns {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .dl-panel {
-      border-radius: 14px;
-      padding: 20px;
-      background: var(--surface-1);
-      border: 1px solid var(--hairline);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .dl-panel-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-    }
-
-    .dl-panel-head h3 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 600;
-    }
-
-    .dl-arch {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-3);
-    }
-
-    .dl-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .dl-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 11px;
-      border-radius: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      font-size: 13px;
-      transition: background-color 0.16s var(--ease);
-    }
-
-    .dl-link:hover { background: #232329; }
-
-    .dl-size {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--ink-2);
-    }
-
-    .dl-note {
-      margin-top: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      padding-top: 4px;
-    }
-
-    .dl-note-text {
-      margin: 0;
-      font-size: 11.5px;
-      line-height: 1.45;
-      color: var(--ink-2);
-    }
-
-    .dl-note-text strong {
-      color: var(--ink-1);
-      font-weight: 500;
-    }
-
-    .dl-cmd {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: #0d0d10;
-      border: 1px solid var(--hairline);
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-2);
-    }
-
-    footer {
-      max-width: 960px;
-      margin: 96px auto 0;
-      padding: 24px 24px 48px;
-      border-top: 1px solid var(--hairline);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      font-size: 12px;
-      color: var(--ink-3);
-    }
-
-    footer a { transition: color 0.16s var(--ease); }
-    footer a:hover { color: var(--ink-1); }
-
-    @media (max-width: 820px) {
-      .nav-links { display: none; }
-      .snip-compare,
-      .cas-body,
-      .draw-split,
-      .bento-grid,
-      .dl-columns {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="launch.js"></script>
 </head>
 <body>
-  <div class="nav-wrap">
-    <nav class="nav-pill" aria-label="Primary">
-      <a href="#top" class="nav-brand">
-        <img src="icon.png" alt="SnipMath icon" />
-        <span>SnipMath</span>
-      </a>
-      <div class="nav-links">
-        <a href="#preview">Preview</a>
-        <a href="#features">Features</a>
-        <a href="#how-to-use">Walkthrough</a>
-        <a href="#download">Download</a>
-      </div>
-      <a href="#download" class="nav-cta">Download</a>
-    </nav>
-  </div>
+  <header class="nav-shell">
+    <div class="container site-nav">
+      <a href="#top" class="nav-brand"><img src="favicon.png" alt="" width="28" height="28" /> SnipMath</a>
+      <a class="nav-source" href="https://github.com/escaperr94/snipmath">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
 
-  <main class="container" id="top">
-    <!-- Hero -->
-    <section class="hero">
-      <h1>Math scratchpad for desktop.</h1>
-      <p class="hero-sub">Snip, sketch, simplify, and plot LaTeX locally. Free, offline, zero subscription.</p>
-
-      <div class="hero-actions">
-        <a id="hero-primary-cta" href="#download" class="btn-primary">Download v1.0.6</a>
-        <a href="#download" class="btn-secondary">All platforms</a>
+  <div id="copy-status" class="visually-hidden" role="status"></div>
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy container">
+        <img class="hero-icon" src="icon.png" width="70" height="70" alt="" />
+        <h1 id="hero-title">Screenshot to LaTeX.</h1>
+        <p class="hero-sub">Copy equations as LaTeX or Typst, right on your device.</p>
+        <div class="hero-actions">
+          <a href="#download" class="btn-primary">Download SnipMath <span aria-hidden="true">↓</span></a>
+          <a href="#how-to-use" class="hero-watch" id="hero-watch"><span class="play-icon" aria-hidden="true"></span> Watch the demo</a>
+        </div>
       </div>
 
-      <div class="hero-meta tabular">v1.0.6 · macOS, Windows, Linux · OCR, Detexify &amp; CAS tabs · PP-FormulaNet-S (224 MB)</div>
-
-      <!-- Authentic Interactive SnipMath Window -->
-      <div class="app-stage-wrap" id="preview">
-        <div class="app-window">
-          <div class="win-chrome">
-            <div class="win-left">
-              <div class="traffic-dots"><span></span><span></span><span></span></div>
-              <span class="model-pill"><span class="status-dot"></span><span>PP-FormulaNet-S (ONNX)</span></span>
-            </div>
-
-            <div class="win-tabs" role="tablist">
-              <button class="win-tab active" data-tab="snip" type="button">OCR</button>
-              <button class="win-tab" data-tab="draw" type="button">Detexify</button>
-              <button class="win-tab" data-tab="cas" type="button">CAS</button>
-            </div>
+      <figure class="capture-scene" aria-label="A selected equation beside its editable SnipMath result">
+        <div class="capture-wallpaper" aria-hidden="true"></div>
+        <div class="capture-windows">
+          <img class="capture-source" src="hero-source.png" width="668" height="148" alt="A Gaussian integral selected in a PDF" fetchpriority="high" />
+          <span class="capture-transfer" aria-hidden="true"></span>
+          <div class="capture-result">
+            <button class="hero-copy-result" id="hero-copy-result" type="button" aria-label="Copy the sample equation as LaTeX" title="Copy sample LaTeX">
+              <img src="hero-result.png" width="681" height="434" alt="" fetchpriority="high" />
+            </button>
           </div>
+        </div>
+      </figure>
+    </section>
 
-          <!-- Tab 1: Snip & Background Normalization -->
-          <div class="win-pane active" data-pane="snip">
-            <div class="pane-bar">
-              <div class="chip-row" id="bg-presets">
-                <button class="chip active" data-bg="dark" type="button">Dark mode snip</button>
-                <button class="chip" data-bg="board" type="button">Green chalkboard</button>
-                <button class="chip" data-bg="light" type="button">Paper PDF</button>
+    <div class="extras container">
+      <details class="page-disclosure" id="features">
+        <summary>Try an equation</summary>
+        <div class="app-stage-wrap" id="preview" aria-label="Interactive SnipMath preview">
+          <div class="app-window">
+            <div class="win-chrome">
+              <div class="win-left">
+                <div class="traffic-dots"><span></span><span></span><span></span></div>
+                <span class="model-pill">SnipMath</span>
               </div>
-              <span class="hero-meta tabular" style="margin:0;">640 ms · Auto-cleaned</span>
-            </div>
 
-            <div class="snip-compare">
-              <div class="snip-card" id="snip-source-card" style="background:#111113;color:#f5f5f7;">
-                <span class="snip-card-tag" style="color:inherit;opacity:0.55;">Captured Region</span>
-                <div class="snip-render" id="snip-source-math"></div>
-              </div>
-              <div class="snip-card" style="background:#ffffff;color:#111113;">
-                <span class="snip-card-tag" style="color:#666670;">Rendered LaTeX Output</span>
-                <div class="snip-render" id="snip-out-math"></div>
-              </div>
-            </div>
-
-            <div class="code-strip">
-              <code class="code-out" id="snip-code-out">\int_{-\infty}^{\infty} e^{-\alpha x^2}\, dx = \sqrt{\frac{\pi}{\alpha}}, \quad \operatorname{Re}(\alpha) > 0</code>
-              <div class="chip-row" id="fmt-pills">
-                <button class="chip active" data-fmt="bare" type="button">Bare</button>
-                <button class="chip" data-fmt="inline" type="button">$...$</button>
-                <button class="chip" data-fmt="block" type="button">$$...$$</button>
-                <button class="chip" data-fmt="typst" type="button">Typst</button>
+              <div class="win-tabs" role="group" aria-label="Preview workspace">
+                <button class="win-tab active" data-tab="snip" aria-pressed="true" type="button">Capture</button>
+                <button class="win-tab" data-tab="draw" aria-pressed="false" type="button">Symbols</button>
+                <button class="win-tab" data-tab="cas" aria-pressed="false" type="button">Compute</button>
               </div>
             </div>
-          </div>
 
-          <!-- Tab 2: Dedicated CAS & 2D Plot -->
-          <div class="win-pane" data-pane="cas">
-            <div class="pane-bar">
-              <div class="chip-row" id="cas-pills">
-                <button class="chip active" data-cas="simplify" type="button">Simplify</button>
-                <button class="chip" data-cas="expand" type="button">Expand</button>
-                <button class="chip" data-cas="factor" type="button">Factor</button>
-                <button class="chip" data-cas="solve" type="button">Solve</button>
-                <button class="chip" data-cas="derivative" type="button">d/dx</button>
-                <button class="chip" data-cas="integrate" type="button">∫ dx</button>
+            <!-- Tab 1: Snip & Background Normalization -->
+            <div class="win-pane active" data-pane="snip">
+              <div class="pane-bar">
+                <div class="chip-row" id="bg-presets">
+                  <button class="chip active" aria-pressed="true" data-bg="dark" type="button">Dark screen</button>
+                  <button class="chip" aria-pressed="false" data-bg="board" type="button">Chalkboard</button>
+                  <button class="chip" aria-pressed="false" data-bg="light" type="button">Paper</button>
+                </div>
               </div>
-              <span class="hero-meta tabular" style="margin:0;">Dedicated CAS Tab · Cmd/Ctrl + E</span>
+
+              <div class="snip-compare">
+                <div class="snip-card" id="snip-source-card">
+                  <span class="snip-card-tag">Selected region</span>
+                  <div class="snip-render" id="snip-source-math">∫₋∞⁺∞ e⁻ˣ² dx = √π</div>
+                </div>
+                <div class="snip-card output-card">
+                  <span class="snip-card-tag">LaTeX preview</span>
+                  <div class="snip-render" id="snip-out-math">∫₋∞⁺∞ e⁻ˣ² dx = √π</div>
+                </div>
+              </div>
+
+              <div class="code-strip">
+                <code class="code-out" id="snip-code-out" tabindex="0">\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}</code>
+                <div class="chip-row" id="fmt-pills">
+                  <button class="chip active" aria-pressed="true" data-fmt="bare" type="button">Bare</button>
+                  <button class="chip" aria-pressed="false" data-fmt="inline" type="button">$...$</button>
+                  <button class="chip" aria-pressed="false" data-fmt="block" type="button">$$...$$</button>
+                  <button class="chip" aria-pressed="false" data-fmt="typst" type="button">Typst</button>
+                  <button class="chip copy-action" id="copy-snip" type="button">Copy</button>
+                </div>
+              </div>
             </div>
 
-            <div class="cas-body">
-              <div class="cas-box">
-                <span class="snip-card-tag">Symbolic Result</span>
-                <div class="cas-result" id="cas-res-math"></div>
+            <!-- Tab 2: Dedicated CAS & Example plot -->
+            <div class="win-pane" data-pane="cas">
+              <div class="pane-bar">
+                <div class="chip-row" id="cas-pills">
+                  <button class="chip active" aria-pressed="true" data-cas="simplify" type="button">Simplify</button>
+                  <button class="chip" aria-pressed="false" data-cas="expand" type="button">Expand</button>
+                  <button class="chip" aria-pressed="false" data-cas="factor" type="button">Factor</button>
+                  <button class="chip" aria-pressed="false" data-cas="solve" type="button">Solve</button>
+                  <button class="chip" aria-pressed="false" data-cas="derivative" type="button">d/dx</button>
+                  <button class="chip" aria-pressed="false" data-cas="integrate" type="button">∫ dx</button>
+                </div>
+                <span class="hero-meta tabular" style="margin:0;">Sample operations</span>
+              </div>
+
+              <div class="cas-body">
+                <div class="cas-box">
+                  <span class="snip-card-tag">Symbolic result</span>
+                  <div class="cas-result" id="cas-res-math">1</div>
+                  <div class="chip-row">
+                    <button class="chip" id="cas-copy-btn" type="button">Copy</button>
+                    <span class="hero-meta tabular" style="margin:0;" id="cas-input-label">Input: \sin(x) + 0.25x^2</span>
+                  </div>
+                </div>
+
+                <div class="cas-box">
+                  <div class="pane-bar">
+                    <span class="snip-card-tag">Example plot</span>
+                    <span class="hero-meta tabular" style="margin:0;" id="plot-coord">Hover curve</span>
+                  </div>
+                  <svg class="cas-plot-svg" id="demo-plot-svg" viewBox="0 0 360 132">
+                    <line x1="12" y1="66" x2="348" y2="66" class="cas-axis" />
+                    <line x1="180" y1="8" x2="180" y2="124" class="cas-axis" />
+                    <path id="demo-plot-path" d="" class="cas-curve" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Detexify & Handwriting Draw -->
+            <div class="win-pane" data-pane="draw">
+              <div class="pane-bar">
+                <span class="hero-meta tabular" style="margin:0;">Sketch on the pad or copy a symbol</span>
                 <div class="chip-row">
-                  <button class="chip" id="cas-copy-btn" type="button">Copy</button>
-                  <span class="hero-meta tabular" style="margin:0;" id="cas-input-label">Input: \sin(x) + 0.25x^2</span>
+                  <button class="chip" id="draw-clear-btn" type="button">Clear pad</button>
                 </div>
               </div>
 
-              <div class="cas-box">
-                <div class="pane-bar">
-                  <span class="snip-card-tag">2D Plot</span>
-                  <span class="hero-meta tabular" style="margin:0;" id="plot-coord">Hover curve</span>
+              <div class="draw-split">
+                <div class="draw-canvas-box" id="demo-draw-wrap">
+                  <span class="draw-hint" id="demo-draw-hint">Draw with mouse or trackpad</span>
+                  <canvas id="demo-draw-canvas"></canvas>
                 </div>
-                <svg class="cas-plot-svg" id="demo-plot-svg" viewBox="0 0 360 132">
-                  <line x1="12" y1="66" x2="348" y2="66" class="cas-axis" />
-                  <line x1="180" y1="8" x2="180" y2="124" class="cas-axis" />
-                  <path id="demo-plot-path" d="" class="cas-curve" />
-                </svg>
-              </div>
-            </div>
-          </div>
 
-          <!-- Tab 3: Detexify & Handwriting Draw -->
-          <div class="win-pane" data-pane="draw">
-            <div class="pane-bar">
-              <span class="hero-meta tabular" style="margin:0;">Sketch a symbol below or click any candidate to copy</span>
-              <div class="chip-row">
-                <button class="chip" id="draw-clear-btn" type="button">Clear pad</button>
-                <span class="hero-meta tabular" style="margin:0;">Shortcut Cmd/Ctrl + D</span>
-              </div>
-            </div>
-
-            <div class="draw-split">
-              <div class="draw-canvas-box" id="demo-draw-wrap">
-                <span class="draw-hint" id="demo-draw-hint">Draw with mouse or trackpad</span>
-                <canvas id="demo-draw-canvas"></canvas>
-              </div>
-
-              <div class="symbol-grid" id="demo-symbol-grid">
-                <button class="symbol-btn" data-tex="\int" type="button"><span class="symbol-glyph">∫</span><span class="symbol-tex">\int</span></button>
-                <button class="symbol-btn" data-tex="\nabla" type="button"><span class="symbol-glyph">∇</span><span class="symbol-tex">\nabla</span></button>
-                <button class="symbol-btn" data-tex="\alpha" type="button"><span class="symbol-glyph">α</span><span class="symbol-tex">\alpha</span></button>
-                <button class="symbol-btn" data-tex="\subseteq" type="button"><span class="symbol-glyph">⊆</span><span class="symbol-tex">\subseteq</span></button>
-                <button class="symbol-btn" data-tex="\forall" type="button"><span class="symbol-glyph">∀</span><span class="symbol-tex">\forall</span></button>
-                <button class="symbol-btn" data-tex="\otimes" type="button"><span class="symbol-glyph">⊗</span><span class="symbol-tex">\otimes</span></button>
-                <button class="symbol-btn" data-tex="\partial" type="button"><span class="symbol-glyph">∂</span><span class="symbol-tex">\partial</span></button>
-                <button class="symbol-btn" data-tex="\approx" type="button"><span class="symbol-glyph">≈</span><span class="symbol-tex">\approx</span></button>
+                <div class="symbol-grid" id="demo-symbol-grid">
+                  <button class="symbol-btn" data-tex="\int" type="button"><span class="symbol-glyph">∫</span><span class="symbol-tex">\int</span></button>
+                  <button class="symbol-btn" data-tex="\nabla" type="button"><span class="symbol-glyph">∇</span><span class="symbol-tex">\nabla</span></button>
+                  <button class="symbol-btn" data-tex="\alpha" type="button"><span class="symbol-glyph">α</span><span class="symbol-tex">\alpha</span></button>
+                  <button class="symbol-btn" data-tex="\subseteq" type="button"><span class="symbol-glyph">⊆</span><span class="symbol-tex">\subseteq</span></button>
+                  <button class="symbol-btn" data-tex="\forall" type="button"><span class="symbol-glyph">∀</span><span class="symbol-tex">\forall</span></button>
+                  <button class="symbol-btn" data-tex="\otimes" type="button"><span class="symbol-glyph">⊗</span><span class="symbol-tex">\otimes</span></button>
+                  <button class="symbol-btn" data-tex="\partial" type="button"><span class="symbol-glyph">∂</span><span class="symbol-tex">\partial</span></button>
+                  <button class="symbol-btn" data-tex="\approx" type="button"><span class="symbol-glyph">≈</span><span class="symbol-tex">\approx</span></button>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- Minimal Feature Grid -->
-    <section class="band" id="features">
-      <div class="band-head">
-        <h2>Focused tools, zero bloat</h2>
-        <p>Built like a fast temporary scratchpad. Everything runs locally on your machine.</p>
-      </div>
+      </details>
 
-      <div class="bento-grid">
-        <div class="bento-card">
-          <span class="bento-kbd tabular">224 MB ONNX</span>
-          <h3>PP-FormulaNet-S Default</h3>
-          <p>Runs locally in under 1 second on CPU across macOS, Windows, and Linux.</p>
+      <details class="page-disclosure" id="how-to-use">
+        <summary>Watch the demo <span>22 sec</span></summary>
+        <div class="hero-film">
+          <div class="video-frame">
+            <video id="launch-video" controls playsinline preload="none" poster="video-poster.jpg" aria-label="SnipMath launch walkthrough">
+              <source src="SnipMath-Launch.mp4" type="video/mp4" />
+              <a href="SnipMath-Launch.mp4">Download the walkthrough video</a>
+            </video>
+            <button class="film-play" id="film-play" hidden type="button" aria-label="Play the 22-second walkthrough">
+              <span class="play-icon" aria-hidden="true"></span>
+              <span>Play film <span class="film-duration">0:22</span></span>
+            </button>
+          </div>
+          <div class="chapter-bar" id="chapter-bar" role="group" aria-label="Walkthrough chapters">
+            <button class="chapter-btn" aria-pressed="false" data-time="3.4" type="button"><span class="ts">0:03</span>Capture</button>
+            <button class="chapter-btn" aria-pressed="false" data-time="5.7" type="button"><span class="ts">0:06</span>Copy LaTeX</button>
+            <button class="chapter-btn" aria-pressed="false" data-time="9.1" type="button"><span class="ts">0:09</span>Scratchpad</button>
+            <button class="chapter-btn" aria-pressed="false" data-time="13.5" type="button"><span class="ts">0:14</span>Setup</button>
+          </div>
         </div>
-
-        <div class="bento-card">
-          <span class="bento-kbd">AUTO CLEAN</span>
-          <h3>Any Background OCR</h3>
-          <p>Normalizes dark mode, chalkboards, tinted PDFs, and faint handwriting ink automatically.</p>
-        </div>
-
-        <div class="bento-card">
-          <span class="bento-kbd tabular">Cmd/Ctrl + E</span>
-          <h3>Dedicated CAS Tab</h3>
-          <p>Type formulas directly to simplify, expand, factor, solve, integrate, differentiate, and plot.</p>
-        </div>
-
-        <div class="bento-card">
-          <span class="bento-kbd tabular">Cmd/Ctrl + D</span>
-          <h3>Detexify Symbol Tab</h3>
-          <p>Sketch any symbol or filter by keyword to get Top-8 ranked LaTeX commands.</p>
-        </div>
-
-        <div class="bento-card">
-          <span class="bento-kbd tabular">Cmd/Ctrl + K</span>
-          <h3>Swappable Models</h3>
-          <p>Add extra local GGUF vision models or Ollama / OpenAI APIs whenever needed.</p>
-        </div>
-
-        <div class="bento-card">
-          <span class="bento-kbd tabular">BARE LATEX</span>
-          <h3>Clean Copy &amp; HUD</h3>
-          <p>Strips delimiters by default or wraps in $...$, $$...$$, Typst, and MathML SVG.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Compact Video Walkthrough -->
-    <section class="band" id="how-to-use">
-      <div class="band-head">
-        <h2>How it works in 22 seconds</h2>
-      </div>
-
-      <div class="video-wrap">
-        <div class="video-frame">
-          <video id="launch-video" controls playsinline preload="metadata" poster="video-poster.jpg">
-            <source src="SnipMath-Launch.mp4" type="video/mp4" />
-          </video>
-        </div>
-        <div class="chapter-bar" id="chapter-bar">
-          <button class="chapter-btn active" data-time="3.4" type="button"><span class="ts">0:03</span>Capture</button>
-          <button class="chapter-btn" data-time="5.7" type="button"><span class="ts">0:06</span>Copy LaTeX</button>
-          <button class="chapter-btn" data-time="9.1" type="button"><span class="ts">0:09</span>Scratchpad</button>
-          <button class="chapter-btn" data-time="13.5" type="button"><span class="ts">0:14</span>Setup</button>
-        </div>
-      </div>
-    </section>
+      </details>
+    </div>
 
     <!-- Direct Downloads -->
-    <section class="band" id="download">
+    <section class="band container" id="download">
       <div class="band-head">
-        <h2>Download SnipMath v1.0.6</h2>
-        <p>Built from tagged source on GitHub Actions for macOS, Windows, and Linux.</p>
+        <h2>Download</h2>
+        <span class="release-version">v1.0.6</span>
       </div>
 
       <div class="dl-columns">
-        <div class="dl-panel">
-          <div class="dl-panel-head">
-            <h3>macOS</h3>
-            <span class="dl-arch">12.0+</span>
-          </div>
+        <details class="dl-panel" data-platform="macOS">
+          <summary>
+            macOS <span class="dl-arch">12.0+</span>
+          </summary>
           <div class="dl-list">
             <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.6/SnipMath_1.0.6_aarch64.dmg">
               <span>Apple Silicon (.dmg)</span>
@@ -996,22 +213,22 @@
               <span class="dl-size tabular">19.3 MB</span>
             </a>
           </div>
-          <div class="dl-note">
+          <details class="dl-note">
+            <summary>Opening the unsigned macOS build</summary>
             <p class="dl-note-text">
-              <strong>Required on macOS (unsigned build):</strong> After dragging SnipMath.app into Applications, run this once in Terminal so macOS does not show "SnipMath is damaged and can't be opened".
+              After moving SnipMath to Applications, run this in Terminal to open this unsigned release.
             </p>
             <div class="dl-cmd">
-              <span>xattr -cr /Applications/SnipMath.app</span>
-              <button id="copy-xattr" class="chip" style="padding:2px 9px;font-size:11px;" type="button">Copy</button>
+              <code id="mac-install-command">xattr -cr /Applications/SnipMath.app</code>
+              <button id="copy-xattr" class="chip" type="button">Copy</button>
             </div>
-          </div>
-        </div>
+          </details>
+        </details>
 
-        <div class="dl-panel">
-          <div class="dl-panel-head">
-            <h3>Windows</h3>
-            <span class="dl-arch">x64</span>
-          </div>
+        <details class="dl-panel" data-platform="Windows">
+          <summary>
+            Windows <span class="dl-arch">x64</span>
+          </summary>
           <div class="dl-list">
             <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.6/SnipMath_1.0.6_x64-setup.exe">
               <span>Installer (.exe)</span>
@@ -1022,16 +239,12 @@
               <span class="dl-size tabular">23.2 MB</span>
             </a>
           </div>
-          <div class="dl-cmd">
-            <span>Default hotkey: Ctrl+Alt+M</span>
-          </div>
-        </div>
+        </details>
 
-        <div class="dl-panel">
-          <div class="dl-panel-head">
-            <h3>Linux</h3>
-            <span class="dl-arch">x86_64</span>
-          </div>
+        <details class="dl-panel" data-platform="Linux">
+          <summary>
+            Linux <span class="dl-arch">x86_64</span>
+          </summary>
           <div class="dl-list">
             <a class="dl-link" href="https://github.com/escaperr94/snipmath/releases/download/v1.0.6/SnipMath_1.0.6_amd64.AppImage">
               <span>AppImage (.AppImage)</span>
@@ -1046,253 +259,18 @@
               <span class="dl-size tabular">19.9 MB</span>
             </a>
           </div>
-        </div>
+        </details>
       </div>
     </section>
   </main>
 
-  <footer>
-    <span>SnipMath v1.0.6 · MIT License</span>
-    <div style="display:flex;gap:20px;">
+  <footer class="site-footer container">
+    <span>SnipMath · MIT License</span>
+    <div>
       <a href="https://github.com/escaperr94/snipmath" target="_blank" rel="noreferrer">GitHub</a>
-      <a href="https://github.com/escaperr94/snipmath/releases/tag/v1.0.6" target="_blank" rel="noreferrer">Release v1.0.6</a>
+      <a href="https://github.com/escaperr94/snipmath/releases/latest" target="_blank" rel="noreferrer">Latest release</a>
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script>
-    const OS_DOWNLOADS = {
-      mac: {
-        label: "Download for macOS",
-        url: "https://github.com/escaperr94/snipmath/releases/download/v1.0.6/SnipMath_1.0.6_aarch64.dmg"
-      },
-      win: {
-        label: "Download for Windows",
-        url: "https://github.com/escaperr94/snipmath/releases/download/v1.0.6/SnipMath_1.0.6_x64-setup.exe"
-      },
-      linux: {
-        label: "Download for Linux",
-        url: "https://github.com/escaperr94/snipmath/releases/download/v1.0.6/SnipMath_1.0.6_amd64.AppImage"
-      }
-    };
-
-    (function initHeroOs() {
-      const p = navigator.platform.toLowerCase();
-      const cta = document.getElementById("hero-primary-cta");
-      if (!cta) return;
-      let target = OS_DOWNLOADS.mac;
-      if (p.includes("win")) target = OS_DOWNLOADS.win;
-      else if (p.includes("linux")) target = OS_DOWNLOADS.linux;
-      cta.textContent = target.label;
-      cta.href = target.url;
-    })();
-
-    function safeRenderMath(el, tex) {
-      if (!el || typeof katex === "undefined") return;
-      try {
-        katex.render(tex, el, { throwOnError: false, displayMode: true });
-      } catch {
-        el.textContent = tex;
-      }
-    }
-
-    // Window tabs
-    document.querySelectorAll(".win-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const name = btn.dataset.tab;
-        document.querySelectorAll(".win-tab").forEach((b) => b.classList.toggle("active", b === btn));
-        document.querySelectorAll(".win-pane").forEach((p) => p.classList.toggle("active", p.dataset.pane === name));
-        if (name === "draw") {
-          window.dispatchEvent(new Event("resize"));
-        }
-      });
-    });
-
-    // Tab 1: Snip background presets + copy format
-    const GAUSSIAN_TEX = "\\int_{-\\infty}^{\\infty} e^{-\\alpha x^2}\\, dx = \\sqrt{\\frac{\\pi}{\\alpha}}, \\quad \\operatorname{Re}(\\alpha) > 0";
-    const BG_PRESETS = {
-      dark: { bg: "#111113", fg: "#f5f5f7" },
-      board: { bg: "#1b4332", fg: "#ffe066" },
-      light: { bg: "#f4f1ea", fg: "#1b1b1e" }
-    };
-
-    window.addEventListener("load", () => {
-      safeRenderMath(document.getElementById("snip-source-math"), GAUSSIAN_TEX);
-      safeRenderMath(document.getElementById("snip-out-math"), GAUSSIAN_TEX);
-      renderCasDemo("simplify");
-    });
-
-    document.getElementById("bg-presets").addEventListener("click", (e) => {
-      const chip = e.target.closest(".chip");
-      if (!chip) return;
-      const preset = BG_PRESETS[chip.dataset.bg];
-      if (!preset) return;
-      document.querySelectorAll("#bg-presets .chip").forEach((c) => c.classList.toggle("active", c === chip));
-      const card = document.getElementById("snip-source-card");
-      card.style.background = preset.bg;
-      card.style.color = preset.fg;
-    });
-
-    document.getElementById("fmt-pills").addEventListener("click", (e) => {
-      const chip = e.target.closest(".chip");
-      if (!chip) return;
-      document.querySelectorAll("#fmt-pills .chip").forEach((c) => c.classList.toggle("active", c === chip));
-      const fmt = chip.dataset.fmt;
-      const out = document.getElementById("snip-code-out");
-      if (fmt === "inline") out.textContent = "$" + GAUSSIAN_TEX + "$";
-      else if (fmt === "block") out.textContent = "$$" + GAUSSIAN_TEX + "$$";
-      else if (fmt === "typst") out.textContent = "integral_(-infinity)^infinity e^(-alpha x^2) dif x = sqrt(pi / alpha)";
-      else out.textContent = GAUSSIAN_TEX;
-      if (navigator.clipboard) navigator.clipboard.writeText(out.textContent).catch(() => {});
-    });
-
-    // Tab 2: CAS Companion + Plot
-    const CAS_EXAMPLES = {
-      simplify: { input: "\\int_0^1 x^2\\, dx + \\frac{2}{3}", result: "1", fn: (x) => 1 + 0.12 * Math.sin(x * 3) },
-      expand: { input: "(x + 1)^3", result: "x^3 + 3x^2 + 3x + 1", fn: (x) => (x + 1) ** 3 / 40 },
-      factor: { input: "x^2 - 5x + 6", result: "(x - 2)(x - 3)", fn: (x) => (x * x - 5 * x + 6) / 6 },
-      solve: { input: "x^2 - 4 = 0", result: "x = 2,\\quad x = -2", fn: (x) => (x * x - 4) / 5 },
-      derivative: { input: "\\frac{d}{dx} \\sin(x^2)", result: "2x\\cos(x^2)", fn: (x) => x * Math.cos(x * x) / 3 },
-      integrate: { input: "\\int x^2 \\, dx", result: "\\frac{x^3}{3}", fn: (x) => (x ** 3) / 60 }
-    };
-
-    let activeCasKey = "simplify";
-
-    function renderCasDemo(key) {
-      activeCasKey = key;
-      const item = CAS_EXAMPLES[key];
-      if (!item) return;
-      document.getElementById("cas-input-label").textContent = "Input: " + item.input;
-      safeRenderMath(document.getElementById("cas-res-math"), item.result);
-
-      const path = document.getElementById("demo-plot-path");
-      let d = "";
-      for (let i = 0; i <= 120; i++) {
-        const x = -5 + (10 * i) / 120;
-        const y = Math.max(-2.2, Math.min(2.2, item.fn(x)));
-        const px = 12 + ((x + 5) / 10) * 336;
-        const py = 66 - (y / 2.4) * 54;
-        d += (i === 0 ? "M" : " L") + px.toFixed(1) + "," + py.toFixed(1);
-      }
-      path.setAttribute("d", d);
-    }
-
-    document.getElementById("cas-pills").addEventListener("click", (e) => {
-      const chip = e.target.closest(".chip");
-      if (!chip) return;
-      document.querySelectorAll("#cas-pills .chip").forEach((c) => c.classList.toggle("active", c === chip));
-      renderCasDemo(chip.dataset.cas);
-    });
-
-    document.getElementById("cas-copy-btn").addEventListener("click", (e) => {
-      const item = CAS_EXAMPLES[activeCasKey];
-      if (item && navigator.clipboard) {
-        navigator.clipboard.writeText(item.result).catch(() => {});
-      }
-      e.target.textContent = "Copied";
-      setTimeout(() => (e.target.textContent = "Copy"), 900);
-    });
-
-    document.getElementById("demo-plot-svg").addEventListener("mousemove", (e) => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(rect.width, 1)));
-      const x = -5 + ratio * 10;
-      const item = CAS_EXAMPLES[activeCasKey];
-      if (!item) return;
-      document.getElementById("plot-coord").textContent = "x = " + x.toFixed(2) + ", y = " + item.fn(x).toFixed(2);
-    });
-
-    document.getElementById("demo-plot-svg").addEventListener("mouseleave", () => {
-      document.getElementById("plot-coord").textContent = "Hover curve";
-    });
-
-    // Tab 3: Interactive Mini Draw Pad + Symbol Copy
-    (function initMiniDrawPad() {
-      const canvas = document.getElementById("demo-draw-canvas");
-      const wrap = document.getElementById("demo-draw-wrap");
-      const hint = document.getElementById("demo-draw-hint");
-      const clearBtn = document.getElementById("draw-clear-btn");
-      if (!canvas || !wrap) return;
-      const ctx = canvas.getContext("2d");
-      let drawing = false;
-
-      function syncSize() {
-        const rect = wrap.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          canvas.width = Math.round(rect.width);
-          canvas.height = Math.round(rect.height);
-        }
-      }
-      syncSize();
-      window.addEventListener("resize", syncSize);
-
-      canvas.addEventListener("pointerdown", (e) => {
-        if (canvas.width === 0) syncSize();
-        const rect = canvas.getBoundingClientRect();
-        drawing = true;
-        hint.style.display = "none";
-        ctx.strokeStyle = "#f5f5f7";
-        ctx.lineWidth = 2.6;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
-      });
-
-      canvas.addEventListener("pointermove", (e) => {
-        if (!drawing) return;
-        const rect = canvas.getBoundingClientRect();
-        ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
-        ctx.stroke();
-      });
-
-      window.addEventListener("pointerup", () => { drawing = false; });
-
-      clearBtn.addEventListener("click", () => {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        hint.style.display = "flex";
-      });
-    })();
-
-    document.getElementById("demo-symbol-grid").addEventListener("click", (e) => {
-      const btn = e.target.closest(".symbol-btn");
-      if (!btn) return;
-      const tex = btn.dataset.tex;
-      if (navigator.clipboard) navigator.clipboard.writeText(tex).catch(() => {});
-      btn.classList.add("copied");
-      setTimeout(() => btn.classList.remove("copied"), 800);
-    });
-
-    // Video chapters
-    (function initVideoChapters() {
-      const video = document.getElementById("launch-video");
-      const buttons = Array.from(document.querySelectorAll("#chapter-bar .chapter-btn"));
-      if (!video || buttons.length === 0) return;
-
-      buttons.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const t = parseFloat(btn.dataset.time || "0");
-          video.currentTime = t;
-          video.play().catch(() => {});
-        });
-      });
-
-      video.addEventListener("timeupdate", () => {
-        const cur = video.currentTime;
-        let activeIdx = 0;
-        buttons.forEach((btn, idx) => {
-          if (cur >= parseFloat(btn.dataset.time || "0") - 0.3) activeIdx = idx;
-        });
-        buttons.forEach((btn, idx) => btn.classList.toggle("active", idx === activeIdx));
-      });
-    })();
-
-    // Copy macOS xattr command
-    document.getElementById("copy-xattr").addEventListener("click", (e) => {
-      if (navigator.clipboard) navigator.clipboard.writeText("xattr -cr /Applications/SnipMath.app").catch(() => {});
-      e.target.textContent = "Copied";
-      setTimeout(() => (e.target.textContent = "Copy"), 1100);
-    });
-  </script>
 </body>
 </html>
